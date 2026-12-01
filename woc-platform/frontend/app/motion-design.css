@@ -1,0 +1,131 @@
+.hero-title-mask{display:block;overflow:hidden;padding-bottom:.09em;margin-bottom:-.09em}
+.hero-title-mask>span{display:block;transform-origin:left bottom}
+.heading-motion-rule{width:142px;height:4px;margin:24px 0 22px;background:linear-gradient(90deg,var(--red) 0 70%,#ab0c2f22 70%);border-radius:4px;transform-origin:left center}
+.woc-motion-home .feature-grid .feature-card{position:relative;text-align:left;align-items:flex-start;border:1px solid #e4dad5;border-top:3px solid var(--red);background:#fdfbf7;border-radius:18px;box-shadow:0 16px 34px #25101714;padding:48px 28px 42px;min-height:232px;overflow:visible}
+.woc-motion-home .feature-card>svg{background:#ab0c2f0b;padding:12px;width:66px;height:66px;border-radius:17px;margin-bottom:18px}
+.woc-motion-home .feature-grid .feature-card h2{font-size:23px;line-height:1.25;max-width:190px;text-align:left}
+.feature-step-number{position:absolute;top:15px;right:20px;color:#ab0c2f66;font-size:13px;letter-spacing:.16em;font-weight:600}
+.woc-motion-home .feature-card .feature-circle{left:auto;right:21px;background:var(--red);color:white;border-color:var(--red)}
+.woc-motion-home .feature-caption{text-align:left;padding-inline:12px;line-height:1.6}
+.woc-motion-home .about-collage{position:relative;isolation:isolate}
+.woc-motion-home .about-collage:before{content:'';position:absolute;inset:18px 0 48px;background:linear-gradient(145deg,#ab0c2f 0 12%,#e8d9c6 12%);border-radius:26px;rotate:-4deg;z-index:-1}
+.woc-motion-home .about-collage img{border:7px solid white;box-shadow:0 18px 48px #20131a18}
+.woc-motion-home .image-note{box-shadow:0 16px 35px #20131a25;border:1px solid #ffffff33}
+.woc-motion-home .campus-links>a{border:1px solid #ffffff30;box-shadow:0 14px 36px #0002;overflow:hidden;transition:box-shadow .35s,border-color .35s}
+.woc-motion-home .final-cta{isolation:isolate;background:radial-gradient(ellipse at 18% 0%,#aa123b88,transparent 55%),linear-gradient(120deg,#20131a,#3b1523 65%,#6a1831);border-top:1px solid #ffffff25;overflow:hidden}
+.woc-motion-home .final-cta>.container{position:relative;z-index:2}
+.woc-motion-home .final-cta:after{content:'';position:absolute;width:60%;height:150%;top:-25%;left:-70%;pointer-events:none;background:linear-gradient(90deg,transparent,#ffffff07,transparent);rotate:20deg;z-index:0}
+@media(hover:hover){
+ .woc-motion-home .feature-card:hover,.module-card:hover,.career-opportunity-card:hover,.campus-post-card:hover{background-image:radial-gradient(280px circle at var(--spotlight-x,50%) var(--spotlight-y,50%),#ab0c2f14,transparent 70%);border-color:#ab0c2f77}
+ .woc-motion-home .campus-links>a:hover{border-color:#ffffffa0;box-shadow:0 24px 50px #0004}
+ .woc-motion-home .program-card:hover{transform:translateY(-5px);border-color:rgba(171,12,47,.48);box-shadow:0 18px 38px rgba(17,12,15,.1)}
+ .woc-motion-home .program-card:hover .program-visual>img{transform:scale(1.06)}
+ .woc-motion-home .program-card:hover .card-link{background:var(--red);color:#fff}
+ .woc-motion-home .event-slide-card:hover{transform:translateY(-5px);border-color:rgba(171,12,47,.5);box-shadow:0 18px 38px rgba(17,12,15,.1)}
+ .woc-motion-home .event-slide-card:hover .event-slide-media img{transform:scale(1.06)}
+ .woc-motion-home .journal-card:hover{border-color:rgba(171,12,47,.45);box-shadow:0 16px 34px rgba(17,12,15,.08)}
+ .woc-motion-home .journal-card:hover .journal-photo{transform:scale(1.05)}
+ .woc-motion-home .woc-marquee-pill:hover{transform:scale(1.12);border-color:rgba(171,12,47,.5);color:var(--red);box-shadow:0 8px 20px rgba(171,12,47,.12)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .woc-motion-home .hero-overlay{animation:woc-light-pass 12s ease-in-out infinite alternate}
+ .woc-motion-home .feature-card>svg{transition:rotate .5s cubic-bezier(.22,1,.36,1),background .3s}
+ .woc-motion-home .feature-card:hover>svg{rotate:-9deg;background:#ab0c2f18}
+ .woc-motion-home .feature-circle svg{transition:translate .3s}
+ .woc-motion-home .feature-card:hover .feature-circle svg{translate:3px 0}
+ .woc-motion-home .program-visual>img,.woc-motion-home .event-slide-media img,.woc-motion-home .journal-photo{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+ .woc-motion-home .woc-marquee-pill{transition:transform .3s cubic-bezier(.4,0,.2,1),border-color .25s,box-shadow .25s,color .25s}
+ .woc-motion-home .button:not(:disabled):active{transform:scale(.96)}
+ .woc-motion-home .campus-card-photo{transition:transform .8s cubic-bezier(.22,1,.36,1)}
+ .woc-motion-home .campus-links>a:hover .campus-card-photo{transform:scale(1.07)}
+ .woc-motion-home .final-cta:after{animation:woc-cta-light 9s ease-in-out infinite}
+ .woc-motion-home .final-cta .button.light{box-shadow:0 8px 28px #0003;transition:box-shadow .3s}
+ .woc-motion-home .final-cta .button.light:hover{box-shadow:0 10px 38px #ffffff2a}
+}
+@keyframes woc-light-pass{from{opacity:1}to{opacity:.84}}
+@keyframes woc-cta-light{0%,40%{left:-70%}85%,100%{left:130%}}
+@media(max-width:700px){
+ .woc-motion-home .feature-grid .feature-card{padding:38px 22px 38px;border-radius:14px}
+ .woc-motion-home .feature-grid .feature-card h2{font-size:21px}
+ .heading-motion-rule{width:100px;margin-block:18px}
+ .woc-motion-home .about-collage:before{inset:14px 8px 48px;rotate:-2deg}
+ .woc-motion-home .final-cta:after{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .woc-motion-home .hero-overlay,.woc-motion-home .final-cta:after{animation:none}
+ .woc-motion-home .feature-card>svg,.woc-motion-home .campus-card-photo,.woc-motion-home .feature-circle svg,.woc-motion-home .program-visual>img,.woc-motion-home .event-slide-media img,.woc-motion-home .journal-photo,.woc-motion-home .woc-marquee-pill,.home-pathways-photo-mask>img{transition:none}
+ .woc-motion-home .feature-card:hover>svg{rotate:0deg}
+}
+
+.woc-motion-home .feature-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.woc-motion-home .feature-grid>div{min-width:0}.woc-motion-home .feature-grid .feature-card{min-width:0}.woc-motion-home .feature-grid .feature-card h2{overflow-wrap:anywhere}@media(max-width:860px){.woc-motion-home .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.woc-motion-home .feature-grid .feature-card{padding-inline:16px}.woc-motion-home .feature-grid .feature-card h2{font-size:19px}}
+
+/* Homepage pathways: one connected editorial panel, scoped to this section. */
+.home-pathways{background:var(--cream);padding:42px 0}
+.home-pathways-hub{display:grid;grid-template-columns:1fr 1.05fr;background:var(--white);border:1px solid var(--line,#e5e1d8);border-radius:20px;overflow:hidden}
+.home-pathways-story{position:relative;min-height:430px;isolation:isolate;overflow:hidden}
+.home-pathways-photo-mask,.home-pathways-photo-mask>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.home-pathways-story:hover .home-pathways-photo-mask>img{transform:scale(1.04)}
+.home-pathways-story:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 10%,rgba(15,29,21,.9));z-index:0}
+.home-pathways-story>div{position:absolute;bottom:32px;left:32px;right:32px;z-index:1;color:white}
+.home-pathways-story .home-pathways-kicker{color:#fff;font-size:11px;letter-spacing:2px;margin-bottom:18px}
+.home-pathways-story h2{font-size:clamp(30px,3vw,43px);line-height:1.1;margin-bottom:16px}
+.home-pathways-story h2+p{color:#f1f1e9;font-size:14px;max-width:370px}
+.home-pathways-list{padding:10px 30px;display:flex;flex-direction:column;justify-content:center}
+.home-pathway-link{display:grid;grid-template-columns:44px minmax(0,1fr) 34px;gap:16px;align-items:center;padding:25px 0;border-bottom:1px solid var(--line,#e5e1d8)}
+.home-pathway-link:last-child{border-bottom:0}
+.home-pathway-icon{color:var(--red);display:flex;align-items:center}
+.home-pathway-link h3{font-size:23px;margin-bottom:8px}
+.home-pathway-link p{font-size:14px;line-height:1.5}
+.home-pathway-arrow{width:34px;height:34px;display:grid;place-items:center;background:var(--cream);border-radius:50%;color:var(--red);transition:transform .2s,background .2s}
+.home-pathway-link:hover .home-pathway-arrow{transform:translateX(3px);background:#f5dfe5}
+@media(max-width:760px){.home-pathways{padding:26px 0}.home-pathways-hub{grid-template-columns:1fr}.home-pathways-story{min-height:320px}.home-pathways-story>div{left:24px;right:24px;bottom:24px}.home-pathways-list{padding:6px 22px}.home-pathway-link{gap:10px;padding:23px 0;grid-template-columns:32px minmax(0,1fr) 30px}.home-pathway-link h3{font-size:21px}.home-pathway-link p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.home-pathway-arrow{transition:none}}
+
+.home-pathways-story>div.home-pathway-photos{inset:0;z-index:-1}
+.home-pathway-photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.065) translateX(10px);transition:opacity .75s ease,transform 1.1s cubic-bezier(.22,1,.36,1)}
+.home-pathway-photos img.is-active{opacity:1;transform:scale(1) translateX(0)}
+.home-pathway-link .home-pathway-icon{transition:transform .3s ease}
+.home-pathway-link.is-active .home-pathway-icon{transform:translateY(-2px)}
+.home-pathway-link.is-active .home-pathway-arrow{background:#f5dfe5}
+@media(prefers-reduced-motion:reduce){.home-pathway-photos img,.home-pathway-link .home-pathway-icon{transition:none;transform:none}}
+
+/* Theme-colour journey banner; replace ornamental rings with WOC pathways. */
+.woc-motion-home .final-cta{background:var(--red)}
+.final-cta:before,.woc-motion-home .final-cta:after{display:none}
+.final-cta-journey{position:absolute;right:-20px;top:50%;width:420px;height:270px;transform:translateY(-50%);pointer-events:none;opacity:.45;z-index:0}
+@media(max-width:760px){.final-cta-journey{width:300px;right:-80px;opacity:.2}}
+
+.home-pathway-caption h2 span{display:block}
+.home-pathway-caption{animation:woc-caption-in .5s ease both}
+@keyframes woc-caption-in{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+.final-cta-journey{width:560px;height:330px;right:-20px;opacity:.85}
+.industry-connect-intro{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.industry-connect-intro>img{width:100%;height:410px;object-fit:cover;border-radius:18px}
+.industry-connect-intro h2{margin-bottom:22px}
+.industry-connect-topics{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:42px}
+.industry-connect-topics article{padding:28px;border:1px solid #e5e1d8;border-radius:14px;background:var(--cream)}
+.industry-connect-topics h3{margin-bottom:14px}
+.industry-connect-note{margin-top:28px;font-size:14px}
+@media(max-width:760px){.industry-connect-intro,.industry-connect-topics{grid-template-columns:1fr}.industry-connect-intro>img{height:320px}.final-cta-journey{width:370px;right:-90px;opacity:.4}.home-pathway-caption h2{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.home-pathway-caption{animation:none}}
+
+.home-careers-fit{padding-block:65px}
+.home-careers-fit .section-heading{margin-bottom:18px}
+.home-careers-fit .sample-note{margin-bottom:24px}
+.home-careers-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:stretch}
+.home-careers-grid .program-card{display:flex;flex-direction:column;min-width:0}
+.home-careers-grid .program-body{display:flex;flex-direction:column;flex:1}
+.home-careers-grid .program-body>p{flex:1}
+.home-careers-grid .program-visual{height:190px}
+.ecosystem-featured{margin:32px auto 18px;display:flex;justify-content:center}
+.ecosystem-featured a{display:grid;place-items:center;padding:22px 30px;border:1px solid #e9e5df;border-radius:14px;background:white}
+.ecosystem-featured img{width:240px;height:82px;object-fit:contain}
+.partner-section .ecosystem-reference-note{font-size:12px;max-width:none;margin:22px auto}
+.ecosystem-logo-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:28px;padding:12px 0}
+.ecosystem-logo-row a{width:170px;height:90px;display:grid;place-items:center;background:white;border-radius:12px;padding:14px;transition:transform .25s}
+.ecosystem-logo-row a:hover{transform:translateY(-4px)}
+.ecosystem-logo-row img{width:100%;height:100%;object-fit:contain}
+@media(max-width:760px){.home-careers-grid{grid-template-columns:1fr}.home-careers-fit{padding-block:42px}.ecosystem-logo-row{gap:14px}.ecosystem-logo-row a{width:130px;height:80px}}
+@media(prefers-reduced-motion:reduce){.ecosystem-logo-row a{transition:none}}
+
+.ecosystem-logo-row a[aria-label="Loyola College Chennai"]{background:#18264b}

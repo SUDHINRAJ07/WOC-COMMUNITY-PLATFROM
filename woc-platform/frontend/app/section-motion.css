@@ -1,0 +1,28 @@
+/* Interaction motion stays small; no content depends on animations to appear. */
+@media(prefers-reduced-motion:no-preference){
+ .header .dropdown:not([hidden]){animation:woc-menu-enter .2s cubic-bezier(.22,1,.36,1)}
+ .notification-popover,.account-menu{animation:woc-menu-enter .2s cubic-bezier(.22,1,.36,1)}
+ .modal-backdrop>.modal{animation:woc-dialog-enter .28s cubic-bezier(.22,1,.36,1)}
+ .profile-suggestion-popup{animation:woc-menu-enter .16s ease-out}
+ .student-nav-items:not([hidden]){animation:woc-menu-enter .18s ease-out}
+ .career-opportunity-card,.campus-post-card{transition:box-shadow .25s ease,border-color .25s ease,transform .25s ease}
+ .campus-post-card:hover{box-shadow:0 12px 30px #16161312;border-color:#d9c8ca}
+ .campus-post-banner{overflow:hidden}
+ .campus-post-banner>img{transition:transform .6s cubic-bezier(.22,1,.36,1)}
+ .campus-post-card:hover .campus-post-banner>img{transform:scale(1.035)}
+ .button{transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease}
+ .button:not(:disabled):active{scale:.98}
+ .button:focus-visible{box-shadow:0 0 0 5px #ab0c2f12}
+ .student-profile-form input,.student-profile-form textarea,.student-profile-form select{transition:border-color .2s ease,box-shadow .2s ease}
+ .student-profile-form input:focus,.student-profile-form textarea:focus,.student-profile-form select:focus{box-shadow:0 0 0 4px #ab0c2f0a}
+ .page-hero>.container>.eyebrow{animation:woc-copy-enter .4s ease-out both}
+ .page-hero>.container>p:not(.eyebrow){animation:woc-copy-enter .5s .1s ease-out both}
+}
+@keyframes woc-menu-enter{from{opacity:.45;translate:0 -5px}to{opacity:1;translate:0 0}}
+@keyframes woc-dialog-enter{from{opacity:.5;translate:0 14px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+@keyframes woc-copy-enter{from{opacity:.55;translate:0 10px}to{opacity:1;translate:0 0}}
+@media(hover:none){.campus-post-card:hover .campus-post-banner>img{transform:none}}
+@media(prefers-reduced-motion:reduce){
+ .campus-post-card,.career-opportunity-card,.campus-post-banner>img,.button,.profile-suggestion-popup,.student-nav-items,.modal,.dropdown,.notification-popover{animation:none!important;transition:none!important}
+ .campus-post-card:hover .campus-post-banner>img{transform:none}
+}
