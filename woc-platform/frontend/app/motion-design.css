@@ -129,3 +129,40 @@
 @media(prefers-reduced-motion:reduce){.ecosystem-logo-row a{transition:none}}
 
 .ecosystem-logo-row a[aria-label="Loyola College Chennai"]{background:#18264b}
+
+/* Shared left edge for the homepage logo and all three hero slides. */
+@media(min-width:1280px){
+ .home-header .header-inner,.woc-motion-home .hero-content{width:calc(100% - 60mm);max-width:none;margin-inline:auto}
+ .woc-motion-home .hero-content h1{margin-left:0}
+}
+
+/* Equal-size logo tiles in two continuous, independent rows. */
+.ecosystem-belts{margin-top:30px;overflow:hidden}
+.ecosystem-belt{overflow:hidden;margin:18px 0;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.ecosystem-moving-track{display:flex;width:max-content;animation:woc-logo-belt 32s linear infinite}
+.ecosystem-belt.reverse .ecosystem-moving-track{animation-direction:reverse;animation-duration:38s}
+.ecosystem-logo-group{display:flex;gap:20px;padding-right:20px;flex-shrink:0}
+.ecosystem-logo-tile{flex:0 0 180px;width:180px;height:100px;border:1px solid #e9e5df;border-radius:12px;background:white;display:grid;place-items:center;padding:18px;overflow:hidden}
+.ecosystem-logo-tile img{display:block!important;width:140px!important;height:64px!important;max-width:100%!important;object-fit:contain!important;position:static!important}
+.ecosystem-logo-tile.dark{background:#18264b}
+.ecosystem-logo-tile:focus-visible{outline-offset:-5px}
+.ecosystem-belt:has(.ecosystem-logo-tile:hover) .ecosystem-moving-track,.ecosystem-belt:has(.ecosystem-logo-tile:focus-visible) .ecosystem-moving-track{animation-play-state:paused}
+.ecosystem-motion-control{background:transparent;border:1px solid #e9e5df;border-radius:6px;color:var(--muted);font-size:12px;padding:7px 12px;margin-top:12px}
+@keyframes woc-logo-belt{to{transform:translateX(-50%)}}
+@media(min-width:1280px){.topbar>.container{width:calc(100% - 60mm);max-width:none;margin-inline:auto}}
+@media(max-width:760px){.ecosystem-logo-tile{width:150px;flex-basis:150px;height:90px;padding:14px}.ecosystem-logo-tile img{width:120px!important;height:58px!important}.ecosystem-logo-group{gap:14px;padding-right:14px}}
+@media(prefers-reduced-motion:reduce){.ecosystem-moving-track{animation:none}.ecosystem-belt{overflow-x:auto;mask-image:none}.ecosystem-logo-group[aria-hidden="true"]{display:none}.ecosystem-motion-control{display:none}}
+
+.hero-icon-light-travel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+@media(prefers-reduced-motion:reduce){.hero-icon-light-travel{display:none}}
+
+.home-pathways-story>div.home-pathway-caption{bottom:22px}
+@media(max-width:760px){.home-pathways-story>div.home-pathway-caption{bottom:18px}}
+
+/* Mobile-only framing: focus on the students, mentor and stage respectively. */
+@media(max-width:860px){
+ .woc-motion-home .hero-image{container-type:size;--hero-focus-x:.72;background-position:calc(var(--hero-focus-x)*100%) center!important}
+ .woc-motion-home .hero-image[data-hero-slide="1"]{--hero-focus-x:.74}
+ .woc-motion-home .hero-image[data-hero-slide="2"]{--hero-focus-x:.58}
+ .woc-motion-home .hero-image[data-hero-slide="0"] .hero-icon-light-travel{width:max(100cqw,calc(100cqh * 2092 / 752));height:max(100cqh,calc(100cqw * 752 / 2092));max-width:none;inset:auto;left:calc((100cqw - max(100cqw,calc(100cqh * 2092 / 752))) * var(--hero-focus-x));top:50%;transform:translateY(-50%)}
+}

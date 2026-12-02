@@ -112,3 +112,7 @@ from core import opportunity_email_views
 urlpatterns += [path("api/student/opportunities/<uuid:pk>/apply/",opportunity_email_views.apply_by_email)]
 
 urlpatterns += [path("api/campus/events/<uuid:pk>/poster/",engagement.event_poster)]
+
+# Public SEO projections reuse the same organization visibility constraints.
+from core import public_content_views
+urlpatterns += [path('api/public/events/', public_content_views.public_events), path('api/public/events/<uuid:pk>/', public_content_views.public_event_detail)]

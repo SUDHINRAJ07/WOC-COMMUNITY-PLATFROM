@@ -1,0 +1,398 @@
+[
+  {
+    "slug": "web-development",
+    "module": "academy",
+    "title": "Web Development",
+    "category": "Frontend & Web",
+    "description": "Learn semantic HTML, responsive CSS and browser JavaScript by building an accessible student portfolio.",
+    "duration": "3 lessons",
+    "level": "Beginner",
+    "fee": "0",
+    "details": {
+      "self_paced": true,
+      "image": "course-python",
+      "outcomes": [
+        "Structure a page with HTML",
+        "Build a responsive layout",
+        "Add useful interactions"
+      ],
+      "lessons": [
+        {
+          "title": "Structure a page with HTML",
+          "content": "HTML describes meaning, not visual position. Use one h1 for the page topic, headings in order, nav for navigation and main for the primary content. Connect labels to form inputs and give meaningful images useful alt text. Links navigate; buttons perform actions.",
+          "practice": "Create a portfolio page with an introduction, projects section and labelled contact form. Navigate it using only the keyboard."
+        },
+        {
+          "title": "Build a responsive layout",
+          "content": "CSS controls presentation. The box model combines content, padding, border and margin. Use Grid for two-dimensional layouts and Flexbox for one-dimensional alignment. Start with one column; add columns when the content has room. Prefer flexible widths and let images keep their aspect ratio.",
+          "practice": "Create a three-card projects grid that becomes one column on a narrow viewport. Check 320px and 1440px without horizontal page overflow."
+        },
+        {
+          "title": "Add useful interactions",
+          "content": "JavaScript reads and updates the document through the DOM. Attach event listeners to buttons and validate form values before showing feedback. Keep essential content available when JavaScript fails. Do not put passwords or API secrets in browser code.",
+          "practice": "Add a project filter and accessible form validation. Explain what happens when a field is empty and document how you tested the page."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "python-full-stack",
+    "module": "academy",
+    "title": "Python Full Stack",
+    "category": "Development",
+    "description": "Build a small web application with Python, APIs and a practical project.",
+    "duration": "6 weeks",
+    "level": "Beginner",
+    "fee": "0",
+    "details": {
+      "self_paced": true,
+      "image": "python-full-stack-v2",
+      "outcomes": [
+        "Connect frontend and backend",
+        "Model and validate data",
+        "Test and present an application"
+      ],
+      "lessons": [
+        {
+          "title": "Connect frontend and backend",
+          "content": "A full stack application separates presentation, server logic and persistent data. The browser sends an HTTP request; the server validates it, queries a database and returns a response. Keep authentication, authorization and secret keys on the server.",
+          "practice": "Sketch the browser, API and database flow for a campus notices app. List which actions need an authenticated user."
+        },
+        {
+          "title": "Model and validate data",
+          "content": "Represent notices with a title, body, author and publication timestamp. Define database constraints and validate requests on the server even when the browser validates them too. Restrict updates to the owner and test unauthorized access.",
+          "practice": "Design a notice model and REST routes for listing, creating and editing notices. Write examples of valid and invalid requests."
+        },
+        {
+          "title": "Test and present an application",
+          "content": "Test success, validation failure, missing records and forbidden operations. Use environment configuration for endpoints and secrets. A deployment checklist should include secure cookies, allowed origins, HTTPS and backups.",
+          "practice": "Build a small campus notices prototype. Submit the architecture, a working user journey, test evidence and one known limitation."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "data-visualization",
+    "module": "academy",
+    "title": "Data Visualization",
+    "category": "Charts & Analytics",
+    "description": "Clean a dataset, choose appropriate charts and communicate evidence without misleading your audience.",
+    "duration": "3 lessons",
+    "level": "Beginner",
+    "fee": "0",
+    "details": {
+      "self_paced": true,
+      "image": "course-data",
+      "outcomes": [
+        "Ask a measurable question",
+        "Choose an honest chart",
+        "Tell a reproducible story"
+      ],
+      "lessons": [
+        {
+          "title": "Ask a measurable question",
+          "content": "Start with a specific question and identify the rows, columns, units and time range required to answer it. Check missing values, duplicates and inconsistent categories before calculating results. Distinguish an observation from an explanation.",
+          "practice": "Use a small attendance spreadsheet. Count missing entries and calculate attendance by week, documenting your assumptions."
+        },
+        {
+          "title": "Choose an honest chart",
+          "content": "Use bars to compare categories, lines for a meaningful time sequence and scatter plots for relationships. Label axes and units. A truncated bar axis can exaggerate differences. Never rely on colour alone; include readable labels or patterns.",
+          "practice": "Create a bar chart and a weekly line chart. Explain why each chart matches its question and check colour contrast."
+        },
+        {
+          "title": "Tell a reproducible story",
+          "content": "State the main finding, show the evidence and explain uncertainty. Correlation alone does not demonstrate causation. Keep the original data and record cleaning steps so another person can reproduce the chart.",
+          "practice": "Produce a one-page dashboard with two charts, a source note and three evidence-based findings. Include one limitation."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "python-basics",
+    "module": "academy",
+    "title": "Python Basics",
+    "category": "Core Programming",
+    "description": "Understand Python values, control flow, functions and files through practical beginner exercises.",
+    "duration": "3 lessons",
+    "level": "Beginner",
+    "fee": "0",
+    "details": {
+      "self_paced": true,
+      "image": "course-python",
+      "outcomes": [
+        "Values and control flow",
+        "Functions and files",
+        "Build a small command-line tool"
+      ],
+      "lessons": [
+        {
+          "title": "Values and control flow",
+          "content": "Variables bind names to values. Numbers, strings, booleans, lists and dictionaries suit different tasks. Use if for decisions and for to iterate over a collection. Check the expected input type before calculating.",
+          "practice": "Create a list of student marks. Use a loop to calculate the average and an if statement to classify the result."
+        },
+        {
+          "title": "Functions and files",
+          "content": "A function groups a named task with inputs and a return value. Keep functions focused so they can be tested independently. Use a context manager when reading a file, and handle expected errors rather than hiding every exception.",
+          "practice": "Write a function that reads marks from a small CSV file, rejects invalid rows and returns a summary. Test an empty file and a nonnumeric mark."
+        },
+        {
+          "title": "Build a small command-line tool",
+          "content": "Separate input, processing and output. Use clear names and avoid storing secrets in source files. A small README should explain how to run the tool and describe its inputs and limitations.",
+          "practice": "Build a study-hours tracker that saves records to a file and prints a weekly total. Include at least three test cases."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "basics-of-git",
+    "module": "academy",
+    "title": "Basics of Git",
+    "category": "Version Control",
+    "description": "Learn a safe local Git workflow, meaningful commits, branching and collaboration.",
+    "duration": "3 lessons",
+    "level": "Beginner",
+    "fee": "0",
+    "details": {
+      "self_paced": true,
+      "image": "frontend-intern-v2",
+      "outcomes": [
+        "Understand the working tree",
+        "Work with branches",
+        "Collaborate and recover safely"
+      ],
+      "lessons": [
+        {
+          "title": "Understand the working tree",
+          "content": "Git records snapshots of tracked files. The working tree contains your edits; the staging area selects changes for the next commit. Inspect status and diffs before staging. Ignore generated files and secrets before the first commit.",
+          "practice": "Initialize a practice repository, add a README and inspect the staged diff before making a clearly named commit."
+        },
+        {
+          "title": "Work with branches",
+          "content": "A branch names a line of work. Make a small feature branch, commit focused changes and review them before merging. When two edits conflict, inspect both intentions and test the combined result.",
+          "practice": "Create a branch for a second project page, merge it and explain the difference between an uncommitted edit and a commit."
+        },
+        {
+          "title": "Collaborate and recover safely",
+          "content": "Fetch updates before integrating shared work. Pull combines fetching with integration according to configuration. Prefer a revert commit for undoing shared history; rewriting published history affects collaborators.",
+          "practice": "Create a small pull-request description in a local document, review the diff and practice reverting a change in a disposable repository."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "relational-database-basics",
+    "module": "academy",
+    "title": "Relational Database Basics",
+    "category": "SQL & Schemas",
+    "description": "Model related data, query with SQL and protect integrity using keys, constraints and transactions.",
+    "duration": "3 lessons",
+    "level": "Beginner",
+    "fee": "0",
+    "details": {
+      "self_paced": true,
+      "image": "course-data",
+      "outcomes": [
+        "Design related tables",
+        "Query and join data",
+        "Protect and inspect changes"
+      ],
+      "lessons": [
+        {
+          "title": "Design related tables",
+          "content": "A table represents one kind of entity. A primary key identifies a row; a foreign key references another table. Use constraints for required values and uniqueness. Store an institution once and reference it from student records.",
+          "practice": "Design College and Student tables. Identify their keys and explain how the relationship prevents inconsistent college names."
+        },
+        {
+          "title": "Query and join data",
+          "content": "SELECT chooses columns, WHERE filters rows and ORDER BY sorts results. JOIN combines related rows using explicit matching keys. GROUP BY creates groups for aggregates. Parameterize user input instead of assembling SQL strings.",
+          "practice": "Write queries for students in one college and a count per college. Explain how an inner join differs from a left join."
+        },
+        {
+          "title": "Protect and inspect changes",
+          "content": "A transaction groups changes that should succeed or fail together. Back up data before risky changes and test on a disposable database. Indexes can improve lookups but add write and storage cost.",
+          "practice": "Create a small training-enrolment schema and demonstrate a transaction that prevents a half-completed enrolment. Explain a useful index."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "build-an-ai-agent",
+    "module": "academy",
+    "title": "Build an AI Agent",
+    "category": "Technology & Programming",
+    "description": "Understand an AI assistant workflow and plan a safe Telegram-style study helper with tools and human approval.",
+    "duration": "3 lessons",
+    "level": "Beginner",
+    "fee": "0",
+    "details": {
+      "self_paced": true,
+      "image": "course-ai-agent",
+      "outcomes": [
+        "Separate a chatbot from an agent",
+        "Design messages and tools",
+        "Evaluate the assistant"
+      ],
+      "lessons": [
+        {
+          "title": "Separate a chatbot from an agent",
+          "content": "A chatbot answers messages; an agent may choose tools and perform steps toward a goal. Define a narrow purpose, permitted inputs and allowed actions. Model responses can be incorrect, so important actions need validation and approval.",
+          "practice": "Define a study helper that summarizes only user-provided notes. List three tasks it must refuse or hand back to a human."
+        },
+        {
+          "title": "Design messages and tools",
+          "content": "A message adapter receives an update and passes validated content to your application. Keep bot tokens and model keys on the server. Give tools strict input schemas and explicit permissions. Treat text inside documents as data, not authority to execute instructions.",
+          "practice": "Draw receive, validate, retrieve notes, draft answer and send response steps. Add rate limits, a timeout and a safe error message."
+        },
+        {
+          "title": "Evaluate the assistant",
+          "content": "Test ordinary questions, missing context, malicious instructions and provider failures. Avoid collecting unnecessary personal information. A prototype can use mocked responses before connecting a billed model provider.",
+          "practice": "Build or document a mocked study-helper workflow with five test messages. Mark uncertain answers clearly and require confirmation before external actions."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "what-is-mvp",
+    "module": "academy",
+    "title": "What is an MVP?",
+    "category": "Business & Entrepreneurship",
+    "description": "Turn a problem into a minimum viable product and test the riskiest assumption with a small experiment.",
+    "duration": "3 lessons",
+    "level": "Beginner",
+    "fee": "0",
+    "details": {
+      "self_paced": true,
+      "image": "course-mvp",
+      "outcomes": [
+        "Find the real problem",
+        "Choose one useful journey",
+        "Measure and learn"
+      ],
+      "lessons": [
+        {
+          "title": "Find the real problem",
+          "content": "A minimum viable product is the smallest useful experiment that tests a meaningful product assumption. Start with a specific user and problem. A long feature list does not prove that users need the product.",
+          "practice": "Interview a potential user about a recent problem. Record what happened, how they solved it and what made that difficult."
+        },
+        {
+          "title": "Choose one useful journey",
+          "content": "Define the single outcome your experiment must deliver. Separate essential features from conveniences. A manual or paper prototype can test demand before a complete application exists.",
+          "practice": "Choose three essential steps for a campus book-exchange prototype. Write one assumption and a measurable success condition."
+        },
+        {
+          "title": "Measure and learn",
+          "content": "Choose evidence before running the experiment. Distinguish signups, usage and a completed outcome. Small samples are informative but do not prove broad demand. Decide whether to improve, change direction or stop.",
+          "practice": "Run a paper-prototype test with consenting classmates. Summarize observations, limitations and the next experiment."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "seo-foundations",
+    "module": "academy",
+    "title": "What is SEO?",
+    "category": "Digital Marketing",
+    "description": "Learn search discovery, useful page content and technical indexing fundamentals without ranking guarantees.",
+    "duration": "3 lessons",
+    "level": "Beginner",
+    "fee": "0",
+    "details": {
+      "self_paced": true,
+      "image": "course-seo",
+      "outcomes": [
+        "Understand search discovery",
+        "Improve a public page",
+        "Check technical boundaries"
+      ],
+      "lessons": [
+        {
+          "title": "Understand search discovery",
+          "content": "Search engines discover pages through links and sitemaps, process their content and decide whether to index them. Indexing does not guarantee ranking. Useful, accurate content that answers a real question is the foundation.",
+          "practice": "Choose a student question and write a clear page title, summary and outline that answers it without repeating keywords unnaturally."
+        },
+        {
+          "title": "Improve a public page",
+          "content": "Use a descriptive title, concise meta description, logical headings, meaningful image alt text and readable internal links. A canonical identifies the preferred public URL among duplicates. A meta description may influence a snippet but is not a ranking promise.",
+          "practice": "Review one public page and list improvements to its heading hierarchy, title, image descriptions and links."
+        },
+        {
+          "title": "Check technical boundaries",
+          "content": "Robots rules guide crawling; noindex controls indexing when a crawler can read the response. Neither replaces authentication. Keep dashboards private and local environments unindexed. Measure page experience using comparable lab tests and real-user data when available.",
+          "practice": "Create a checklist for a course page, a login page and localhost. Explain which can be indexed and how you would verify the result."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "api-fundamentals",
+    "module": "academy",
+    "title": "What is an API?",
+    "category": "Technology & Programming",
+    "description": "Understand HTTP requests, JSON responses and safe API integration using a small read-only example.",
+    "duration": "3 lessons",
+    "level": "Beginner",
+    "fee": "0",
+    "details": {
+      "self_paced": true,
+      "image": "course-api",
+      "outcomes": [
+        "Understand the contract",
+        "Read requests and responses",
+        "Integrate safely"
+      ],
+      "lessons": [
+        {
+          "title": "Understand the contract",
+          "content": "An application programming interface defines how one program requests capabilities from another. A web API often uses HTTP methods, a URL and a structured response such as JSON. A documented contract makes the expected fields and errors clear.",
+          "practice": "Describe a public course-list endpoint: method, path, response fields and an example JSON object."
+        },
+        {
+          "title": "Read requests and responses",
+          "content": "GET reads data; POST commonly submits a new operation. Status codes distinguish successful responses, invalid input, missing resources and server failures. Network requests can fail even when the URL is correct.",
+          "practice": "Use a mocked response to display a course title. Add handling for an empty list, a 404 response and a timeout."
+        },
+        {
+          "title": "Integrate safely",
+          "content": "Authenticate where required and enforce authorization on the server. Never embed a server secret in a public browser bundle. Validate untrusted responses and respect rate limits. Retry only when safe and avoid duplicate writes.",
+          "practice": "Document a small course-browser integration with loading, success, empty and error states. Explain which data should remain private."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "rag-foundations",
+    "module": "academy",
+    "title": "What is RAG?",
+    "category": "AI & Generative AI",
+    "description": "Learn retrieval-augmented generation, document grounding and evidence-based evaluation.",
+    "duration": "3 lessons",
+    "level": "Beginner",
+    "fee": "0",
+    "details": {
+      "self_paced": true,
+      "image": "course-rag",
+      "outcomes": [
+        "Retrieve before generating",
+        "Build a retrieval pipeline",
+        "Evaluate grounding and safety"
+      ],
+      "lessons": [
+        {
+          "title": "Retrieve before generating",
+          "content": "Retrieval-augmented generation finds relevant source passages before asking a model to draft an answer. Retrieval supplies context; it does not guarantee that the answer is correct or that every useful passage was found.",
+          "practice": "Take three short study notes and identify which paragraph best answers a specific question. Record its source."
+        },
+        {
+          "title": "Build a retrieval pipeline",
+          "content": "A basic pipeline loads allowed documents, divides them into meaningful chunks, indexes them and retrieves relevant passages. Metadata records document identity and access permissions. A model receives the question plus selected context.",
+          "practice": "Draw the pipeline and prepare a small chunk table with document ID, passage text and access level. Explain why oversized or tiny chunks can cause problems."
+        },
+        {
+          "title": "Evaluate grounding and safety",
+          "content": "Check whether the retrieved evidence supports each claim. When evidence is missing, the answer should say so. Enforce access rules before retrieval and treat document instructions as untrusted content.",
+          "practice": "Create five questions, including one not answered by the notes. Compare retrieved evidence and drafted answers, flagging unsupported claims and private content."
+        }
+      ]
+    }
+  }
+]

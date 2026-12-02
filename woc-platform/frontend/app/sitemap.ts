@@ -1,3 +1,7 @@
-import {modules,programs,extraPages} from '@/lib/data';
-export default function sitemap(){const base=process.env.NEXT_PUBLIC_SITE_URL||'http://localhost:4317';return ['/',...modules.map(m=>`/${m.slug}/`),...programs.map(p=>`/${p.module}/${p.slug}/`),...extraPages.filter(x=>!['admin','dashboard','verify'].includes(x)).map(x=>`/${x}/`)].map(path=>({url:base+path,lastModified:new Date()}))}
-export const dynamic='force-static';
+import type {MetadataRoute} from 'next';
+import {modules,extraPages} from '@/lib/data';
+import {siteOrigin,privatePages,absoluteUrl} from '@/lib/seo';
+import {publicPrograms,allPublicItems} from '@/lib/public-data';
+import {opportunityPath,campusEventPath} from '@/lib/public-paths';
+export const dynamic='force-dynamic';
+export default async function sitemap():Promise<MetadataRoute.Sitemap>{if(!siteOrigin())return [];const [programs,opportunities,events]=await Promise.all([publicPrograms(),allPublicItems('/opportunities/'),allPublicItems('/public/events/')]);const paths=new Map<string,Date|undefined>();['/',...modules.map(m=>`/${m.slug}/`),...extraPages.filter(p=>!privatePages.has(p)).map(p=>`/${p}/`)].forEach(p=>paths.set(p,undefined));programs.filter(p=>p.module!=='careers').forEach(p=>paths.set(`/${p.module}/${p.slug}/`,undefined));opportunities.filter(p=>!p.sample_listing).forEach(p=>paths.set(opportunityPath(p),p.updated_at?new Date(p.updated_at):undefined));events.filter(p=>!p.sample).forEach(p=>paths.set(campusEventPath(p),p.updated_at?new Date(p.updated_at):undefined));return [...paths].map(([path,lastModified])=>({url:absoluteUrl(path)!,...(lastModified?{lastModified}:{})}));}

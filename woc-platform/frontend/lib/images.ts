@@ -18,6 +18,6 @@ const programImages:Record<string,string>={
  'access-partner':'learning-access','campus-skill-fest':'skill-fest-workshop',
  'innovation-challenge':'innovation-hackathon','founders-meet':'founders-networking',
 };
-export function programImage(p:Program){return `/images/${programImages[p.slug]||moduleImages[p.module]||'campus-hero'}.webp`}
+export function programImage(p:Program){return `/images/${p.details.image||programImages[p.slug]||moduleImages[p.module]||'campus-hero'}.webp`}
 const moduleCardImages:Record<string,string>={careers:'careers-conversation',incubation:'incubation-person'};
 export function moduleImage(slug:string){return `/images/${moduleCardImages[slug]||moduleImages[slug]||'campus-hero'}.webp`}

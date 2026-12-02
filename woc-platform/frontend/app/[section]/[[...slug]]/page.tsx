@@ -1,6 +1,22 @@
-import {modules,programs,extraPages} from '@/lib/data';
-import {PageView} from '@/components/Pages';
-export const dynamicParams=false;
-export function generateStaticParams(){return [...modules.map(m=>({section:m.slug,slug:[]})),...programs.map(p=>({section:p.module,slug:[p.slug]})),{section:'careers',slug:['opportunity']},...extraPages.map(section=>({section,slug:[]}))]}
-export async function generateMetadata({params}:{params:Promise<{section:string;slug?:string[]}>}){const {section,slug}=await params;return {title:programs.find(p=>p.slug===slug?.[0])?.title||modules.find(m=>m.slug===section)?.name||section[0].toUpperCase()+section.slice(1)}}
-export default async function Page({params}:{params:Promise<{section:string;slug?:string[]}>}){const p=await params;return <PageView section={p.section} slug={p.slug?.[0]}/>}
+import {notFound,permanentRedirect} from 'next/navigation';
+import {modules,extraPages,studentCampusEvents} from '@/lib/data';
+import {PageView,Detail} from '@/components/Pages';
+import {CareerPortal} from '@/components/CareerPortal';
+import StructuredData from '@/components/StructuredData';
+import {publicData,publicPrograms} from '@/lib/public-data';
+import {pageMetadata,pageCopy,privatePages,breadcrumb,courseSchema} from '@/lib/seo';
+import {opportunityPath,publicId} from '@/lib/public-paths';
+export const dynamic='force-dynamic';
+type Props={params:Promise<{section:string;slug?:string[]}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
+async function content({params,searchParams}:Props){const {section,slug=[]}=await params;
+ if(section==='careers'&&slug[0]==='opportunity'&&slug.length===1){const {id}=await searchParams;if(typeof id!=='string'||!publicId(id))notFound();const item=await publicData(`/opportunities/${id}/`);if(!item)notFound();permanentRedirect(opportunityPath(item));}
+ if(slug.length){if(slug.length!==1||!modules.some(m=>m.slug===section))notFound();const program=(await publicPrograms()).find(p=>p.module===section&&p.slug===slug[0]);if(!program)notFound();return {section,program,path:`/${section}/${program.slug}/`}}
+ if(!modules.some(m=>m.slug===section)&&!extraPages.includes(section))notFound();
+ return {section,program:null,path:`/${section}/`};}
+export async function generateMetadata(props:Props){const c=await content(props);if(c.program)return pageMetadata(c.path,c.program.title,c.program.description,{private:c.program.module==='careers'});const copy=pageCopy[c.section]||[c.section.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' '),'Securely access your THE WOC account and role-based portal.'];return pageMetadata(c.path,copy[0],copy[1],{private:privatePages.has(c.section)});}
+export default async function Page(props:Props){const c=await content(props);
+ if(c.program)return <><StructuredData data={c.program.module==='academy'?courseSchema(c.program):null}/><StructuredData data={breadcrumb([{name:'Home',path:'/'},{name:modules.find(m=>m.slug===c.section)!.name,path:`/${c.section}/`},{name:c.program.title,path:c.path}])}/><Detail program={c.program}/></>;
+ if(c.section==='careers')return <><StructuredData data={breadcrumb([{name:'Home',path:'/'},{name:'Careers',path:c.path}])}/><CareerPortal initialData={await publicData('/opportunities/?page=1')}/></>;
+ const campusEvents=c.section==='events'?(await publicData('/public/events/')).results.map((e:any)=>{const d=new Date(e.event_date);return {id:e.id,title:e.title,category:e.event_type,institution:e.institution_name,venue:e.venue,day:new Intl.DateTimeFormat('en-IN',{day:'numeric',timeZone:'Asia/Kolkata'}).format(d),month:new Intl.DateTimeFormat('en-IN',{month:'short',timeZone:'Asia/Kolkata'}).format(d).toUpperCase(),dateLabel:new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'}).format(d),description:e.description,image:studentCampusEvents.find(p=>p.id===e.id)?.image||'/images/campus-festival.webp',fee:'0'};}):undefined;
+ return <><StructuredData data={privatePages.has(c.section)?null:breadcrumb([{name:'Home',path:'/'},{name:pageCopy[c.section]?.[0]||c.section,path:c.path}])}/><PageView section={c.section} campusEvents={campusEvents}/></>;
+}
