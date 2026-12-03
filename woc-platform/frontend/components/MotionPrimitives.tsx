@@ -11,11 +11,11 @@ import {
   useScroll,
   useTransform,
   useSpring,
-  useReducedMotion,
   useMotionValue,
   useInView,
   MotionValue,
 } from 'motion/react';
+import {useReducedMotion} from '@/lib/useReducedMotion';
 
 const DASHBOARD_PREFIXES = ['/dashboard', '/college', '/company', '/super-admin', '/admin'];
 
@@ -199,13 +199,11 @@ export function ParallaxHero({
   const y = useTransform(scrollYProgress, [0, 1], [0, 85]);
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.09]);
 
-  if (reduce) return <div ref={ref} className={className}>{children}</div>;
-
   return (
     <motion.div
       ref={ref}
       className={className}
-      style={{ y, scale, position: 'absolute', inset: 0, zIndex: -2 }}
+      style={{ y:reduce?0:y, scale:reduce?1:scale, position: 'absolute', inset: 0, zIndex: -2 }}
     >
       {children}
     </motion.div>

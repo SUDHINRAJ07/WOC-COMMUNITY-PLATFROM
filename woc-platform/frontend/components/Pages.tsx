@@ -7,11 +7,13 @@ const OrganizationRegistration=dynamic(()=>import('./PortalRegistration').then(m
 
 import {redirectAfterAuthentication} from '@/lib/api';
 
-import {useEffect,useState,useRef,ReactNode} from 'react';
+import {useCallback,useEffect,useState,useRef,ReactNode} from 'react';
+import OpeningIntro from './OpeningIntro';
 
 import Link from 'next/link';
 
-import {motion,useReducedMotion,AnimatePresence} from 'motion/react';
+import {motion,AnimatePresence} from 'motion/react';
+import {useReducedMotion} from '@/lib/useReducedMotion';
 
 import {Swiper,SwiperSlide} from 'swiper/react';
 
@@ -66,14 +68,17 @@ function HeroHeadline({slide}:{slide:number}){const reduce=useReducedMotion();co
 const heroSlides=[{title:<>Empowering Students.<br/>Creating Opportunities.</>,sub:'BE THE CHANGE.',text:'Discover a unified platform for learning, careers, innovation and meaningful student experiences.',image:'campus-friends-icons-v4.webp',cta:'Explore WOC',link:'/about/',other:'Join Our Community',otherLink:'/join/'},{title:<>Learn. Build.<br/>Connect. Grow.</>,sub:'PRACTICAL SKILLS. NEW POSSIBILITIES.',text:'Develop practical skills, connect with mentors and build work you can be proud of.',image:'collaborative-lab-hero-v2.webp',cta:'Explore Academy',link:'/academy/',other:'Discover Careers',otherLink:'/careers/'},{title:<>Beyond the<br/>Classroom.</>,sub:'FIND YOUR PEOPLE. FIND YOUR STAGE.',text:'Explore sports, cultural competitions, student leadership and innovation in one community.',image:'campus-festival.webp',cta:'Explore Events',link:'/events/',other:'Discover Campus Life',otherLink:'/culturals/'}];
 
 export function Home(){
+ const [introReady,setIntroReady]=useState(false);
+ const completeIntro=useCallback(()=>setIntroReady(true),[]);
  const [activePathway,setActivePathway]=useState(0);
  const [slide,setSlide]=useState(0),[playing,setPlaying]=useState(true);
  const reduce=useReducedMotion();
  const h=heroSlides[slide];
  const marqueeItems=['WOC Academy','Campus Chapters','Verified Employers','Student Leaders','Skill Projects','Incubation Lab','Campus Events','Sports & Culturals'];
  const campusMarqueeItems=['PSG Tech · Rhythm Fest','CIT · AI Bootcamp','Kumaraguru · CodeSprint','SSN · UI/UX Design Jam','Thiagarajar · Security Lab','Verified Pilot Mentors','Project Guilds','Demo Day 2026'];
- useEffect(()=>{if(!playing||reduce)return;const t=setInterval(()=>setSlide(s=>(s+1)%3),6500);return()=>clearInterval(t)},[playing,reduce]);
+ useEffect(()=>{if(!introReady||!playing||reduce)return;const t=setInterval(()=>setSlide(s=>(s+1)%3),6500);return()=>clearInterval(t)},[introReady,playing,reduce]);
  return <main id="main" className="woc-motion-home">
+  <OpeningIntro onComplete={completeIntro}/>
   <link rel="preload" as="image" href="/images/campus-friends-icons-v4.webp" fetchPriority="high"/>
   <section className="hero">
    <ParallaxHero>
