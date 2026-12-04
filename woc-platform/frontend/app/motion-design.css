@@ -166,3 +166,59 @@
  .woc-motion-home .hero-image[data-hero-slide="2"]{--hero-focus-x:.58}
  .woc-motion-home .hero-image[data-hero-slide="0"] .hero-icon-light-travel{width:max(100cqw,calc(100cqh * 2092 / 752));height:max(100cqh,calc(100cqw * 752 / 2092));max-width:none;inset:auto;left:calc((100cqw - max(100cqw,calc(100cqh * 2092 / 752))) * var(--hero-focus-x));top:50%;transform:translateY(-50%)}
 }
+
+/* Event catalogue is a complete grid; only the homepage uses a swipe rail. */
+.catalogue-events-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.catalogue-events-grid .event-slide-card{min-width:0;width:100%}
+.catalogue-events-grid .event-slide-tags,.catalogue-events-grid .event-slide-meta{flex-wrap:wrap;white-space:normal}
+.catalogue-events-grid .event-slide-college{white-space:normal}
+.woc-motion-home .events-rail-sticky .section-heading{position:relative;top:-19px}
+.final-cta-network{opacity:.65}
+@media(max-width:1000px){.catalogue-events-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.catalogue-events-grid{grid-template-columns:minmax(0,1fr)}
+.woc-motion-home .events-hscroll{display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory;gap:16px;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;padding-bottom:16px}
+.woc-motion-home .events-hscroll>.event-slide-card{flex:0 0 min(84vw,340px)!important;min-width:0;scroll-snap-align:start}
+.woc-motion-home .events-hscroll~*{min-width:0}
+.final-cta-network{position:relative;right:auto;top:auto;transform:none;width:min(100%,360px);height:auto;margin:20px auto 0;display:block;opacity:.65}
+.woc-motion-home .events-hscroll:before{content:none}
+}
+
+.woc-motion-home .events-rail-sticky .heading-row>.text-link{position:relative;top:-19px}
+
+
+/* Continuous, section-specific accents complement the scroll entrances. */
+@media(prefers-reduced-motion:no-preference){
+ .woc-motion-home .image-note,.woc-motion-home .why-parallax-badge{animation:woc-community-float 5s ease-in-out infinite}
+ .woc-motion-home .steps>div>span{animation:woc-idea-glow 3.5s ease-in-out infinite}
+ .woc-motion-home .steps>div:nth-child(2)>span{animation-delay:.5s}
+ .woc-motion-home .steps>div:nth-child(3)>span{animation-delay:1s}
+ .woc-motion-home .steps>div:nth-child(4)>span{animation-delay:1.5s}
+ .woc-motion-home .quote-empty>svg{animation:woc-community-float 4s ease-in-out infinite}
+ .woc-motion-home .program-card,.woc-motion-home .journal-card{transition:box-shadow .35s,border-color .35s}
+ .woc-motion-home .program-card:hover,.woc-motion-home .journal-card:hover{box-shadow:0 18px 40px #34132118;border-color:#ab0c2f66}
+}
+@keyframes woc-community-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes woc-idea-glow{0%,100%{box-shadow:0 0 0 0 #ab0c2f00}50%{box-shadow:0 0 0 9px #ab0c2f12}}
+@media(max-width:767px){.woc-motion-home .image-note,.woc-motion-home .why-parallax-badge{animation-duration:6s}}
+
+/* Mobile photography keeps the full composition instead of desktop portrait crops. */
+@media(max-width:600px){
+ .woc-motion-home .about-collage{padding-right:0;padding-bottom:0;min-width:0}
+ .woc-motion-home .about-collage:before{display:none}
+ .woc-motion-home .about-collage img{height:auto!important;width:100%;object-fit:contain!important;object-position:center!important;border-width:0;display:block}
+ .woc-motion-home .image-note{position:relative;inset:auto;width:100%;margin-top:14px;font-size:22px;padding:18px;animation:none}
+ .woc-motion-home .about-collage .photo-caption{position:static;display:block;margin-top:12px}
+ .woc-motion-home .why-visual-wrap>img{height:auto!important;width:100%;object-fit:contain!important;display:block}
+ .woc-motion-home .why-parallax-badge{position:relative!important;inset:auto!important;max-width:100%;width:100%;margin-top:14px;animation:none}
+ .woc-motion-home .home-pathways-story{min-height:0}
+ .woc-motion-home .home-pathways-story:after{display:none}
+ .woc-motion-home .home-pathways-story>div.home-pathway-photos{position:relative;inset:auto;aspect-ratio:4/3;width:100%;z-index:0;background:var(--cream)}
+ .woc-motion-home .home-pathway-photos img{object-fit:contain;transform:none!important;object-position:center}
+ .woc-motion-home .home-pathways-story>div.home-pathway-caption{position:relative;inset:auto;padding:20px;background:#15251d;margin:0}
+ .woc-motion-home .home-pathway-caption h2{font-size:clamp(23px,6.8vw,30px);margin-bottom:0}
+ .woc-motion-home .module-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+ .woc-motion-home .module-card{padding:22px;min-width:0}
+ .woc-motion-home .module-photo{width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:var(--cream)}
+ .header.home-header.scrolled{background:#fff!important;backdrop-filter:none}
+ .woc-motion-home>section{scroll-margin-top:90px}
+}

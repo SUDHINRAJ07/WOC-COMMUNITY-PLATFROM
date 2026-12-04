@@ -72,5 +72,66 @@ export default function SectionMotion(){
   scan();
   return()=>{stopped=true;document.removeEventListener('pointermove',spotlight);cancelAnimationFrame(pointerFrame);mutations.disconnect();observer.disconnect();cancelAnimationFrame(frame);animations.forEach(a=>a.cancel());animations.clear()};
  },[pathname,reduced]);
+ useEffect(()=>{
+  if(pathname!=='/'||reduced!==false)return;
+  const records=new Map<HTMLElement,{elements:HTMLElement[];saved:string[]}>();
+  const active=new Set<HTMLElement>();
+  let raf=0;
+  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)active.add(entry.target as HTMLElement);else active.delete(entry.target as HTMLElement)});schedule()},{rootMargin:'120px 0px'});
+  function draw(){
+   raf=0;
+   const height=window.innerHeight;
+   const mobile=window.matchMedia('(max-width:767px)').matches;
+   active.forEach(section=>{
+    const record=records.get(section);if(!record)return;
+    const rect=section.getBoundingClientRect();
+    const entry=Math.min(1,Math.max(0,(height-rect.top)/(height*.65)));
+    const exit=Math.min(1,Math.max(0,(height*.16-rect.bottom)/(height*.3)));
+    const focused=section.contains(document.activeElement);
+    const y=focused?0:(1-entry)*(mobile?30:78)-exit*(mobile?10:24);
+    const scale=focused?1:1-(1-entry)*(mobile?.012:.035)-exit*.008;
+    record.elements.forEach(el=>{el.style.translate=`0 ${y.toFixed(2)}px`;el.style.scale=String(scale);el.style.opacity=String(focused?1:(mobile?.6:.35)+(mobile?.4:.65)*entry-exit*.1)});
+   });
+  }
+  function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
+  const scan=()=>{
+   document.querySelectorAll<HTMLElement>('.woc-motion-home>section').forEach(section=>{
+    if(records.has(section)||section.matches('.hero,.events-rail-track,.home-careers-fit,.campus-section')||section.querySelector('.events-hscroll,[class*="sticky"]'))return;
+    const elements=Array.from(section.children).filter((el):el is HTMLElement=>el instanceof HTMLElement&&!el.matches('svg,script,style'));
+    records.set(section,{elements,saved:elements.map(el=>el.getAttribute('style')||'')});
+    section.dataset.sectionFlow='scroll';observer.observe(section);
+   });schedule();
+  };
+  const mutations=new MutationObserver(scan);mutations.observe(document.body,{childList:true,subtree:true});
+  scan();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);document.addEventListener('focusin',schedule);
+  return()=>{observer.disconnect();mutations.disconnect();cancelAnimationFrame(raf);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);document.removeEventListener('focusin',schedule);records.forEach((record,section)=>{delete section.dataset.sectionFlow;record.elements.forEach((el,i)=>{if(record.saved[i])el.setAttribute('style',record.saved[i]);else el.removeAttribute('style')})})};
+ },[pathname,reduced]);
+ useEffect(()=>{
+  if(pathname!=='/'||reduced!==false)return;
+  const careers=document.querySelector<HTMLElement>('.home-careers-fit>.container');
+  const campus=document.querySelector<HTMLElement>('.woc-motion-home>.campus-section');
+  const content=campus?.querySelector<HTMLElement>('.campus-content');
+  if(!careers||!campus||!content)return;
+  const original=[careers,campus,content].map(el=>el.getAttribute('style'));
+  let frame=0;
+  campus.dataset.careerTransition='reveal';
+  const draw=()=>{
+   frame=0;
+   const h=window.innerHeight,rect=campus.getBoundingClientRect();
+   const mobile=window.innerWidth<768;
+   const raw=Math.min(1,Math.max(0,(h-rect.top)/(h*.9)));
+   const progress=campus.contains(document.activeElement)?1:raw*raw*(3-2*raw);
+   const inset=(1-progress)*(mobile?12:24);
+   campus.style.clipPath=`inset(${(1-progress)*5}% ${inset}% 0 round ${(1-progress)*40}px)`;
+   content.style.translate=`0 ${(1-progress)*(mobile?36:90)}px`;
+   content.style.opacity=String(.45+.55*progress);
+   careers.style.scale=String(1-progress*.055);
+   careers.style.opacity=String(1-progress*.22);
+   careers.style.transformOrigin='center bottom';
+  };
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(draw)};
+  draw();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);document.addEventListener('focusin',schedule);
+  return()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);document.removeEventListener('focusin',schedule);delete campus.dataset.careerTransition;[careers,campus,content].forEach((el,i)=>{if(original[i]===null)el.removeAttribute('style');else el.setAttribute('style',original[i]!)})};
+ },[pathname,reduced]);
  return null;
 }

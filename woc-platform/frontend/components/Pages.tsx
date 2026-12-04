@@ -8,7 +8,7 @@ const OrganizationRegistration=dynamic(()=>import('./PortalRegistration').then(m
 import {redirectAfterAuthentication} from '@/lib/api';
 
 import {useCallback,useEffect,useState,useRef,ReactNode} from 'react';
-import OpeningIntro from './OpeningIntro';
+import OpeningIntro,{IntroPhase} from './OpeningIntro';
 
 import Link from 'next/link';
 
@@ -62,29 +62,38 @@ export function Reveal({children,className=''}:{children:ReactNode;className?:st
 function Eyebrow({children}:{children:ReactNode}){return <p className="eyebrow">{children}</p>}
 
 function Title({label,title,description}:{label:string;title:string;description?:string}){const reduce=useReducedMotion();return <div className="section-heading"><Eyebrow>{label}</Eyebrow><KineticText text={title} as="h2"/>{description&&<p>{description}</p>}</div>}
-function HeroHeadline({slide}:{slide:number}){const reduce=useReducedMotion();const lines=[['Empowering Students.','Creating Opportunities.'],['Learn. Build.','Connect. Grow.'],['Beyond the','Classroom.']][slide];return <h1 aria-label={lines.join(' ')}>{lines.map((line,index)=><span className="hero-title-mask" key={line} aria-hidden="true"><motion.span initial={reduce?false:{y:'110%',rotate:1.5}} animate={{y:0,rotate:0}} transition={{duration:.72,delay:index*.12,ease:[0.34,1.56,0.64,1]}}>{line}</motion.span></span>)}</h1>}
+function HeroHeadline({slide,entryDelay=0}:{slide:number;entryDelay?:number}){const reduce=useReducedMotion();const lines=[['Empowering Students.','Creating Opportunities.'],['Learn. Build.','Connect. Grow.'],['Beyond the','Classroom.']][slide];return <h1 aria-label={lines.join(' ')}>{lines.map((line,index)=><span className="hero-title-mask" key={line} aria-hidden="true"><motion.span initial={reduce?false:{y:'112%',rotate:1.8}} animate={{y:0,rotate:0}} transition={{duration:.78,delay:entryDelay+index*.13,ease:[0.34,1.56,0.64,1]}}>{line}</motion.span></span>)}</h1>}
 
 
 const heroSlides=[{title:<>Empowering Students.<br/>Creating Opportunities.</>,sub:'BE THE CHANGE.',text:'Discover a unified platform for learning, careers, innovation and meaningful student experiences.',image:'campus-friends-icons-v4.webp',cta:'Explore WOC',link:'/about/',other:'Join Our Community',otherLink:'/join/'},{title:<>Learn. Build.<br/>Connect. Grow.</>,sub:'PRACTICAL SKILLS. NEW POSSIBILITIES.',text:'Develop practical skills, connect with mentors and build work you can be proud of.',image:'collaborative-lab-hero-v2.webp',cta:'Explore Academy',link:'/academy/',other:'Discover Careers',otherLink:'/careers/'},{title:<>Beyond the<br/>Classroom.</>,sub:'FIND YOUR PEOPLE. FIND YOUR STAGE.',text:'Explore sports, cultural competitions, student leadership and innovation in one community.',image:'campus-festival.webp',cta:'Explore Events',link:'/events/',other:'Discover Campus Life',otherLink:'/culturals/'}];
 
 export function Home(){
- const [introReady,setIntroReady]=useState(false);
- const completeIntro=useCallback(()=>setIntroReady(true),[]);
+ const [introPhase,setIntroPhase]=useState<IntroPhase>('pending');
+ const [portalState,setPortalState]=useState<'none'|'wait'|'open'>('none');
+ const introReady=introPhase==='done';
+ const completeIntro=useCallback(()=>setIntroPhase('done'),[]);
+ const handleIntroPhase=useCallback((next:IntroPhase)=>{
+  setIntroPhase(next);
+  if(next==='playing')setPortalState('wait');
+  else if(next==='leaving')setPortalState('open');
+ },[]);
  const [activePathway,setActivePathway]=useState(0);
  const [slide,setSlide]=useState(0),[playing,setPlaying]=useState(true);
  const reduce=useReducedMotion();
  const h=heroSlides[slide];
+ const isPortalRevealing=portalState==='open';
+ const heroAnimKey=portalState==='wait'?'hold':'show';
  const marqueeItems=['WOC Academy','Campus Chapters','Verified Employers','Student Leaders','Skill Projects','Incubation Lab','Campus Events','Sports & Culturals'];
  const campusMarqueeItems=['PSG Tech · Rhythm Fest','CIT · AI Bootcamp','Kumaraguru · CodeSprint','SSN · UI/UX Design Jam','Thiagarajar · Security Lab','Verified Pilot Mentors','Project Guilds','Demo Day 2026'];
  useEffect(()=>{if(!introReady||!playing||reduce)return;const t=setInterval(()=>setSlide(s=>(s+1)%3),6500);return()=>clearInterval(t)},[introReady,playing,reduce]);
- return <main id="main" className="woc-motion-home">
-  <OpeningIntro onComplete={completeIntro}/>
+ return <main id="main" className="woc-motion-home" data-intro={introPhase} data-portal={portalState==='none'?undefined:portalState}>
+  <OpeningIntro onComplete={completeIntro} onPhaseChange={handleIntroPhase}/>
   <link rel="preload" as="image" href="/images/campus-friends-icons-v4.webp" fetchPriority="high"/>
   <section className="hero">
    <ParallaxHero>
     <AnimatePresence initial={false}>
      <motion.div className="hero-image" data-hero-slide={slide} key={`hero-${slide}`} style={{backgroundImage:`url('/images/${h.image}')`,backgroundPosition:slide===0?'right center':h.image==='innovation-lab-original.webp'?'center top':undefined}} initial={{opacity:0,scale:slide===0?1:1.06}} animate={{opacity:1,scale:1}} exit={{opacity:0}} transition={{opacity:{duration:reduce?0:.7},scale:{duration:reduce?0:6}}}>
-      {slide===0&&!reduce&&<svg className="hero-icon-light-travel" viewBox="0 0 2092 752" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      {slide===0&&!reduce&&introPhase!=='playing'&&<svg className="hero-icon-light-travel" viewBox="0 0 2092 752" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
        <defs><filter id="hero-icon-soft-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12"/></filter><filter id="hero-traveller-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter></defs>
        <circle r="7" fill="#fff9df" filter="url(#hero-traveller-glow)"><animateMotion dur="2.6s" path="M1195 266 C1335 137 1680 91 1855 193 C1924 226 1973 282 2014 349" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.8s" fill="freeze"/></circle>
        {[{x:1269,y:180},{x:1397,y:131},{x:1526,y:99},{x:1667,y:95},{x:1801,y:119},{x:1926,y:149}].map((point,i)=><motion.g key={i} initial={{opacity:0}} animate={{opacity:[0,1,.32]}} transition={{duration:.7,delay:.25+i*.36,times:[0,.35,1]}}><ellipse cx={point.x} cy={point.y} rx="44" ry="36" fill="#ffd36b" filter="url(#hero-icon-soft-glow)" style={{mixBlendMode:'screen'}}/></motion.g>)}
@@ -94,14 +103,14 @@ export function Home(){
    </ParallaxHero>
    <div className="hero-overlay"/>
    <div className="container hero-content">
-    <motion.div key={slide} initial={false} animate={reduce?{}:{y:[22,0],opacity:[.7,1]}} transition={{duration:.65,ease:[0.22,1,0.36,1]}}>
+    <motion.div key={`${slide}-${heroAnimKey}`} initial={reduce||introPhase==='pending'?false:{y:28,opacity:0}} animate={reduce?{}:{y:0,opacity:1}} transition={{duration:.72,delay:isPortalRevealing?.14:0,ease:[0.22,1,0.36,1]}}>
      <Eyebrow>{h.sub}</Eyebrow>
-     <HeroHeadline slide={slide}/>
-     <p>{h.text}</p>
-     <div className="actions">
+     <HeroHeadline key={`hl-${slide}-${heroAnimKey}`} slide={slide} entryDelay={isPortalRevealing?.2:0}/>
+     <motion.p initial={reduce||!isPortalRevealing?false:{y:18,opacity:0}} animate={{y:0,opacity:1}} transition={{duration:.65,delay:.38,ease:[0.22,1,0.36,1]}}>{h.text}</motion.p>
+     <motion.div className="actions" initial={reduce||!isPortalRevealing?false:{y:18,scale:.95,opacity:0}} animate={{y:0,scale:1,opacity:1}} transition={{duration:.68,delay:.48,ease:[0.34,1.56,0.64,1]}}>
       <MagneticWrap><Link className="button" href={h.link}>{h.cta}</Link></MagneticWrap>
       <MagneticWrap strength={0.14}><Link className="button ghost" href={h.otherLink}>{h.other}</Link></MagneticWrap>
-     </div>
+     </motion.div>
     </motion.div>
     <div className="hero-controls">
      <div className="slide-dots" aria-label="Hero slides">{heroSlides.map((_,i)=><button key={i} aria-label={`Show slide ${i+1}`} aria-pressed={slide===i} onClick={()=>setSlide(i)}/>)}</div>
@@ -343,10 +352,19 @@ function EcosystemLogos(){
 function FinalCTA(){
  const reduce=useReducedMotion();
  return <section className="final-cta">
-  <svg className="final-cta-journey" viewBox="0 0 460 270" fill="none" aria-hidden="true">
-   <path d="M45 205C95 205 95 125 170 125S270 55 345 55H415" stroke="white" strokeOpacity=".16" strokeWidth="2"/>
-   <motion.path d="M45 205C95 205 95 125 170 125S270 55 345 55H415" stroke="white" strokeOpacity=".65" strokeWidth="3" strokeDasharray="8 22" animate={reduce?undefined:{strokeDashoffset:[0,-120]}} transition={{duration:6,repeat:Infinity,ease:'linear'}}/>
-   {[{x:45,y:205,Icon:Users},{x:170,y:125,Icon:BookOpen},{x:300,y:65,Icon:Briefcase},{x:415,y:55,Icon:GraduationCap}].map(({x,y,Icon},i)=><motion.g key={i} animate={reduce?undefined:{opacity:[.35,.85,.35],y:[0,-5,0]}} transition={{duration:4,delay:i*.65,repeat:Infinity,ease:'easeInOut'}}><rect x={x-24} y={y-24} width="48" height="48" rx="14" fill="var(--red)" stroke="white" strokeOpacity=".5"/><Icon x={x-12} y={y-12} width="24" height="24" color="white" strokeWidth={1.4}/></motion.g>)}
+  <svg className="final-cta-journey final-cta-network" viewBox="0 0 460 270" fill="none" aria-hidden="true">
+   <defs><radialGradient id="cta-network-glow"><stop stopColor="#ffe1a0" stopOpacity=".3"/><stop offset="1" stopColor="#ffe1a0" stopOpacity="0"/></radialGradient></defs>
+   <motion.circle cx="230" cy="135" r="75" fill="url(#cta-network-glow)" animate={reduce?undefined:{opacity:[.25,.9,.25],r:[63,83,63]}} transition={{duration:3,repeat:Infinity,ease:'easeInOut'}}/>
+   {[0,1].map(i=><motion.circle key={i} cx="230" cy="135" r="44" stroke="#ffe1a0" strokeWidth="1" animate={reduce?undefined:{r:[44,88],opacity:[.55,0]}} transition={{duration:3,delay:i*1.5,repeat:Infinity,ease:'easeOut'}}/>)}
+   <motion.g style={{transformOrigin:'230px 135px'}} animate={reduce?undefined:{rotate:360}} transition={{duration:14,repeat:Infinity,ease:'linear'}}><circle cx="230" cy="135" r="58" stroke="white" strokeOpacity=".25" strokeDasharray="14 22"/><circle cx="288" cy="135" r="3.5" fill="#ffe1a0"/></motion.g>
+   <circle cx="230" cy="135" r="44" stroke="white" strokeOpacity=".6"/>
+   <text x="230" y="143" textAnchor="middle" fill="white" fontSize="23" fontWeight="600">WOC</text>
+   {[{x:80,y:70,Icon:Users},{x:370,y:65,Icon:BookOpen},{x:375,y:210,Icon:Briefcase},{x:85,y:210,Icon:GraduationCap}].map(({x,y,Icon},i)=><g key={i}>
+    <path d={`M230 135L${x} ${y}`} stroke="white" strokeOpacity=".18"/>
+    <motion.path d={`M230 135L${x} ${y}`} stroke="#ffe1a0" strokeWidth="1.8" strokeDasharray="12 32" animate={reduce?undefined:{strokeDashoffset:[0,-132],opacity:[.2,.75,.2]}} transition={{duration:3,delay:i*.4,repeat:Infinity,ease:'linear'}}/>
+    <motion.circle r="4" fill="#ffe1a0" animate={reduce?undefined:{cx:[230,x],cy:[135,y],opacity:[0,1,0]}} transition={{duration:2.8,delay:i*.6,repeat:Infinity}}/>
+    <motion.g animate={reduce?undefined:{y:[0,-9,0],rotate:[-3,3,-3]}} style={{transformOrigin:`${x}px ${y}px`}} transition={{duration:4,delay:i*.4,repeat:Infinity,ease:'easeInOut'}}><circle cx={x} cy={y} r="29" fill="var(--red)" stroke="white" strokeOpacity=".35"/><Icon x={x-12} y={y-12} width="24" height="24" color="white" strokeWidth={1.4}/></motion.g>
+   </g>)}
   </svg>
   <div className="container">
    <Reveal>
@@ -431,7 +449,7 @@ function Catalogue({section,campusEvents=studentCampusEvents}:{section:string;ca
    {campusFiltered.length>0&&(
     <div style={{marginBottom:'46px'}}>
      <div className="heading-row" style={{marginBottom:'16px'}}><div><p className="eyebrow" style={{marginBottom:'6px'}}>STUDENT CAMPUS EVENTS</p><h2>Events across partner campuses</h2></div><Link href={user?'/dashboard/?tab='+encodeURIComponent('Campus Engagement'):'/login/'} className="text-link">Open Campus Engagement</Link></div>
-     <HorizontalEventsStrip>
+     <div className="catalogue-events-grid">
       {campusFiltered.map((ev,i)=>(
        <article key={ev.id} className="event-slide-card">
         <Link href={campusEventPath(ev)} className="event-slide-media">
@@ -449,14 +467,14 @@ function Catalogue({section,campusEvents=studentCampusEvents}:{section:string;ca
         </div>
        </article>
       ))}
-     </HorizontalEventsStrip>
+     </div>
     </div>
    )}
    {filtered.length>0&&(
     <div>
      <p className="eyebrow" style={{marginBottom:'6px'}}>FEATURED WOC EVENTS</p>
      <h2 style={{marginBottom:'18px'}}>Sample flagship events</h2>
-     <HorizontalEventsStrip>
+     <div className="catalogue-events-grid">
       {filtered.map((p,i)=>(
        <article key={p.slug} className="event-slide-card">
         <Link href={`/${p.module}/${p.slug}/`} className="event-slide-media">
@@ -473,7 +491,7 @@ function Catalogue({section,campusEvents=studentCampusEvents}:{section:string;ca
         </div>
        </article>
       ))}
-     </HorizontalEventsStrip>
+     </div>
     </div>
    )}
   </>
