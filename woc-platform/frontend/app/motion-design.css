@@ -53,7 +53,7 @@
 }
 @media(prefers-reduced-motion:reduce){
  .woc-motion-home .hero-overlay,.woc-motion-home .final-cta:after{animation:none}
- .woc-motion-home .feature-card>svg,.woc-motion-home .campus-card-photo,.woc-motion-home .feature-circle svg,.woc-motion-home .program-visual>img,.woc-motion-home .event-slide-media img,.woc-motion-home .journal-photo,.woc-motion-home .woc-marquee-pill,.home-pathways-photo-mask>img{transition:none}
+ .woc-motion-home .feature-card>svg,.woc-motion-home .campus-card-photo,.woc-motion-home .feature-circle svg,.woc-motion-home .program-card,.woc-motion-home .program-card .card-link,.woc-motion-home .program-visual>img,.woc-motion-home .event-slide-media img,.woc-motion-home .journal-photo,.woc-motion-home .woc-marquee-pill,.home-pathways-photo-mask>img{transition:none}
  .woc-motion-home .feature-card:hover>svg{rotate:0deg}
 }
 
@@ -193,7 +193,10 @@
  .woc-motion-home .steps>div:nth-child(3)>span{animation-delay:1s}
  .woc-motion-home .steps>div:nth-child(4)>span{animation-delay:1.5s}
  .woc-motion-home .quote-empty>svg{animation:woc-community-float 4s ease-in-out infinite}
- .woc-motion-home .program-card,.woc-motion-home .journal-card{transition:box-shadow .35s,border-color .35s}
+ .woc-motion-home .journal-card{transition:box-shadow .35s,border-color .35s}
+ .woc-motion-home .program-card{transition:transform .75s cubic-bezier(.4,0,.2,1),box-shadow .75s cubic-bezier(.4,0,.2,1),border-color .75s cubic-bezier(.4,0,.2,1)}
+ .woc-motion-home .program-card .program-visual>img{transition:transform .85s cubic-bezier(.4,0,.2,1)}
+ .woc-motion-home .program-card .card-link{transition:background-color .65s cubic-bezier(.4,0,.2,1),color .65s cubic-bezier(.4,0,.2,1)}
  .woc-motion-home .program-card:hover,.woc-motion-home .journal-card:hover{box-shadow:0 18px 40px #34132118;border-color:#ab0c2f66}
 }
 @keyframes woc-community-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
