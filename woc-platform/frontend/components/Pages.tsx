@@ -90,9 +90,10 @@ export function Home(){
   <OpeningIntro onComplete={completeIntro} onPhaseChange={handleIntroPhase}/>
   <link rel="preload" as="image" href="/images/campus-friends-icons-v4.webp" fetchPriority="high"/>
   <section className="hero">
-   <ParallaxHero>
+   <ParallaxHero className="home-hero-media">
     <AnimatePresence initial={false}>
      <motion.div className="hero-image" data-hero-slide={slide} key={`hero-${slide}`} style={{backgroundImage:`url('/images/${h.image}')`,backgroundPosition:slide===0?'right center':h.image==='innovation-lab-original.webp'?'center top':undefined}} initial={{opacity:0,scale:slide===0?1:1.06}} animate={{opacity:1,scale:1}} exit={{opacity:0}} transition={{opacity:{duration:reduce?0:.7},scale:{duration:reduce?0:6}}}>
+      <img className="hero-mobile-image" src={`/images/${h.image}`} alt={['Students collaborating on campus','Industry mentor guiding a student team','Students enjoying a campus cultural performance'][slide]} width={slide===0?2092:1672} height={slide===0?752:941} fetchPriority="high" decoding="async"/>
       {slide===0&&!reduce&&introPhase!=='playing'&&<svg className="hero-icon-light-travel" viewBox="0 0 2092 752" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
        <defs><filter id="hero-icon-soft-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12"/></filter><filter id="hero-traveller-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter></defs>
        <circle r="7" fill="#fff9df" filter="url(#hero-traveller-glow)"><animateMotion dur="2.6s" path="M1195 266 C1335 137 1680 91 1855 193 C1924 226 1973 282 2014 349" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.8s" fill="freeze"/></circle>

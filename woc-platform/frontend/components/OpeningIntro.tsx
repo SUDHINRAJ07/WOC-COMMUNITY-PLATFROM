@@ -9,12 +9,6 @@ export type IntroPhase='pending'|'playing'|'leaving'|'done';
 // Resets automatically on every browser refresh while skipping SPA back-nav within the same load.
 let playedInCurrentLoad=false;
 
-const clamp=(v:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,v));
-const easeInOutQuart=(t:number)=>{
- const c=clamp(t,0,1);
- return c<0.5?8*c*c*c*c:1-Math.pow(-2*c+2,4)/2;
-};
-
 export default function OpeningIntro({
  onComplete,
  onPhaseChange,
@@ -98,25 +92,9 @@ export default function OpeningIntro({
 
  useEffect(()=>{
   if(phase!=='leaving')return;
-  const dialog=dialogRef.current;
-  const LEAVE_MS=1050;
-  let rafId=0;
-  const vw=dialog?.clientWidth||window.innerWidth;
-  const vh=dialog?.clientHeight||window.innerHeight;
-  const maxRadius=Math.hypot(vw*0.6,vh*0.58)+120;
-  const start=performance.now();
-  const step=(now:number)=>{
-   const t=clamp((now-start)/LEAVE_MS,0,1);
-   const radius=easeInOutQuart(t)*maxRadius;
-   dialog?.style.setProperty('--portal-hole',`${radius.toFixed(1)}px`);
-   if(t<1){
-    rafId=requestAnimationFrame(step);
-   }else{
-    setPhase('done');
-   }
-  };
-  rafId=requestAnimationFrame(step);
-  return()=>cancelAnimationFrame(rafId);
+  // Let the compositor crossfade the intro; no per-frame full-screen mask.
+  const timeout=window.setTimeout(()=>setPhase('done'),600);
+  return()=>window.clearTimeout(timeout);
  },[phase]);
 
  useEffect(()=>{
@@ -128,8 +106,8 @@ export default function OpeningIntro({
  if(!active)return null;
  return <dialog ref={dialogRef} className={`woc-opening-intro${phase==='leaving'?' is-leaving':''}`} aria-label="Welcome to WOC" data-lenis-prevent onCancel={event=>{event.preventDefault();finish()}}>
   <div className="woc-opening-ambient" aria-hidden="true"/>
-  <video ref={videoRef} className="woc-opening-film" src="/videos/woc-opening-v2.mp4" poster="/videos/woc-opening-v2.jpg" width={1920} height={1080} autoPlay muted playsInline preload="auto" disablePictureInPicture tabIndex={-1} aria-hidden="true" onError={()=>finish(true)} onEnded={()=>finish()} onTimeUpdate={event=>{
-   if(event.currentTarget.currentTime>=4)finish();
+  <video ref={videoRef} className="woc-opening-film" src="/videos/woc-opening-optimized.mp4" poster="/videos/woc-opening-v2.jpg" width={1920} height={1080} autoPlay muted playsInline preload="auto" disablePictureInPicture tabIndex={-1} aria-hidden="true" onError={()=>finish(true)} onEnded={()=>finish()} onTimeUpdate={event=>{
+   if(event.currentTarget.currentTime>=3.4)finish();
   }}/>
   <div className="woc-opening-shade" aria-hidden="true"/>
   <div className="woc-opening-flare" aria-hidden="true"/>
