@@ -8,7 +8,6 @@ const OrganizationRegistration=dynamic(()=>import('./PortalRegistration').then(m
 import {redirectAfterAuthentication} from '@/lib/api';
 
 import {useCallback,useEffect,useState,useRef,ReactNode} from 'react';
-import OpeningIntro,{IntroPhase} from './OpeningIntro';
 
 import Link from 'next/link';
 
@@ -68,33 +67,21 @@ function HeroHeadline({slide,entryDelay=0}:{slide:number;entryDelay?:number}){co
 const heroSlides=[{title:<>Empowering Students.<br/>Creating Opportunities.</>,sub:'BE THE CHANGE.',text:'Discover a unified platform for learning, careers, innovation and meaningful student experiences.',image:'campus-friends-icons-v4.webp',cta:'Explore WOC',link:'/about/',other:'Join Our Community',otherLink:'/join/'},{title:<>Learn. Build.<br/>Connect. Grow.</>,sub:'PRACTICAL SKILLS. NEW POSSIBILITIES.',text:'Develop practical skills, connect with mentors and build work you can be proud of.',image:'collaborative-lab-hero-v2.webp',cta:'Explore Academy',link:'/academy/',other:'Discover Careers',otherLink:'/careers/'},{title:<>Beyond the<br/>Classroom.</>,sub:'FIND YOUR PEOPLE. FIND YOUR STAGE.',text:'Explore sports, cultural competitions, student leadership and innovation in one community.',image:'campus-festival.webp',cta:'Explore Events',link:'/events/',other:'Discover Campus Life',otherLink:'/culturals/'}];
 
 export function Home(){
- const [introPhase,setIntroPhase]=useState<IntroPhase>('pending');
- const [portalState,setPortalState]=useState<'none'|'wait'|'open'>('none');
- const introReady=introPhase==='done';
- const completeIntro=useCallback(()=>setIntroPhase('done'),[]);
- const handleIntroPhase=useCallback((next:IntroPhase)=>{
-  setIntroPhase(next);
-  if(next==='playing')setPortalState('wait');
-  else if(next==='leaving')setPortalState('open');
- },[]);
  const [activePathway,setActivePathway]=useState(0);
  const [slide,setSlide]=useState(0),[playing,setPlaying]=useState(true);
  const reduce=useReducedMotion();
  const h=heroSlides[slide];
- const isPortalRevealing=portalState==='open';
- const heroAnimKey=portalState==='wait'?'hold':'show';
  const marqueeItems=['WOC Academy','Campus Chapters','Verified Employers','Student Leaders','Skill Projects','Incubation Lab','Campus Events','Sports & Culturals'];
  const campusMarqueeItems=['PSG Tech · Rhythm Fest','CIT · AI Bootcamp','Kumaraguru · CodeSprint','SSN · UI/UX Design Jam','Thiagarajar · Security Lab','Verified Pilot Mentors','Project Guilds','Demo Day 2026'];
- useEffect(()=>{if(!introReady||!playing||reduce)return;const t=setInterval(()=>setSlide(s=>(s+1)%3),6500);return()=>clearInterval(t)},[introReady,playing,reduce]);
- return <main id="main" className="woc-motion-home" data-intro={introPhase} data-portal={portalState==='none'?undefined:portalState}>
-  <OpeningIntro onComplete={completeIntro} onPhaseChange={handleIntroPhase}/>
+ useEffect(()=>{if(!playing||reduce)return;const t=setInterval(()=>setSlide(s=>(s+1)%3),6500);return()=>clearInterval(t)},[playing,reduce]);
+ return <main id="main" className="woc-motion-home">
   <link rel="preload" as="image" href="/images/campus-friends-icons-v4.webp" fetchPriority="high"/>
   <section className="hero">
    <ParallaxHero className="home-hero-media">
     <AnimatePresence initial={false}>
      <motion.div className="hero-image" data-hero-slide={slide} key={`hero-${slide}`} style={{backgroundImage:`url('/images/${h.image}')`,backgroundPosition:slide===0?'right center':h.image==='innovation-lab-original.webp'?'center top':undefined}} initial={{opacity:0,scale:slide===0?1:1.06}} animate={{opacity:1,scale:1}} exit={{opacity:0}} transition={{opacity:{duration:reduce?0:.7},scale:{duration:reduce?0:6}}}>
       <img className="hero-mobile-image" src={`/images/${h.image}`} alt={['Students collaborating on campus','Industry mentor guiding a student team','Students enjoying a campus cultural performance'][slide]} width={slide===0?2092:1672} height={slide===0?752:941} fetchPriority="high" decoding="async"/>
-      {slide===0&&!reduce&&introPhase!=='playing'&&<svg className="hero-icon-light-travel" viewBox="0 0 2092 752" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      {slide===0&&!reduce&&<svg className="hero-icon-light-travel" viewBox="0 0 2092 752" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
        <defs><filter id="hero-icon-soft-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12"/></filter><filter id="hero-traveller-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter></defs>
        <circle r="7" fill="#fff9df" filter="url(#hero-traveller-glow)"><animateMotion dur="2.6s" path="M1195 266 C1335 137 1680 91 1855 193 C1924 226 1973 282 2014 349" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.8s" fill="freeze"/></circle>
        {[{x:1269,y:180},{x:1397,y:131},{x:1526,y:99},{x:1667,y:95},{x:1801,y:119},{x:1926,y:149}].map((point,i)=><motion.g key={i} initial={{opacity:0}} animate={{opacity:[0,1,.32]}} transition={{duration:.7,delay:.25+i*.36,times:[0,.35,1]}}><ellipse cx={point.x} cy={point.y} rx="44" ry="36" fill="#ffd36b" filter="url(#hero-icon-soft-glow)" style={{mixBlendMode:'screen'}}/></motion.g>)}
@@ -104,22 +91,16 @@ export function Home(){
    </ParallaxHero>
    <div className="hero-overlay"/>
    <div className="container hero-content">
-    <motion.div key={`${slide}-${heroAnimKey}`} initial={reduce||introPhase==='pending'?false:{y:28,opacity:0}} animate={reduce?{}:{y:0,opacity:1}} transition={{duration:.72,delay:isPortalRevealing?.14:0,ease:[0.22,1,0.36,1]}}>
+    <motion.div key={slide} initial={false} animate={reduce?{}:{y:0,opacity:1}} transition={{duration:.72,delay:0,ease:[0.22,1,0.36,1]}}>
      <Eyebrow>{h.sub}</Eyebrow>
-     <HeroHeadline key={`hl-${slide}-${heroAnimKey}`} slide={slide} entryDelay={isPortalRevealing?.2:0}/>
-     <motion.p initial={reduce||!isPortalRevealing?false:{y:18,opacity:0}} animate={{y:0,opacity:1}} transition={{duration:.65,delay:.38,ease:[0.22,1,0.36,1]}}>{h.text}</motion.p>
-     <motion.div className="actions" initial={reduce||!isPortalRevealing?false:{y:18,scale:.95,opacity:0}} animate={{y:0,scale:1,opacity:1}} transition={{duration:.68,delay:.48,ease:[0.34,1.56,0.64,1]}}>
+     <HeroHeadline key={`hl-${slide}`} slide={slide} entryDelay={0}/>
+     <motion.p initial={false} animate={{y:0,opacity:1}} transition={{duration:.65,delay:.38,ease:[0.22,1,0.36,1]}}>{h.text}</motion.p>
+     <motion.div className="actions" initial={false} animate={{y:0,scale:1,opacity:1}} transition={{duration:.68,delay:.48,ease:[0.34,1.56,0.64,1]}}>
       <MagneticWrap><Link className="button" href={h.link}>{h.cta}</Link></MagneticWrap>
       <MagneticWrap strength={0.14}><Link className="button ghost" href={h.otherLink}>{h.other}</Link></MagneticWrap>
      </motion.div>
     </motion.div>
-    <div className="hero-controls">
-     <div className="slide-dots" aria-label="Hero slides">{heroSlides.map((_,i)=><button key={i} aria-label={`Show slide ${i+1}`} aria-pressed={slide===i} onClick={()=>setSlide(i)}/>)}</div>
-     <span className="slide-count">0{slide+1} / 03</span>
-     <button onClick={()=>setSlide((slide+2)%3)} aria-label="Previous slide"><ChevronLeft size={18}/></button>
-     <button onClick={()=>setSlide((slide+1)%3)} aria-label="Next slide"><ChevronRight size={18}/></button>
-     <button onClick={()=>setPlaying(!playing)} aria-label={playing?'Pause hero autoplay':'Play hero autoplay'}>{playing?<Pause size={15}/>:<Play size={15}/>}</button>
-    </div>
+
    </div>
   </section>
 
