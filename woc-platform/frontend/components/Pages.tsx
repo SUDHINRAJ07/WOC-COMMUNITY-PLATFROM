@@ -1,5 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
+import {PasswordInput} from './PasswordInput';
+import {CommitteePage} from './CommitteePage';
 const SignupEmailOtp=dynamic(()=>import('./SignupEmailOtp').then(m=>m.SignupEmailOtp));
 const JoinCommunity=dynamic(()=>import('./PortalRegistration').then(m=>m.JoinCommunity));
 const OrganizationRegistration=dynamic(()=>import('./PortalRegistration').then(m=>m.OrganizationRegistration));
@@ -20,7 +22,7 @@ import {Navigation,Pagination} from 'swiper/modules';
 
 import 'swiper/css';import 'swiper/css/pagination';
 
-import {Users,BookOpen,Briefcase,Rocket,Calendar,Globe,Trophy,Music,Check,MapPin,Clock,Search,ChevronLeft,ChevronRight,Pause,Play,ShieldCheck,GraduationCap,Lightbulb,HeartHandshake,CheckCircle,Layers} from 'lucide-react';
+import {Users,BookOpen,Briefcase,Rocket,Calendar,Globe,Trophy,Music,Check,MapPin,Clock,Search,ChevronLeft,ChevronRight,Pause,Play,ShieldCheck,GraduationCap,Lightbulb,HeartHandshake,CheckCircle,Layers,ArrowRight,ArrowUpRight} from 'lucide-react';
 
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 
@@ -32,6 +34,7 @@ import {z} from 'zod';
 
 import {modules,programs,Program,money,studentCampusEvents} from '@/lib/data';
 import {KineticText,MagneticWrap,MaskReveal,ParallaxBox,ParallaxHero,ScrollScrubLine,AnimatedCounter,MotionCardHover,HorizontalScrollRail,PublicPageTransition,FeatureStackShowcase,HorizontalEventsStrip,EventsScrollRail} from './MotionPrimitives';
+import BrandWind from './BrandWind';
 
 import {api} from '@/lib/api';
 
@@ -184,10 +187,6 @@ export function Home(){
     </Reveal>
     <ParallaxBox offset={24} className="why-visual-wrap">
      <img src="/images/campus-hero.webp" alt="Illustrative campus community of students" loading="lazy"/>
-     <ParallaxBox offset={-18} className="why-parallax-badge">
-      <span>CHENNAI PILOT</span>
-      <strong>One connected campus journey</strong>
-     </ParallaxBox>
     </ParallaxBox>
    </div>
   </section>
@@ -323,7 +322,7 @@ export function Home(){
  </main>;
 }
 
-export function ProgramCard({program:p,compact=false}:{program:Program;compact?:boolean}){const idx=modules.findIndex(m=>m.slug===p.module);const Icon=icons[idx]||Layers;return <article className={`program-card ${compact?'compact':''}`}><Link className={`program-visual visual-${p.module}`} href={`/${p.module}/${p.slug}/`} aria-label={`View ${p.title}`}><img src={programImage(p)} alt={`${p.category} learning and participation`} loading="lazy"/><span>{p.category}</span></Link><div className="program-body"><div className="label">{p.category}<span className="sample-chip">Sample</span></div><h3><Link href={`/${p.module}/${p.slug}/`}>{p.title}</Link></h3><p>{p.description}</p><div className="program-meta"><span><Clock size={14}/>{p.duration}</span>{p.module==='academy'?<strong>{money(p.fee)}</strong>:<span><MapPin size={14}/>Chennai / Online</span>}</div><Link href={`/${p.module}/${p.slug}/`} className="card-link">View details</Link></div></article>}
+export function ProgramCard({program:p,compact=false}:{program:Program;compact?:boolean}){const idx=modules.findIndex(m=>m.slug===p.module);const Icon=icons[idx]||Layers;return <article className={`program-card ${compact?'compact':''}`}><Link className={`program-visual visual-${p.module}`} href={`/${p.module}/${p.slug}/`} aria-label={`View ${p.title}`}><img src={programImage(p)} alt={`${p.category} learning and participation`} loading="lazy"/><span>{p.category}</span></Link><div className="program-body"><div className="label">{p.category}<span className="sample-chip">Sample</span></div><h3><Link href={`/${p.module}/${p.slug}/`}>{p.title}</Link></h3><p>{p.description}</p><div className="program-meta"><span><Clock size={14}/>{p.duration}</span>{p.module!=='academy'&&<span><MapPin size={14}/>Chennai / Online</span>}</div><Link href={`/${p.module}/${p.slug}/`} className="card-link">View details</Link></div></article>}
 
 function EcosystemLogos(){
  const companies=[{name:'Gentize Innovations',image:'gentize.png',url:'https://www.gentizeinnovations.com/'},{name:'IBM',image:'ibm.png',url:'https://www.ibm.com/'},{name:'Accenture',image:'accenture.svg',url:'https://www.accenture.com/'},{name:'Infosys',image:'infosys.svg',url:'https://www.infosys.com/'},{name:'Google',image:'google.svg',url:'https://www.google.com/'},{name:'Cognizant',image:'cognizant.svg',url:'https://www.cognizant.com/'}];
@@ -333,35 +332,75 @@ function EcosystemLogos(){
 
 function FinalCTA(){
  const reduce=useReducedMotion();
+ const streams=[
+  {d:'M36 32 C136 6 244 54 360 22 C402 10 426 24 442 16',grad:'wind-grad-gold',dur:'3.9s',delay:'0s',w:1.8,mote:'#FFE1A0',moteDur:'3.9s'},
+  {d:'M10 72 C104 34 190 102 292 58 C362 28 404 58 430 58 C452 58 452 24 428 24 C408 24 404 42 418 48',grad:'wind-grad-gold',dur:'4.1s',delay:'-0.8s',w:2.6,mote:'#FFF4CE',moteDur:'4.1s'},
+  {d:'M2 124 C104 166 196 82 308 124 C380 152 420 124 446 124 C466 124 466 86 440 86 C418 86 414 108 428 114',grad:'wind-grad-blue',dur:'4.3s',delay:'-1.6s',w:3.0,mote:'#BDE0FF',moteDur:'4.3s'},
+  {d:'M14 182 C116 148 208 202 316 168 C372 150 404 174 428 174 C450 174 450 206 426 206 C408 206 404 190 416 184',grad:'wind-grad-white',dur:'4.2s',delay:'-2.4s',w:2.5,mote:'#FFFFFF',moteDur:'4.2s'},
+  {d:'M48 220 C148 244 252 194 366 220 C398 228 422 218 438 210',grad:'wind-grad-white',dur:'3.8s',delay:'-3.2s',w:1.7,mote:'#FFE6EB',moteDur:'3.8s'},
+ ];
  return <section className="final-cta">
-  <svg className="final-cta-journey final-cta-network" viewBox="0 0 460 270" fill="none" aria-hidden="true">
-   <defs><radialGradient id="cta-network-glow"><stop stopColor="#ffe1a0" stopOpacity=".3"/><stop offset="1" stopColor="#ffe1a0" stopOpacity="0"/></radialGradient></defs>
-   <motion.circle cx="230" cy="135" r="75" fill="url(#cta-network-glow)" animate={reduce?undefined:{opacity:[.25,.9,.25],r:[63,83,63]}} transition={{duration:3,repeat:Infinity,ease:'easeInOut'}}/>
-   {[0,1].map(i=><motion.circle key={i} cx="230" cy="135" r="44" stroke="#ffe1a0" strokeWidth="1" animate={reduce?undefined:{r:[44,88],opacity:[.55,0]}} transition={{duration:3,delay:i*1.5,repeat:Infinity,ease:'easeOut'}}/>)}
-   <motion.g style={{transformOrigin:'230px 135px'}} animate={reduce?undefined:{rotate:360}} transition={{duration:14,repeat:Infinity,ease:'linear'}}><circle cx="230" cy="135" r="58" stroke="white" strokeOpacity=".25" strokeDasharray="14 22"/><circle cx="288" cy="135" r="3.5" fill="#ffe1a0"/></motion.g>
-   <circle cx="230" cy="135" r="44" stroke="white" strokeOpacity=".6"/>
-   <text x="230" y="143" textAnchor="middle" fill="white" fontSize="23" fontWeight="600">WOC</text>
-   {[{x:80,y:70,Icon:Users},{x:370,y:65,Icon:BookOpen},{x:375,y:210,Icon:Briefcase},{x:85,y:210,Icon:GraduationCap}].map(({x,y,Icon},i)=><g key={i}>
-    <path d={`M230 135L${x} ${y}`} stroke="white" strokeOpacity=".18"/>
-    <motion.path d={`M230 135L${x} ${y}`} stroke="#ffe1a0" strokeWidth="1.8" strokeDasharray="12 32" animate={reduce?undefined:{strokeDashoffset:[0,-132],opacity:[.2,.75,.2]}} transition={{duration:3,delay:i*.4,repeat:Infinity,ease:'linear'}}/>
-    <motion.circle r="4" fill="#ffe1a0" animate={reduce?undefined:{cx:[230,x],cy:[135,y],opacity:[0,1,0]}} transition={{duration:2.8,delay:i*.6,repeat:Infinity}}/>
-    <motion.g animate={reduce?undefined:{y:[0,-9,0],rotate:[-3,3,-3]}} style={{transformOrigin:`${x}px ${y}px`}} transition={{duration:4,delay:i*.4,repeat:Infinity,ease:'easeInOut'}}><circle cx={x} cy={y} r="29" fill="var(--red)" stroke="white" strokeOpacity=".35"/><Icon x={x-12} y={y-12} width="24" height="24" color="white" strokeWidth={1.4}/></motion.g>
-   </g>)}
-  </svg>
-  <div className="container">
-   <Reveal>
-    <Eyebrow>BE THE CHANGE.</Eyebrow>
-    <KineticText text="Your Journey Starts with WOC." as="h2"/>
-   </Reveal>
-   <div className="actions">
-    <MagneticWrap><Link href="/join/" className="button light">Become a Member</Link></MagneticWrap>
-    <MagneticWrap strength={0.14}><Link href="/careers/" className="button ghost">Explore Opportunities</Link></MagneticWrap>
+  <div className="container final-cta-layout">
+   <div className="final-cta-copy">
+    <Reveal>
+     <div className="final-cta-wind-crest"><BrandWind size={22} strokeWidth={1.85}/><span>BE THE CHANGE</span></div>
+     <h2>Your Journey Starts with <span className="final-cta-accent">WOC.</span></h2>
+     <p className="final-cta-lead">Follow the wind of skill building, real mentors, and student opportunities taking shape across your campus.</p>
+    </Reveal>
+    <div className="actions">
+     <MagneticWrap><Link href="/join/" className="button light final-cta-primary">Become a Member <ArrowRight size={17}/></Link></MagneticWrap>
+     <MagneticWrap strength={0.14}><Link href="/careers/" className="button ghost">Explore Opportunities</Link></MagneticWrap>
+    </div>
+   </div>
+   <div className="final-cta-wind-sculpture" aria-hidden="true">
+    <svg className="final-cta-wind-svg" viewBox="0 0 468 244" fill="none">
+     <defs>
+      <radialGradient id="wind-aura"><stop stopColor="#ffe1a0" stopOpacity=".3"/><stop offset=".58" stopColor="#74b9ff" stopOpacity=".14"/><stop offset="1" stopColor="#ab0c2f" stopOpacity="0"/></radialGradient>
+      <linearGradient id="wind-grad-gold" x1="0" y1="0" x2="468" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFE1A0" stopOpacity="0"/><stop offset=".12" stopColor="#FFE1A0" stopOpacity=".95"/><stop offset=".88" stopColor="#E9B52B" stopOpacity=".95"/><stop offset="1" stopColor="#E9B52B" stopOpacity="0"/></linearGradient>
+      <linearGradient id="wind-grad-blue" x1="0" y1="0" x2="468" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#8CC8FF" stopOpacity="0"/><stop offset=".12" stopColor="#8CC8FF" stopOpacity=".95"/><stop offset=".88" stopColor="#2684E8" stopOpacity=".95"/><stop offset="1" stopColor="#2684E8" stopOpacity="0"/></linearGradient>
+      <linearGradient id="wind-grad-white" x1="0" y1="0" x2="468" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFFFFF" stopOpacity="0"/><stop offset=".12" stopColor="#FFFFFF" stopOpacity=".92"/><stop offset=".88" stopColor="#FFE6EB" stopOpacity=".9"/><stop offset="1" stopColor="#FFFFFF" stopOpacity="0"/></linearGradient>
+      <filter id="wind-sculpt-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.8"/></filter>
+      <path id="wind-compass-ring" d="M222 32 A90 90 0 1 1 221.9 32"/>
+     </defs>
+     <circle cx="222" cy="122" r="118" fill="url(#wind-aura)"/>
+     {streams.map((s,i)=><g key={i} className={reduce?undefined:`final-cta-stream-wave wave-${i%2}`}>
+      <path d={s.d} stroke={`url(#${s.grad})`} strokeOpacity=".15" strokeWidth={Math.max(1.2,s.w-.6)} strokeLinecap="round"/>
+      <path d={s.d} pathLength={100} className={reduce?undefined:'final-cta-wind-stream'} style={{animationDuration:s.dur,animationDelay:s.delay}} stroke={`url(#${s.grad})`} strokeWidth={s.w} strokeLinecap="round" filter="url(#wind-sculpt-glow)"/>
+      {!reduce&&<circle cx="0" cy="0" r={i===2?3.4:2.7} fill={s.mote} filter="url(#wind-sculpt-glow)">
+       <animateMotion dur={s.moteDur} repeatCount="indefinite" begin={s.delay} path={s.d}/>
+       <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.12;.72;.86;1" dur={s.moteDur} repeatCount="indefinite" begin={s.delay}/>
+      </circle>}
+     </g>)}
+     <g className={reduce?undefined:'final-cta-compass-bob'}>
+      <g className={reduce?undefined:'final-cta-compass-outer'}>
+       <circle cx="222" cy="122" r="106" stroke="white" strokeOpacity=".16" strokeDasharray="3 9"/>
+       <text fill="rgba(255,244,214,0.88)" fontSize="10.8" fontWeight="600" letterSpacing="5.35">
+        <textPath href="#wind-compass-ring">LEARN • BUILD • CONNECT • GROW • WIND OF CHANGE •</textPath>
+       </text>
+      </g>
+     </g>
+     <g className={reduce?undefined:'final-cta-compass-inner-bob'}>
+      <g className={reduce?undefined:'final-cta-compass-inner'}>
+       <circle cx="222" cy="122" r="68" stroke="#FFE1A0" strokeOpacity=".38" strokeDasharray="20 14 4 14"/>
+       <circle cx="290" cy="122" r="3.4" fill="#FFE1A0"/>
+      </g>
+     </g>
+     <g className={reduce?undefined:'final-cta-hub-float'}>
+      <circle cx="222" cy="122" r="48" fill="rgba(56,5,16,0.58)" stroke="white" strokeOpacity=".48"/>
+      <circle cx="222" cy="122" r="42" stroke="#FFE1A0" strokeOpacity=".24"/>
+      <g transform="translate(197 97) scale(2.08)" fill="none" strokeWidth="1.95" strokeLinecap="round" strokeLinejoin="round">
+       <path className={reduce?undefined:'final-cta-logo-stroke ls-0'} stroke="#E9B52B" d="M9.8 4.4A2 2 0 1 1 11 8H2"/>
+       <path className={reduce?undefined:'final-cta-logo-stroke ls-1'} stroke="#5EAFFF" d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/>
+       <path className={reduce?undefined:'final-cta-logo-stroke ls-2'} stroke="#FFFFFF" d="M12.8 19.6A2 2 0 1 0 14 16H2"/>
+      </g>
+     </g>
+    </svg>
    </div>
   </div>
  </section>;
 }
 
-function PageHero({label,title,text,image}:{label:string;title:string;text:string;image?:string}){const copy=<><Link href="/" className="breadcrumb">Home / {label}</Link><Eyebrow>{label}</Eyebrow><KineticText text={title} as="h1" immediate/><p>{text}</p></>;return <section className={`page-hero${image?' event-detail-hero':''}`}><div className="container">{image?<div className="event-hero-grid"><div>{copy}</div><MaskReveal><img className="event-hero-photo" src={image} alt={title}/></MaskReveal></div>:copy}</div></section>}
+function PageHero({label,title,text,image,aside}:{label:string;title:string;text:string;image?:string;aside?:ReactNode}){const copy=<><Link href="/" className="breadcrumb">Home / {label}</Link><Eyebrow>{label}</Eyebrow><KineticText text={title} as="h1" immediate/><p>{text}</p></>;const right=aside||(image?<MaskReveal><img className="event-hero-photo" src={image} alt={title}/></MaskReveal>:null);return <section className={`page-hero${image?' event-detail-hero':''}${aside?' has-hero-aside':''}`}><div className="container">{right?<div className={image?'event-hero-grid':'academy-hero-grid'}><div className={image?undefined:'academy-hero-copy'}>{copy}</div>{right}</div>:copy}</div></section>}
 
 function IndustryConnect(){return <main id="main"><PageHero label="Industry Connect" title="Learn from people doing the work." text="Connect with working professionals, explore industry ideas and build your confidence."/><section className="section container"><div className="industry-connect-intro"><img src="/images/pathway-connect-v1.webp" alt="Industry mentor discussing ideas with students"/><div><Eyebrow>CONNECT WITH PROFESSIONALS</Eyebrow><h2>Real conversations.<br/>Fresh perspectives.</h2><p>Explore how professionals solve problems, build projects and navigate their careers. Start by browsing published sessions or contacting WOC about mentorship.</p><div className="actions"><Link href="/events/" className="button">Explore Sessions & Events</Link><Link href="/contact/?kind=mentorship" className="button outline">Ask about Mentorship</Link></div></div></div><div className="industry-connect-topics">{[{title:'Industry conversations',text:'Hear practical perspectives on roles, workplaces and career journeys.'},{title:'Ideas & project guidance',text:'Discuss your interests and ask WOC about opportunities for project feedback.'},{title:'Learning together',text:'Discover workshops and community events where you can exchange ideas.'}].map(item=><article key={item.title}><h3>{item.title}</h3><p>{item.text}</p></article>)}</div><p className="industry-connect-note">Session availability and professional participation depend on published events. Individual mentoring is arranged through WOC; instant bookings are not available here.</p></section><FinalCTA/></main>}
 
@@ -407,6 +446,7 @@ export function PageView({section,slug,campusEvents}:{section:string;slug?:strin
 
   if (section === 'certificate') return <PublicPageTransition><VerifyCertificate /></PublicPageTransition>;
 
+  if (section === 'committee') return <PublicPageTransition><CommitteePage /></PublicPageTransition>;
   if (section === 'contact') return <PublicPageTransition><Contact /></PublicPageTransition>;
 
   if (section === 'about') return <PublicPageTransition><About /></PublicPageTransition>;
@@ -426,7 +466,25 @@ function Catalogue({section,campusEvents=studentCampusEvents}:{section:string;ca
  const filtered=data.filter(p=>(category==='All'||p.category===category)&&(p.title+' '+p.description).toLowerCase().includes(q.toLowerCase()));
  const campusFiltered=section==='events'?campusEvents.filter(ev=>(category==='All'||ev.category===category)&&(ev.title+' '+ev.description+' '+ev.institution+' '+ev.venue).toLowerCase().includes(q.toLowerCase())):[];
  const cats=section==='events'?['All',...new Set([...campusEvents.map(e=>e.category),...data.map(p=>p.category)])]:['All',...new Set(data.map(p=>p.category))];
- return <main id="main" className="feature-catalogue"><PageHero label={m.name} title={m.line} text={m.description}/><section className="section container"><div className="catalogue-toolbar"><label className="search-input"><Search size={18}/><input aria-label={`Search ${m.name}`} placeholder={`Search ${m.name.toLowerCase()}…`} value={q} onChange={e=>setQ(e.target.value)}/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{cats.map(c=><option key={c}>{c}</option>)}</select></label></div><p className="sample-note">Sample catalogue for platform demonstration. Dates, availability and partnerships are unconfirmed. {section==='careers'&&'These are not live jobs.'}</p>{section==='events'?(
+ const academyAside=section==='academy'?(
+  <div className="academy-elevate-aside">
+   <span className="academy-elevate-label">PARTNER COURSES</span>
+   <a
+    href="https://elevate.courses/courses"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="academy-elevate-pill"
+   >
+    <span className="academy-elevate-dot" aria-hidden="true"/>
+    <span className="academy-elevate-text">
+     <strong>All Courses — Elevate</strong>
+     <small>elevate.courses/courses</small>
+    </span>
+    <ArrowUpRight size={17} aria-hidden="true"/>
+   </a>
+  </div>
+ ):undefined;
+ return <main id="main" className="feature-catalogue"><PageHero label={m.name} title={m.line} text={m.description} aside={academyAside}/><section className="section container"><div className="catalogue-toolbar"><label className="search-input"><Search size={18}/><input aria-label={`Search ${m.name}`} placeholder={`Search ${m.name.toLowerCase()}…`} value={q} onChange={e=>setQ(e.target.value)}/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{cats.map(c=><option key={c}>{c}</option>)}</select></label></div>{section==='events'?(
   <>
    {campusFiltered.length>0&&(
     <div style={{marginBottom:'46px'}}>
@@ -477,10 +535,10 @@ function Catalogue({section,campusEvents=studentCampusEvents}:{section:string;ca
     </div>
    )}
   </>
- ):<div className="three-grid">{filtered.map(p=><ProgramCard key={p.slug} program={p}/>)}</div>}{!(filtered.length||campusFiltered.length)&&<div className="empty-state"><Search/><h2>No matches yet.</h2><p>Try another keyword or category.</p><button className="button outline" onClick={()=>{setQ('');setCategory('All')}}>Clear search</button></div>}{section==='sports'&&<div className="section"><h2>Fixtures & results</h2><p>Fixtures and approved results will appear after teams and schedules are confirmed.</p></div>}{section==='culturals'&&<div className="section"><h2>Auditions, schedules & results</h2><p>Participant schedules and approved results will appear after competition confirmation.</p></div>}{section==='partnerships'&&<Link href="/contact/?kind=partnership" className="button">Discuss a partnership</Link>}</section><FinalCTA/></main>;
+ ):<div className={`three-grid ${section==='association'?'association-cards':''}`}>{filtered.map(p=><ProgramCard key={p.slug} program={p}/>)}</div>}{!(filtered.length||campusFiltered.length)&&<div className="empty-state"><Search/><h2>No matches yet.</h2><p>Try another keyword or category.</p><button className="button outline" onClick={()=>{setQ('');setCategory('All')}}>Clear search</button></div>}{section==='sports'&&<div className="section"><h2>Fixtures & results</h2><p>Fixtures and approved results will appear after teams and schedules are confirmed.</p></div>}{section==='culturals'&&<div className="section"><h2>Auditions, schedules & results</h2><p>Participant schedules and approved results will appear after competition confirmation.</p></div>}{section==='partnerships'&&<Link href="/contact/?kind=partnership" className="button partnership-contact-button">Discuss a partnership</Link>}</section><FinalCTA/></main>;
 }
 
-export function Detail({program:p}:{program:Program}){const {user,records,registerProgram,toast,demo}=useWoc();const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');const record=records.find(r=>r.program.slug===p.slug);async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError('');const data=Object.fromEntries(new FormData(e.currentTarget));try{await registerProgram(p.slug,data);setOpen(false)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}return <main id="main"><PageHero label={modules.find(m=>m.slug===p.module)!.name} title={p.title} text={p.description} image={p.module==='events'?programImage(p):undefined}/><div className="container section detail-layout"><article><p className="sample-note">{p.details.self_paced?'Self-paced reading and practice course.':<>Sample {p.module==='careers'?'role, not a live vacancy':'program'} · Dates and delivery pending confirmation.</>}</p><Eyebrow>{p.category}</Eyebrow><h2>Make your next step meaningful.</h2><p>{p.description}</p><h3 className="subheading">{p.module==='careers'?'What this sample role explores':'What you’ll explore'}</h3><ul className="checklist">{(p.details.outcomes||p.details.skills||['A supportive student community','Practical participation and feedback','A documented next step']).map(o=><li key={o}><Check/>{o}</li>)}</ul>{p.module==='academy'&&<><h3 className="subheading">Learning pathway</h3>{(p.details.lessons||[{title:'Understand the problem',content:'Identify your audience and define a useful learning goal.',practice:'Write down a clear outcome.'},{title:'Practice with a small task',content:'Try one focused exercise and record your observations.',practice:'Explain what worked and what you would change.'},{title:'Build and present your project',content:'Create a small deliverable and describe the evidence.',practice:'Present your approach and next step.'}]).map((lesson,i)=><details className="curriculum" key={lesson.title}><summary>Lesson {i+1}: {lesson.title}</summary><p>{lesson.content}</p><p><strong>Practice task: </strong>{lesson.practice}</p></details>)}<p className="muted">This is a sample learning outline. A WOC completion certificate is not an accredited degree or a job guarantee.</p></>}{p.module==='incubation'&&<div className="notice">No funding, equity investment or investor access is guaranteed. Applications require review.</div>}{p.module==='association'&&p.slug==='school-chapter'&&<div className="notice">Under-18 participation needs school and guardian permission. School partnerships require a separate safeguarding process before live activities.</div>}{p.module==='sports'&&<div className="notice">Team size: {p.details.min_players}–{p.details.max_players} players. Eligibility and final tournament rules require organiser confirmation.</div>}<h3 className="subheading">Questions before joining?</h3><p>Ask about eligibility, accessibility or the proposed delivery format.</p><Link href={`/contact/?kind=${p.module}`} className="text-link">Contact the WOC team</Link></article><aside className="detail-sidebar">{p.module!=='events'&&<div className="detail-visual"><img src={programImage(p)} alt={p.title}/></div>}<div className="sidebar-content"><span className="label">{p.module==='academy'?'PROPOSED FEE':'SAMPLE PROGRAM'}</span><h2>{money(p.fee)}</h2><dl><div><dt>Duration</dt><dd>{p.duration}</dd></div><div><dt>Location</dt><dd>{p.details.venue||'Chennai / Online'}</dd></div><div><dt>Date</dt><dd>{p.details.date||'To be announced'}</dd></div><div><dt>Level</dt><dd>{p.level||'Open to eligible students'}</dd></div></dl>{record?<><div className="success-box"><CheckCircle size={18}/> {record.status}</div><Link className="button full" href="/dashboard/">View dashboard</Link></>:!user?<Link className="button full" href="/login/">Sign in to participate</Link>:<button className="button full" onClick={()=>setOpen(true)}>{p.module==='careers'?'Save sample application':p.module==='incubation'?'Submit your idea':p.module==='sports'?'Register your team':'Register interest'}</button>}<p className="muted small-copy">{Number(p.fee)>0?'Payment integration is pending. This records an enquiry; no money is collected.':'Sample registrations help demonstrate the workflow.'}</p></div></aside></div>{open&&<div className="modal-backdrop" onClick={()=>setOpen(false)}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="registration-title" onClick={e=>e.stopPropagation()}><h2 id="registration-title">{p.title}</h2><p>Registering as {user?.name}. {demo?'Saved only in this browser.':'Saved in your WOC account.'}</p><form onSubmit={submit}>{p.module==='sports'&&<><label>Team name<input name="team" required maxLength={100}/></label><label>Players, one per line<textarea name="players" required rows={5}/></label></>}{p.module==='culturals'&&<><label>Participation format<select name="format"><option>Solo</option><option>Group</option></select></label><label>Group / performance name<input name="team"/></label></>}{p.module==='incubation'&&<label>Your problem, idea and intended customer<textarea name="idea" required minLength={30} rows={5}/></label>}{p.module==='association'&&<label>Institution name<input name="institution" required/></label>}{p.module==='careers'&&<label>Why are you interested in this sample role?<textarea name="motivation" minLength={20} required/></label>}<label>Anything we should know?<textarea name="notes" maxLength={1500}/></label><label className="checkbox"><input type="checkbox" required/>I understand this is a sample program and agree to the privacy notice.</label>{error&&<p className="form-error" role="alert">{error}</p>}<div className="actions"><button className="button" disabled={busy}>{busy?'Saving…':'Submit registration'}</button><button type="button" className="button outline" onClick={()=>setOpen(false)}>Cancel</button></div></form></section></div>}</main>}
+export function Detail({program:p}:{program:Program}){const {user,records,registerProgram,toast,demo}=useWoc();const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');const record=records.find(r=>r.program.slug===p.slug);async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError('');const data=Object.fromEntries(new FormData(e.currentTarget));try{await registerProgram(p.slug,data);setOpen(false)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}return <main id="main"><PageHero label={modules.find(m=>m.slug===p.module)!.name} title={p.title} text={p.description} image={p.module==='events'?programImage(p):undefined}/><div className="container section detail-layout"><article><p className="sample-note">{p.details.self_paced?'Self-paced reading and practice course.':<>Sample {p.module==='careers'?'role, not a live vacancy':'program'} · Dates and delivery pending confirmation.</>}</p><Eyebrow>{p.category}</Eyebrow><h2>Make your next step meaningful.</h2><p>{p.description}</p><h3 className="subheading">{p.module==='careers'?'What this sample role explores':'What you’ll explore'}</h3><ul className="checklist">{(p.details.outcomes||p.details.skills||['A supportive student community','Practical participation and feedback','A documented next step']).map(o=><li key={o}><Check/>{o}</li>)}</ul>{p.module==='academy'&&<><h3 className="subheading">Learning pathway</h3>{(p.details.lessons||[{title:'Understand the problem',content:'Identify your audience and define a useful learning goal.',practice:'Write down a clear outcome.'},{title:'Practice with a small task',content:'Try one focused exercise and record your observations.',practice:'Explain what worked and what you would change.'},{title:'Build and present your project',content:'Create a small deliverable and describe the evidence.',practice:'Present your approach and next step.'}]).map((lesson,i)=><details className="curriculum" key={lesson.title}><summary>Lesson {i+1}: {lesson.title}</summary><p>{lesson.content}</p><p><strong>Practice task: </strong>{lesson.practice}</p></details>)}<p className="muted">This is a sample learning outline. A WOC completion certificate is not an accredited degree or a job guarantee.</p></>}{p.module==='incubation'&&<div className="notice">No funding, equity investment or investor access is guaranteed. Applications require review.</div>}{p.module==='association'&&p.slug==='school-chapter'&&<div className="notice">Under-18 participation needs school and guardian permission. School partnerships require a separate safeguarding process before live activities.</div>}{p.module==='sports'&&<div className="notice">Team size: {p.details.min_players}–{p.details.max_players} players. Eligibility and final tournament rules require organiser confirmation.</div>}<h3 className="subheading">Questions before joining?</h3><p>Ask about eligibility, accessibility or the proposed delivery format.</p><Link href={`/contact/?kind=${p.module}`} className="text-link">Contact the WOC team</Link></article><aside className="detail-sidebar">{p.module!=='events'&&<div className="detail-visual"><img src={programImage(p)} alt={p.title}/></div>}<div className="sidebar-content">{p.module==='academy'?<span className="label">COURSE DETAILS</span>:<><span className="label">SAMPLE PROGRAM</span><h2>{money(p.fee)}</h2></>}<dl><div><dt>Duration</dt><dd>{p.duration}</dd></div><div><dt>Location</dt><dd>{p.details.venue||'Chennai / Online'}</dd></div><div><dt>Date</dt><dd>{p.details.date||'To be announced'}</dd></div><div><dt>Level</dt><dd>{p.level||'Open to eligible students'}</dd></div></dl>{record?<><div className="success-box"><CheckCircle size={18}/> {record.status}</div><Link className="button full" href="/dashboard/">View dashboard</Link></>:!user?<Link className="button full" href="/login/">Sign in to participate</Link>:<button className="button full" onClick={()=>setOpen(true)}>{p.module==='careers'?'Save sample application':p.module==='incubation'?'Submit your idea':p.module==='sports'?'Register your team':'Register interest'}</button>}<p className="muted small-copy">{p.module==='academy'?'Register your interest to learn more about this course.':Number(p.fee)>0?'Payment integration is pending. This records an enquiry; no money is collected.':'Sample registrations help demonstrate the workflow.'}</p></div></aside></div>{open&&<div className="modal-backdrop" onClick={()=>setOpen(false)}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="registration-title" onClick={e=>e.stopPropagation()}><h2 id="registration-title">{p.title}</h2><p>Registering as {user?.name}. {demo?'Saved only in this browser.':'Saved in your WOC account.'}</p><form onSubmit={submit}>{p.module==='sports'&&<><label>Team name<input name="team" required maxLength={100}/></label><label>Players, one per line<textarea name="players" required rows={5}/></label></>}{p.module==='culturals'&&<><label>Participation format<select name="format"><option>Solo</option><option>Group</option></select></label><label>Group / performance name<input name="team"/></label></>}{p.module==='incubation'&&<label>Your problem, idea and intended customer<textarea name="idea" required minLength={30} rows={5}/></label>}{p.module==='association'&&<label>Institution name<input name="institution" required/></label>}{p.module==='careers'&&<label>Why are you interested in this sample role?<textarea name="motivation" minLength={20} required/></label>}<label>Anything we should know?<textarea name="notes" maxLength={1500}/></label><label className="checkbox"><input type="checkbox" required/>I understand this is a sample program and agree to the privacy notice.</label>{error&&<p className="form-error" role="alert">{error}</p>}<div className="actions"><button className="button" disabled={busy}>{busy?'Saving…':'Submit registration'}</button><button type="button" className="button outline" onClick={()=>setOpen(false)}>Cancel</button></div></form></section></div>}</main>}
 
 const authSchema=z.object({email:z.email('Enter a valid email.'),password:z.string().min(8,'Use at least 8 characters.')});
 
@@ -920,7 +978,7 @@ export function Auth({mode,registrationRole}:{mode:string;registrationRole?:'col
 
         <label>WOC Account Password
 
-         <input type="password" required value={linkPassword} onChange={e=>setLinkPassword(e.target.value)} autoFocus placeholder="Enter existing password"/>
+         <PasswordInput required value={linkPassword} onChange={e=>setLinkPassword(e.target.value)} autoFocus placeholder="Enter existing password"/>
 
         </label>
 
@@ -1086,13 +1144,13 @@ export function Auth({mode,registrationRole}:{mode:string;registrationRole?:'col
 
        <label>New password
 
-        <input type="password" required minLength={8} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="At least 8 characters" autoComplete="new-password"/>
+        <PasswordInput required minLength={8} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="At least 8 characters" autoComplete="new-password"/>
 
        </label>
 
        <label>Confirm new password
 
-        <input type="password" required minLength={8} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Confirm new password" autoComplete="new-password"/>
+        <PasswordInput required minLength={8} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Confirm new password" autoComplete="new-password"/>
 
        </label>
 
@@ -1175,13 +1233,13 @@ export function Auth({mode,registrationRole}:{mode:string;registrationRole?:'col
 
        </div>
 
-       <input id="auth-password" {...register('password')} type="password" autoComplete={mode==='register'?'new-password':'current-password'}/>
+       <PasswordInput id="auth-password" {...register('password')}  autoComplete={mode==='register'?'new-password':'current-password'}/>
 
        {errors.password&&<span className="form-error">{errors.password.message}</span>}
 
       </div>
 
-      {mode==='register'&&registrationRole==='company'&&<label>Confirm Password<input name="confirm_password" type="password" required minLength={8} autoComplete="new-password"/></label>}
+      {mode==='register'&&registrationRole==='company'&&<label>Confirm Password<PasswordInput name="confirm_password"  required minLength={8} autoComplete="new-password"/></label>}
       {mode==='login'&&requiresStaffMfa&&<label>Authenticator code<input name="otp" inputMode="numeric" autoComplete="one-time-code" required placeholder="6-digit authenticator code"/></label>}
 
       {mode==='register'&&<>{!registrationRole&&<label className="checkbox"><input name="guardian_consent" type="checkbox"/>For under-18 participation, I confirm school and guardian permission. Live participation requires separate verification.</label>}{registrationRole&&<p className="notice">Your organization will be pending Super Admin approval. After signing in, upload PDF authorization evidence from Registration Status.</p>}<label className="checkbox"><input name="terms" type="checkbox" required/>I agree to the <Link href="/terms/">Terms</Link> and <Link href="/privacy/">Privacy Notice</Link>.</label></>}
@@ -1749,9 +1807,9 @@ function Learning({record:r,close}:{record:Registration;close:()=>void}){const {
 
 function Admin(){const {user,demo,toast}=useWoc();const {data,refetch,isLoading}=useQuery({queryKey:['admin-records'],queryFn:()=>api('/admin/records/'),enabled:!!user?.is_staff&&!demo});if(!user?.is_staff)return <main id="main" className="section container"><h1>Administration</h1><p>This area requires an authorised staff account. Roles are enforced by the backend.</p><Link href="/login/" className="button">Sign in</Link></main>;return <main id="main" className="section container"><Eyebrow>AUTHORISED STAFF</Eyebrow><h1>Applications & approvals</h1><p>Every status change is recorded in the audit log.</p>{isLoading&&<p>Loading applications…</p>}{data?.results?.map((r:Registration)=><div className="record" key={r.id}><div><h3>{r.program.title}</h3><p>{r.student} · {r.email} · {r.status}</p><details><summary>Submitted details</summary><pre>{JSON.stringify(r.data,null,2)}</pre></details></div><select aria-label={`Update ${r.student} application`} value="" onChange={async e=>{try{await api('/admin/records/','PATCH',{id:r.id,status:e.target.value});refetch();toast('Status updated.')}catch(e){toast((e as Error).message)}}}><option value="">Update status</option>{['approved','rejected','enrolled','shortlisted','completed'].map(s=><option key={s}>{s}</option>)}</select></div>)}<h2 className="subheading">Enquiries</h2>{data?.enquiries?.map((d:{id:number;name:string;email:string;message:string})=><div className="record" key={d.id}><div><h3>{d.name}</h3><p>{d.email}</p><p>{d.message}</p></div></div>)}<a href="http://localhost:8317/admin/" className="text-link">Open Django content administration</a></main>}
 
-function Contact(){const {demo,toast}=useWoc();const [sent,setSent]=useState(false);return <main id="main"><PageHero label="Contact WOC" title="Let’s start a conversation." text="A college pilot, a student question or an industry collaboration. Tell us what you have in mind."/><section className="container section split"><Reveal><Eyebrow>BUILD WITH US</Eyebrow><KineticText text="A clear first step. A meaningful connection." as="h2"/><p>Share your context and the outcome you would like to explore. Contact details will be published after the WOC team confirms its official channels.</p><div className="value-line"><HeartHandshake/><div><h3>Colleges & institutions</h3><p>Discuss a defined campus pilot.</p></div></div><div className="value-line"><Briefcase/><div><h3>Employers & partners</h3><p>Explore student projects, mentoring or program support.</p></div></div></Reveal><Reveal><form className="panel" onSubmit={async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));try{if(demo){const saved=JSON.parse(localStorage.getItem('woc-demo-enquiries')||'[]');localStorage.setItem('woc-demo-enquiries',JSON.stringify([...saved,data]));toast('Sample enquiry saved in this browser; it has not been sent.')}else{await api('/enquiries/','POST',data);toast('Enquiry saved for the WOC team.')}setSent(true)}catch(e){toast((e as Error).message)}}}>{sent?<div className="success-box"><CheckCircle/>Thank you. {demo?'Your sample enquiry is stored locally.':'Your enquiry has been recorded.'}</div>:<><label>Your name<input name="name" required/></label><label>Email address<input name="email" type="email" required/></label><label>I’m interested in<select name="kind"><option>College partnership</option><option>Student membership</option><option>Employer collaboration</option><option>Mentorship</option><option>Events & campus life</option><option>Other enquiry</option></select></label><label>Your message<textarea name="message" required minLength={10} rows={5}/></label><label className="checkbox"><input type="checkbox" required/>I agree to the privacy notice and being contacted about this enquiry.</label><MagneticWrap><button className="button">{demo?'Save sample enquiry':'Send enquiry'}</button></MagneticWrap></>}</form></Reveal></section></main>}
+function Contact(){const {demo,toast}=useWoc();const [sent,setSent]=useState(false);return <main id="main"><PageHero label="Contact WOC" title="Let’s start a conversation." text="A college pilot, a student question or an industry collaboration. Tell us what you have in mind."/><section className="container section split contact-content"><Reveal><Eyebrow>BUILD WITH US</Eyebrow><KineticText text="A clear first step. A meaningful connection." as="h2"/><p>Share your context and the outcome you would like to explore. Contact details will be published after the WOC team confirms its official channels.</p><div className="value-line"><HeartHandshake/><div><h3>Colleges & institutions</h3><p>Discuss a defined campus pilot.</p></div></div><div className="value-line"><Briefcase/><div><h3>Employers & partners</h3><p>Explore student projects, mentoring or program support.</p></div></div></Reveal><Reveal><form className="panel" onSubmit={async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));try{if(demo){const saved=JSON.parse(localStorage.getItem('woc-demo-enquiries')||'[]');localStorage.setItem('woc-demo-enquiries',JSON.stringify([...saved,data]));toast('Sample enquiry saved in this browser; it has not been sent.')}else{await api('/enquiries/','POST',data);toast('Enquiry saved for the WOC team.')}setSent(true)}catch(e){toast((e as Error).message)}}}>{sent?<div className="success-box"><CheckCircle/>Thank you. {demo?'Your sample enquiry is stored locally.':'Your enquiry has been recorded.'}</div>:<><label>Your name<input name="name" required/></label><label>Email address<input name="email" type="email" required/></label><label>I’m interested in<select name="kind"><option>College partnership</option><option>Student membership</option><option>Employer collaboration</option><option>Mentorship</option><option>Events & campus life</option><option>Other enquiry</option></select></label><label>Your message<textarea name="message" required minLength={10} rows={5}/></label><label className="checkbox"><input type="checkbox" required/>I agree to the privacy notice and being contacted about this enquiry.</label><MagneticWrap><button className="button">{demo?'Save sample enquiry':'Send enquiry'}</button></MagneticWrap></>}</form></Reveal></section></main>}
 
-function About(){return <main id="main" className="feature-reference"><PageHero label="About WOC" title="Be the Change." text="A student-to-industry ecosystem built around knowledge, networks and the courage to begin."/><section className="section container split"><MaskReveal variant="circle"><img className="rounded-image" src="/images/innovation-lab.webp" alt="Illustrative students developing an idea"/></MaskReveal><Reveal><Eyebrow>OUR PURPOSE</Eyebrow><KineticText text="Connect ambition with possibility." as="h2"/><p>WOC’s proposed model brings practical learning, campus communities, career pathways and innovation into a coordinated student experience.</p><p>We are beginning with a Chennai-focused pilot approach. Institutions, employers and program partners will be represented as confirmed partners only after agreement.</p><ul className="checklist"><li><Check/>Student participation with clear expectations.</li><li><Check/>Learning backed by projects and feedback.</li><li><Check/>Truthful opportunity and outcome reporting.</li></ul></Reveal></section><section className="section pale"><div className="container"><Title label="OUR APPROACH" title="One community. Different pathways."/><div className="three-grid about-audience"><MotionCardHover delay={0}><div className="panel"><img className="panel-photo" src="/images/school-discovery.webp" alt="Learning community" loading="lazy"/><Users/><h3>School students</h3><p>Discovery and creativity, with school involvement, guardian permission and separate safeguarding.</p></div></MotionCardHover><MotionCardHover delay={0.08}><div className="panel"><img className="panel-photo" src="/images/course-python.webp" alt="Students building practical skills" loading="lazy"/><BookOpen/><h3>College students</h3><p>Practical learning, projects, campus experiences and career exploration.</p></div></MotionCardHover><MotionCardHover delay={0.16}><div className="panel"><img className="panel-photo" src="/images/industry-partners.webp" alt="Industry collaboration" loading="lazy"/><Globe/><h3>Institutions & industry</h3><p>Defined pilots, clear responsibilities and measurable delivery.</p></div></MotionCardHover></div></div></section><FinalCTA/></main>}
+function About(){return <main id="main" className="feature-reference"><PageHero label="About WOC" title="Be the Change." text="A student-to-industry ecosystem built around knowledge, networks and the courage to begin."/><section className="section container split about-purpose"><MaskReveal variant="circle"><img className="rounded-image" src="/images/innovation-lab.webp" alt="Illustrative students developing an idea"/></MaskReveal><Reveal><Eyebrow>OUR PURPOSE</Eyebrow><KineticText text="Connect ambition with possibility." as="h2"/><p>WOC’s proposed model brings practical learning, campus communities, career pathways and innovation into a coordinated student experience.</p><p>We are beginning with a Chennai-focused pilot approach. Institutions, employers and program partners will be represented as confirmed partners only after agreement.</p><ul className="checklist"><li><Check/>Student participation with clear expectations.</li><li><Check/>Learning backed by projects and feedback.</li><li><Check/>Truthful opportunity and outcome reporting.</li></ul></Reveal></section><section className="section pale"><div className="container"><Title label="OUR APPROACH" title="One community. Different pathways."/><div className="three-grid about-audience"><MotionCardHover delay={0}><div className="panel"><img className="panel-photo" src="/images/school-discovery.webp" alt="Learning community" loading="lazy"/><Users/><h3>School students</h3><p>Discovery and creativity, with school involvement, guardian permission and separate safeguarding.</p></div></MotionCardHover><MotionCardHover delay={0.08}><div className="panel"><img className="panel-photo" src="/images/course-python.webp" alt="Students building practical skills" loading="lazy"/><BookOpen/><h3>College students</h3><p>Practical learning, projects, campus experiences and career exploration.</p></div></MotionCardHover><MotionCardHover delay={0.16}><div className="panel"><img className="panel-photo" src="/images/industry-partners.webp" alt="Industry collaboration" loading="lazy"/><Globe/><h3>Institutions & industry</h3><p>Defined pilots, clear responsibilities and measurable delivery.</p></div></MotionCardHover></div></div></section><FinalCTA/></main>}
 
 const stories=[{title:'Build a portfolio that shows your work',paragraphs:['Choose a project with a clear problem and a specific user. A small, complete project is easier to discuss than a large unfinished one.','Show your process: the goal, the decisions you made, your evidence and what you would improve. Give credit for any tools, templates and team contributions.','Include a short demonstration and a readable project description. Ask someone unfamiliar with the project to test whether they can understand it.']},{title:'Make the most of your campus community',paragraphs:['Join an activity that matches your curiosity. Start by participating consistently and understanding what the group needs.','Contribute in a specific way, such as documenting an event, helping a peer or organising a small discussion. Ask for feedback and respect others’ time.','Keep a record of what you learned. Leadership grows through dependable contributions, not just titles.']},{title:'Start with a problem worth solving',paragraphs:['Describe the person facing the problem and when it happens. Interview potential users before building a solution.','Test the smallest useful assumption. A conversation, sketch or simple prototype can reveal whether the need is real.','Record what changed your mind. Clear learning and honest evidence are useful outcomes, even when the first idea changes.']}];
 

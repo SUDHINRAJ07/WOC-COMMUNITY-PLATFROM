@@ -264,7 +264,7 @@ export function OpportunityDetail({initialOpportunity}:{initialOpportunity?:any}
   }
 
   return (
-    <main id="main">
+    <main id="main" className="career-detail-page">
       <div className="container" style={{ paddingTop: '32px' }}>
         <Link href="/careers/" className="text-link" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '24px' }}>
           <ArrowLeft size={16} /> Back to Careers Catalogue
@@ -298,7 +298,7 @@ export function OpportunityDetail({initialOpportunity}:{initialOpportunity?:any}
 
           {opp.department&&<p><strong>Department:</strong> {opp.department}</p>}
           {opp.eligible_graduation_years&&<p><strong>Eligible graduation years:</strong> {opp.eligible_graduation_years}</p>}
-          {['responsibilities','selection_process','benefits'].map(key=>opp[key]?<section key={key}><h3>{key.replaceAll('_',' ')}</h3><p style={{whiteSpace:'pre-wrap'}}>{opp[key]}</p></section>:null)}
+          {['responsibilities','selection_process','benefits'].map(key=>opp[key]?<section className="career-detail-copy-section" key={key}><h3>{({responsibilities:'Responsibilities',selection_process:'Selection process',benefits:'Benefits'} as Record<string,string>)[key]}</h3><p style={{whiteSpace:'pre-wrap'}}>{opp[key]}</p></section>:null)}
           <h3>About the Role</h3>
           <p style={{ whiteSpace: 'pre-line', lineHeight: 1.7, color: '#2B2A27', fontSize: '15px' }}>
             {opp.description}
@@ -340,12 +340,12 @@ export function OpportunityDetail({initialOpportunity}:{initialOpportunity?:any}
 
               <div>
                 <span style={{ color: 'var(--muted)', display: 'block', fontSize: '12px' }}>WORK MODE & LOCATION</span>
-                <strong>{opp.work_mode.toUpperCase()} · {opp.location || opp.company_city || 'India'}</strong>
+                <strong>{({on_site:'On-site',remote:'Remote',hybrid:'Hybrid'} as Record<string,string>)[opp.work_mode]||opp.work_mode.replaceAll('_',' ')} · {opp.location || opp.company_city || 'India'}</strong>
               </div>
 
               <div>
                 <span style={{ color: 'var(--muted)', display: 'block', fontSize: '12px' }}>EMPLOYMENT TYPE</span>
-                <strong>{opp.employment_type.replace('_', ' ').toUpperCase()}</strong>
+                <strong>{opp.employment_type.replaceAll('_',' ').replace(/\b\w/g,(c:string)=>c.toUpperCase())}</strong>
               </div>
 
               {opp.duration && (

@@ -4,7 +4,7 @@ import React, { useState,useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Calendar, Users, Award, Megaphone, PlusCircle, CheckCircle,
-  XCircle, Shield, Trash2, ShieldAlert, UserCheck, MapPin
+  XCircle, Shield, Trash2, ShieldAlert, UserCheck, MapPin, GraduationCap
 } from 'lucide-react';
 import { api,getApiBase } from '@/lib/api';
 import { useWoc } from './Platform';
@@ -812,7 +812,7 @@ export function SuperAdminEngagementTab() {
   const summary = data?.summary || {};
 
   return (
-    <div>
+    <div className="admin-engagement-tab">
       <div className="stats-grid" style={{ marginBottom: '24px' }}>
         <div className="stat-card"><span className="stat-label">Total Events</span><span className="stat-val">{summary.total_events || 0}</span><span className="stat-sub">{summary.suspended_events || 0} suspended</span></div>
         <div className="stat-card"><span className="stat-label">Total Clubs</span><span className="stat-val">{summary.total_clubs || 0}</span><span className="stat-sub">{summary.suspended_clubs || 0} suspended</span></div>
@@ -822,17 +822,11 @@ export function SuperAdminEngagementTab() {
       <h3>Platform Campus Events</h3>
       <div className="record-list" style={{ marginBottom: '28px' }}>
         {(data?.events || []).map((ev: any) => (
-          <div key={ev.id} className="record">
-            <div>
-              <strong>{ev.title}</strong> <span className={`status-pill ${ev.status}`}>{ev.status}</span>
-              <div style={{ fontSize: '12px', color: 'var(--muted)' }}>{ev.institution_name} • {ev.event_type} • {ev.visibility}</div>
-            </div>
-            {ev.status === 'suspended' ? (
-              <button className="button small outline" onClick={() => moderate('event', ev.id, 'restore')}>Restore</button>
-            ) : (
-              <button className="button small outline" onClick={() => moderate('event', ev.id, 'suspend')}>Suspend</button>
-            )}
-          </div>
+          <article key={ev.id} className="record admin-campus-event">
+            <div className="admin-event-cover"><img src={eventBannerSrc(ev)} alt="" loading="lazy"/><span className={`admin-event-status ${ev.status==='suspended'?'is-suspended':''}`}><span/>{String(ev.status||'Unspecified').replaceAll('_',' ')}</span></div>
+            <div className="admin-event-content"><div className="admin-event-category"><Calendar size={14}/>{String(ev.event_type||'Campus event').replaceAll('_',' ')}</div><h4>{ev.title}</h4><div className="admin-event-institution"><GraduationCap size={17}/><span>{ev.institution_name||'Institution not provided'}</span></div><div className="admin-event-facts"><span><Users size={14}/>{String(ev.visibility||'Not specified').replaceAll('_',' ')} access</span>{ev.venue&&<span><MapPin size={14}/>{ev.venue}</span>}</div></div>
+            <footer className="admin-event-footer"><span><Shield size={14}/>Platform moderation</span><button className="button small outline" onClick={()=>moderate('event',ev.id,ev.status==='suspended'?'restore':'suspend')}>{ev.status==='suspended'?'Restore event':'Suspend event'}</button></footer>
+          </article>
         ))}
       </div>
 

@@ -360,4 +360,4 @@ def company_partnerships(request):
     qs=CollegePartnership.objects.filter(company=company).select_related('institution').order_by('-created_at')
     pagination=PageNumberPagination();pagination.page_size=20
     page=pagination.paginate_queryset(qs,request)
-    return pagination.get_paginated_response([{'id':str(p.pk),'institution_name':p.institution.name,'status':p.status,'partnership_type':p.partnership_type,'mou_signed_date':p.mou_signed_date} for p in page])
+    return pagination.get_paginated_response([{'id':str(p.pk),'institution_name':p.institution.name,'institution_logo_url':p.institution.logo_url,'status':p.status,'partnership_type':p.partnership_type,'mou_signed_date':p.mou_signed_date} for p in page])

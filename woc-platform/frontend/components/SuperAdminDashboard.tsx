@@ -12,7 +12,7 @@ import {
 
   ShieldAlert, CheckCircle, XCircle, Clock, Building2,
 
-  Briefcase, GraduationCap, Users, ExternalLink, AlertTriangle
+  Briefcase, GraduationCap, Users, ExternalLink, AlertTriangle, LayoutDashboard, RefreshCw, ArrowUpRight, CalendarDays, Settings2, CheckCheck
 
 } from 'lucide-react';
 
@@ -40,7 +40,7 @@ export function SuperAdminDashboard() {
 
 
 
-  const { data: overviewData, refetch: refetchOverview } = useQuery({
+  const { data: overviewData, refetch: refetchOverview, isLoading: loadingOverview, isError: overviewError, isFetching: refreshingOverview } = useQuery({
 
     queryKey: ['super-admin-overview'],
 
@@ -52,7 +52,7 @@ export function SuperAdminDashboard() {
 
 
 
-  const { data: orgData, refetch: refetchOrgs, isLoading: loadingOrgs } = useQuery({
+  const { data: orgData, refetch: refetchOrgs, isLoading: loadingOrgs, isError: orgError } = useQuery({
 
     queryKey: ['super-admin-orgs', filterOrgStatus],
 
@@ -64,7 +64,7 @@ export function SuperAdminDashboard() {
 
 
 
-  const { data: oppData, refetch: refetchOpps, isLoading: loadingOpps } = useQuery({
+  const { data: oppData, refetch: refetchOpps, isLoading: loadingOpps, isError: oppError } = useQuery({
 
     queryKey: ['super-admin-opps', filterOppStatus],
 
@@ -142,7 +142,7 @@ export function SuperAdminDashboard() {
 
   return (
 
-    <main id="main" className="dashboard">
+    <main id="main" className="dashboard admin-workspace">
 
       <aside className="dashboard-nav">
 
@@ -150,29 +150,29 @@ export function SuperAdminDashboard() {
 
         <button aria-current={tab === 'overview' ? 'page' : undefined} onClick={() => setTab('overview')}>
 
-          Overview
+          <LayoutDashboard size={18}/>Overview
 
         </button>
 
         <button aria-current={tab === 'organizations' ? 'page' : undefined} onClick={() => setTab('organizations')}>
 
-          Organization Approvals {summary.pending_organizations > 0 && <span className="tab-badge">{summary.pending_organizations}</span>}
+          <Building2 size={18}/>Organization Approvals {summary.pending_organizations > 0 && <span className="tab-badge">{summary.pending_organizations}</span>}
 
         </button>
 
         <button aria-current={tab === 'opportunities' ? 'page' : undefined} onClick={() => setTab('opportunities')}>
 
-          Opportunity Moderation {summary.pending_opportunities > 0 && <span className="tab-badge">{summary.pending_opportunities}</span>}
+          <Briefcase size={18}/>Opportunity Moderation {summary.pending_opportunities > 0 && <span className="tab-badge">{summary.pending_opportunities}</span>}
 
         </button>
 
         <button aria-current={tab === 'engagement' ? 'page' : undefined} onClick={() => setTab('engagement')}>
 
-          Campus Engagement
+          <CalendarDays size={18}/>Campus Engagement
 
         </button>
 
-        <button onClick={() => setTab('accounts')}>Account Management</button>
+        <button aria-current={tab === 'accounts' ? 'page' : undefined} onClick={() => setTab('accounts')}><Settings2 size={18}/>Account Management</button>
 
         <a href={`${getApiBase().replace(/\/api\/?$/, '')}/admin/`} target="_blank" rel="noopener noreferrer" style={{ fontSize: '12px', marginTop: '16px' }}>
 
@@ -186,137 +186,21 @@ export function SuperAdminDashboard() {
 
       <div className="dashboard-body">
 
-        <div style={{ marginBottom: '24px' }}>
-
-          <p className="eyebrow">SUPER ADMIN CONSOLE</p>
-
-          <h1 style={{ margin: '4px 0 0' }}>Platform Governance & Moderation</h1>
-
-        </div>
-
-
-
-        {tab === 'overview' && (
-
-          <div>
-
-            <div className="dashboard-stats" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
-
-              <div>
-
-                <strong>{summary.total_students}</strong>
-
-                <span>Total Students</span>
-
-              </div>
-
-              <div>
-
-                <strong>{summary.registered_colleges}</strong>
-
-                <span>Colleges</span>
-
-              </div>
-
-              <div>
-
-                <strong>{summary.registered_companies}</strong>
-
-                <span>Companies</span>
-
-              </div>
-
-              <div style={{ background: summary.pending_organizations > 0 ? '#FFFBEB' : undefined }}>
-
-                <strong style={{ color: summary.pending_organizations > 0 ? '#B45309' : undefined }}>
-
-                  {summary.pending_organizations}
-
-                </strong>
-
-                <span>Pending Orgs</span>
-
-              </div>
-
-              <div>
-
-                <strong>{summary.published_jobs}</strong>
-
-                <span>Live Jobs</span>
-
-              </div>
-
-              <div>
-
-                <strong>{summary.published_internships}</strong>
-
-                <span>Live Internships</span>
-
-              </div>
-
-              <div style={{ background: summary.pending_opportunities > 0 ? '#FEF2F2' : undefined }}>
-
-                <strong style={{ color: summary.pending_opportunities > 0 ? 'var(--crimson)' : undefined }}>
-
-                  {summary.pending_opportunities}
-
-                </strong>
-
-                <span>Pending Postings</span>
-
-              </div>
-
-            </div>
-
-
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginTop: '32px' }}>
-
-              <div className="panel">
-
-                <h3>Organization Approvals</h3>
-
-                <p style={{ fontSize: '13px', color: 'var(--muted)' }}>
-
-                  {summary.pending_organizations} institutions and employers are currently awaiting platform verification.
-
-                </p>
-
-                <button className="button small" onClick={() => setTab('organizations')}>
-
-                  Review Organizations
-
-                </button>
-
-              </div>
-
-
-
-              <div className="panel">
-
-                <h3>Opportunity Moderation</h3>
-
-                <p style={{ fontSize: '13px', color: 'var(--muted)' }}>
-
-                  {summary.pending_opportunities} job and internship listings submitted by companies require review before public display.
-
-                </p>
-
-                <button className="button small" onClick={() => setTab('opportunities')}>
-
-                  Review Postings
-
-                </button>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        )}
-
-
+        <header className="admin-page-heading">
+          <div><p className="eyebrow">ADMINISTRATION WORKSPACE</p><h1>{({overview:'Platform overview',organizations:'Organization approvals',opportunities:'Opportunity moderation',engagement:'Campus engagement',accounts:'Account management'})[tab]}</h1><p>Manage your community, review submissions and keep opportunities up to date.</p></div>
+          <button className="button outline small" disabled={refreshingOverview} onClick={()=>{refetchOverview();refetchOrgs();refetchOpps();}}><RefreshCw size={16} className={refreshingOverview?'admin-refreshing':''}/>{refreshingOverview?'Refreshing…':'Refresh data'}</button>
+        </header>
+        <div key={tab} className="admin-tab-content">
+        {tab === 'overview' && <div className="admin-overview">
+          {overviewError ? <div className="admin-data-message" role="alert"><AlertTriangle/><div><h2>Platform data could not be loaded</h2><p>Refresh to try again. Counts are unavailable until the connection is restored.</p></div></div> : loadingOverview ? <div className="admin-data-message" role="status"><RefreshCw className="admin-refreshing"/><p>Loading your platform overview…</p></div> : <>
+          <section className="admin-review-section" aria-labelledby="review-heading"><div className="admin-section-heading"><div><p className="eyebrow">YOUR REVIEW QUEUE</p><h2 id="review-heading">What needs your attention</h2></div><span className="admin-status"><span/>{summary.pending_organizations+summary.pending_opportunities} pending reviews</span></div>
+          <div className="admin-review-grid">
+           {[{key:'organizations' as const,title:'Organizations',count:summary.pending_organizations,icon:Building2,description:summary.pending_organizations?'Check institution and employer details before approval.':'No organizations are waiting for approval.',action:'Review organizations'},{key:'opportunities' as const,title:'Job & internship listings',count:summary.pending_opportunities,icon:Briefcase,description:summary.pending_opportunities?'Review submitted roles before they appear publicly.':'All submitted listings have been reviewed.',action:'Review listings'}].map(item=><button key={item.key} className={`admin-review-card ${item.count?'has-pending':''}`} onClick={()=>{if(item.key==='organizations')setFilterOrgStatus('pending');else setFilterOppStatus('pending_review');setTab(item.key)}}><div className="admin-review-top"><span className="admin-icon"><item.icon size={22}/></span><span className="admin-count">{item.count}</span></div><h3>{item.title}</h3><p>{item.description}</p><span className="admin-review-link">{item.action}<ArrowUpRight size={18}/></span></button>)}
+          </div></section>
+          <section aria-labelledby="community-heading"><div className="admin-section-heading"><div><p className="eyebrow">PLATFORM SNAPSHOT</p><h2 id="community-heading">Your community at a glance</h2></div></div><div className="admin-metric-grid">{[{label:'Registered students',value:summary.total_students,icon:Users},{label:'Registered colleges',value:summary.registered_colleges,icon:GraduationCap},{label:'Registered companies',value:summary.registered_companies,icon:Building2},{label:'Published jobs',value:summary.published_jobs,icon:Briefcase},{label:'Published internships',value:summary.published_internships,icon:CheckCheck}].map(item=><div className="admin-metric" key={item.label}><item.icon size={20}/><strong>{item.value}</strong><span>{item.label}</span></div>)}</div></section>
+          <section className="admin-engagement-card"><span className="admin-icon"><CalendarDays size={24}/></span><div><h3>Keep campus activities moving</h3><p>Manage events, participation and campus engagement in one place.</p></div><button className="button outline small" onClick={()=>setTab('engagement')}>Manage engagement<ArrowUpRight size={16}/></button></section>
+          </>}
+        </div>}
 
         {tab === 'accounts' && <AccountManagement />}
 
@@ -352,7 +236,7 @@ export function SuperAdminDashboard() {
 
 
 
-            {loadingOrgs ? (
+            {orgError ? <div className="admin-data-message" role="alert">Organizations could not be loaded. <button className="button small outline" onClick={()=>refetchOrgs()}>Try again</button></div> : loadingOrgs ? (
 
               <p>Loading organizations…</p>
 
@@ -366,7 +250,7 @@ export function SuperAdminDashboard() {
 
             ) : (
 
-              <div className="record-list">
+              <div className="record-list admin-review-list">
 
                 {orgData?.organizations?.map((org: any) => (
 
@@ -428,7 +312,7 @@ export function SuperAdminDashboard() {
 
 
 
-            {loadingOpps ? (
+            {oppError ? <div className="admin-data-message" role="alert">Listings could not be loaded. <button className="button small outline" onClick={()=>refetchOpps()}>Try again</button></div> : loadingOpps ? (
 
               <p>Loading opportunities…</p>
 
@@ -442,7 +326,7 @@ export function SuperAdminDashboard() {
 
             ) : (
 
-              <div className="record-list">
+              <div className="record-list admin-review-list">
 
                 {oppData?.opportunities?.map((opp: any) => (
 
@@ -474,6 +358,7 @@ export function SuperAdminDashboard() {
 
         )}
 
+        </div>
       </div>
 
     </main>
@@ -489,6 +374,7 @@ function OrgReviewCard({ org, onReviewed }: { org: any; onReviewed: () => void }
   const [busy, setBusy] = useState(false);
 
   const [note, setNote] = useState('');
+  const [noteError, setNoteError] = useState('');
 
   const [showNoteInput, setShowNoteInput] = useState(false);
 
@@ -497,6 +383,8 @@ function OrgReviewCard({ org, onReviewed }: { org: any; onReviewed: () => void }
 
 
   async function executeReview(action: string) {
+    if (['reject','suspend'].includes(action) && note.trim().length < 8) { setNoteError('Enter a reason of at least 8 characters.'); return; }
+    setNoteError('');
 
     setBusy(true);
 
@@ -506,7 +394,7 @@ function OrgReviewCard({ org, onReviewed }: { org: any; onReviewed: () => void }
 
         action,
 
-        note,
+        note: note.trim(),
 
       });
 
@@ -532,7 +420,7 @@ function OrgReviewCard({ org, onReviewed }: { org: any; onReviewed: () => void }
 
   return (
 
-    <div className="record" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+    <div className="record admin-detail-card" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
 
@@ -637,6 +525,8 @@ function OrgReviewCard({ org, onReviewed }: { org: any; onReviewed: () => void }
               type="text"
 
               value={note}
+              maxLength={1000}
+              aria-invalid={!!noteError}
 
               onChange={(e) => setNote(e.target.value)}
 
@@ -648,6 +538,7 @@ function OrgReviewCard({ org, onReviewed }: { org: any; onReviewed: () => void }
 
           </label>
 
+          {noteError && <p role="alert" className="admin-field-error">{noteError}</p>}
           <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
 
             <button className="button small" disabled={busy} onClick={() => pendingAction && executeReview(pendingAction)}>
@@ -681,6 +572,7 @@ function OppReviewCard({ opp, onReviewed }: { opp: any; onReviewed: () => void }
   const [busy, setBusy] = useState(false);
 
   const [note, setNote] = useState('');
+  const [noteError, setNoteError] = useState('');
 
   const [showNoteInput, setShowNoteInput] = useState(false);
 
@@ -689,6 +581,8 @@ function OppReviewCard({ opp, onReviewed }: { opp: any; onReviewed: () => void }
 
 
   async function executeReview(action: string) {
+    if (['reject','suspend'].includes(action) && note.trim().length < 8) { setNoteError('Enter a reason of at least 8 characters.'); return; }
+    setNoteError('');
 
     setBusy(true);
 
@@ -698,7 +592,7 @@ function OppReviewCard({ opp, onReviewed }: { opp: any; onReviewed: () => void }
 
         action,
 
-        note,
+        note: note.trim(),
 
       });
 
@@ -724,7 +618,7 @@ function OppReviewCard({ opp, onReviewed }: { opp: any; onReviewed: () => void }
 
   return (
 
-    <div className="record" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+    <div className="record admin-detail-card" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
 
@@ -851,6 +745,8 @@ function OppReviewCard({ opp, onReviewed }: { opp: any; onReviewed: () => void }
               type="text"
 
               value={note}
+              maxLength={1000}
+              aria-invalid={!!noteError}
 
               onChange={(e) => setNote(e.target.value)}
 
@@ -862,6 +758,7 @@ function OppReviewCard({ opp, onReviewed }: { opp: any; onReviewed: () => void }
 
           </label>
 
+          {noteError && <p role="alert" className="admin-field-error">{noteError}</p>}
           <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
 
             <button className="button small" disabled={busy} onClick={() => pendingAction && executeReview(pendingAction)}>
@@ -900,12 +797,10 @@ function AccountManagement() {
 
  async function act(id:number,action:string){setBusy(true);setMessage('');try{await api('/super-admin/accounts/','POST',{user_id:id,action});setMessage('Account updated.');await refetch();}catch(e:any){setMessage(e.message);}finally{setBusy(false);}}
 
- return <section className="panel"><h2>Account Management</h2><div className="filter-bar"><input aria-label="Search accounts" placeholder="Search name or email" value={q} onChange={e=>{setQ(e.target.value);setPage(1);}}/><select aria-label="Account role" value={role} onChange={e=>{setRole(e.target.value);setPage(1);}}><option value="">All roles</option>{['student','college_admin','company_admin','super_admin'].map(r=><option key={r}>{r}</option>)}</select><select aria-label="Account status" value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}><option value="">All statuses</option><option value="active">active</option><option value="suspended">suspended</option></select></div>
-
- {isLoading&&<p>Loading accounts…</p>}{error&&<p role="alert">{error.message}<button onClick={()=>refetch()}>Retry</button></p>}{message&&<p role="status">{message}</p>}
-
- {data&&<><p>{Object.entries(data.statistics).map(([k,v])=>`${k}: ${v}`).join(' · ')}</p>{!data.results.length&&<p>No matching accounts.</p>}{data.results.map((u:any)=><div className="panel" key={u.id}><strong>{u.name}</strong><p>{u.email} · {u.role} · {u.is_active?'Active':'Suspended'}</p><button className="button small" disabled={busy||u.role==='super_admin'} onClick={()=>act(u.id,u.is_active?'suspend':'activate')}>{u.is_active?'Suspend':'Activate'}</button></div>)}<button disabled={page<=1} onClick={()=>setPage(page-1)}>Previous</button><span> {page} / {data.pages} </span><button disabled={page>=data.pages} onClick={()=>setPage(page+1)}>Next</button><h3>Administrative action history</h3>{data.history.map((h:any,i:number)=><p key={i}>{h.created_at} · Actor {h.user_id} · {h.event_type} · Account {h.metadata.target_user_id}</p>)}</>}
-
+ const roleName=(value:string)=>({student:'Student',college_admin:'College admin',company_admin:'Company admin',super_admin:'Super admin'}[value]||value.replaceAll('_',' '));
+ return <section className="admin-accounts"><div className="admin-account-toolbar"><div><h2>People & access</h2><p>Find accounts and manage platform access.</p></div><div className="filter-bar"><input aria-label="Search accounts" placeholder="Search name or email" value={q} onChange={e=>{setQ(e.target.value);setPage(1);}}/><select aria-label="Account role" value={role} onChange={e=>{setRole(e.target.value);setPage(1);}}><option value="">All roles</option>{['student','college_admin','company_admin','super_admin'].map(r=><option key={r} value={r}>{roleName(r)}</option>)}</select><select aria-label="Account status" value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}><option value="">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option></select></div></div>
+ {isLoading&&<p role="status">Loading accounts…</p>}{error&&<p role="alert">{error.message}<button onClick={()=>refetch()}>Retry</button></p>}{message&&<p role="status">{message}</p>}
+ {data&&<><div className="admin-account-totals">{Object.entries(data.statistics).map(([k,v])=><button type="button" key={k} aria-pressed={role===k} onClick={()=>{setRole(k);setPage(1);}}>{roleName(k)}<strong>{String(v)}</strong></button>)}</div>{!data.results.length&&<div className="panel">No matching accounts. Try another name or filter.</div>}<div className="admin-account-grid">{data.results.map((u:any)=><article className="admin-person-card" key={u.id}><div className="admin-person-top"><span className="admin-person-avatar">{(u.name||u.email||'?').slice(0,2).toUpperCase()}</span><span className={`admin-access-status ${u.is_active?'active':''}`}>{u.is_active?'Active':'Suspended'}</span></div><h3>{u.name||'Unnamed account'}</h3><p>{u.email}</p><span className="admin-role-label">{roleName(u.role)}</span><div className="admin-person-action">{u.role==='super_admin'?<span><ShieldAlert size={14}/>Protected administrator</span>:<button className="button small outline" disabled={busy} onClick={()=>act(u.id,u.is_active?'suspend':'activate')}>{u.is_active?'Suspend account':'Activate account'}</button>}</div></article>)}</div><nav className="admin-pagination" aria-label="Account pages"><button className="button small outline" disabled={page<=1} onClick={()=>setPage(page-1)}>Previous</button><span>Page {page} of {Math.max(1,data.pages)}</span><button className="button small outline" disabled={page>=data.pages} onClick={()=>setPage(page+1)}>Next</button></nav><details className="admin-history"><summary>Administrative action history ({data.history.length})</summary>{data.history.length?data.history.map((h:any,i:number)=><p key={i}>{h.created_at} · Actor {h.user_id} · {h.event_type} · Account {h.metadata.target_user_id}</p>):<p>No account actions recorded.</p>}</details></>}
  </section>;
 
 }

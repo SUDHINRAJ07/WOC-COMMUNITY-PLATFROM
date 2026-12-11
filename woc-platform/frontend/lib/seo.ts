@@ -7,6 +7,7 @@ export const plainText=(value:string)=>value.replace(/<[^>]*>/g,' ').replace(/\s
 export const excerpt=(value:string)=>{const text=plainText(value);return text.length>157?text.slice(0,154).trimEnd()+'…':text};
 export const privatePages=new Set(['login','login-college','login-company','register','register-college','register-company','join','verify','forgot-password','reset-password','dashboard','admin','college','company','super-admin','onboarding','certificate']);
 export const pageCopy:Record<string,[string,string]>={
+ committee:['Committee | THE WOC','Meet THE WOC leadership: Ganesh Kothandan, Founder and Chairman, and Dr Lakshmi Mohan M, Co-founder. Discover their vision for our student community.'],
  home:['Student Community, Skills & Career Development','THE WOC – Wind of Change connects students with skill development, internship opportunities, industry guidance and campus communities.'],
  about:['About THE WOC – Wind of Change','Discover THE WOC student community platform connecting higher education, practical learning, career development and college communities.'],
  'industry-connect':['Industry Connect & Mentorship','Explore industry conversations, practical guidance and learning opportunities connecting students with working professionals.'],

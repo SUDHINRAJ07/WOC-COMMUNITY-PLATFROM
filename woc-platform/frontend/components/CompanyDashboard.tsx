@@ -12,7 +12,7 @@ import {
 
   Building2, Briefcase, PlusCircle, CheckCircle, Clock,
 
-  XCircle, AlertCircle, Edit, Trash2, ExternalLink, Globe, Mail, Users
+  XCircle, AlertCircle, Edit, Trash2, ExternalLink, Globe, Mail, Users, LayoutDashboard, GraduationCap, Settings2, Layers, ArrowUpRight, MapPin, Search, RefreshCw
 
 } from 'lucide-react';
 
@@ -36,7 +36,7 @@ export function CompanyDashboard() {
 
   // Queries
 
-  const { data: dashboardData, refetch: refetchDashboard, isLoading: loadingDash } = useQuery({
+  const { data: dashboardData, refetch: refetchDashboard, isLoading: loadingDash, isError: dashboardError } = useQuery({
 
     queryKey: ['company-dashboard', user?.id],
 
@@ -54,7 +54,7 @@ export function CompanyDashboard() {
 
 
 
-  const { data: opportunitiesData, refetch: refetchOpps, isLoading: loadingOpps } = useQuery({
+  const { data: opportunitiesData, refetch: refetchOpps, isLoading: loadingOpps, isError: postingsError } = useQuery({
 
     queryKey: ['company-opportunities', user?.id, oppPage, oppFilter],
 
@@ -166,21 +166,21 @@ export function CompanyDashboard() {
 
   return (
 
-    <main id="main" className="dashboard">
+    <main id="main" className="dashboard company-workspace">
 
       <aside className="dashboard-nav">
 
-        <p className="eyebrow">COMPANY PORTAL</p><button aria-current={activeTab==='partnerships'?'page':undefined} onClick={()=>setActiveTab('partnerships')}>College partnerships</button>
+        <p className="eyebrow">COMPANY PORTAL</p>
 
-        <button aria-current={activeTab === 'overview' ? 'page' : undefined} onClick={() => { setActiveTab('overview'); setEditingOpp(null); }}>
+        <button aria-current={activeTab === 'overview' ? 'page' : undefined} onClick={() => { setActiveTab('overview'); setEditingOpp(null); setOppFilter('all'); setOppPage(1); }}>
 
-          Overview
+          <LayoutDashboard size={18}/>Overview
 
         </button>
 
         <button aria-current={activeTab === 'profile' ? 'page' : undefined} onClick={() => { setActiveTab('profile'); setEditingOpp(null); }}>
 
-          Company Profile
+          <Settings2 size={18}/>Company Profile
 
         </button>
 
@@ -192,33 +192,34 @@ export function CompanyDashboard() {
 
         >
 
-          Post a Job
+          <PlusCircle size={18}/>Post a Job
 
         </button>
 
-        <button aria-current={activeTab==='post' && postType==='internship'?'page':undefined} onClick={()=>{setActiveTab('post');setEditingOpp(null);setPostType('internship')}}>Post an Internship</button>
+        <button aria-current={activeTab==='post' && postType==='internship'?'page':undefined} onClick={()=>{setActiveTab('post');setEditingOpp(null);setPostType('internship')}}><GraduationCap size={18}/>Post an Internship</button>
 
         <button aria-current={activeTab === 'manage' ? 'page' : undefined} onClick={() => { setActiveTab('manage'); setEditingOpp(null); }}>
 
-          Manage Postings {metrics.pending_review > 0 && <span className="tab-badge">{metrics.pending_review}</span>}
+          <Layers size={18}/>Manage Postings {metrics.pending_review > 0 && <span className="tab-badge">{metrics.pending_review}</span>}
 
         </button>
 
         
 
+        <button aria-current={activeTab==='partnerships'?'page':undefined} onClick={()=>setActiveTab('partnerships')}><GraduationCap size={18}/>College partnerships</button>
       </aside>
 
 
 
       <div className="dashboard-body">
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
+        <div className="company-welcome">
 
           <div>
 
-            <p className="eyebrow">AUTHORIZED EMPLOYER</p>
+            <p className="eyebrow">EMPLOYER WORKSPACE</p>
 
-            <h1 style={{ margin: '4px 0 0' }}>{activeTab==='overview'?'Build your next team.':dashboardData?.company?.name || 'Company Dashboard'}</h1><p>{dashboardData?.company?.name} · Approved company workspace</p>
+            <h1 style={{ margin: '4px 0 0' }}>{({overview:'Hiring overview',profile:'Company profile',post:editingOpp?'Edit opportunity':postType==='job'?'Create a job posting':'Create an internship',manage:'Manage postings',partnerships:'College partnerships'})[activeTab]}</h1><p>{dashboardData?.company?.name} · Manage your hiring activity</p>
 
           </div>
 
@@ -246,6 +247,7 @@ export function CompanyDashboard() {
 
 
 
+        <div key={activeTab+postType} className="company-tab-content">
         {activeTab === 'partnerships' && <CompanyPartnerships/>}
         {activeTab === 'overview' && (
 
@@ -257,7 +259,11 @@ export function CompanyDashboard() {
 
             onPostJob={() => { setActiveTab('post'); setPostType('job'); }}
 
-            onManage={() => setActiveTab('manage')}
+            onManage={(status='all') => {setOppFilter(status);setOppPage(1);setActiveTab('manage');}}
+            onEdit={(opp:any)=>{setEditingOpp(opp);setPostType(opp.opportunity_type);setActiveTab('post');}}
+            loading={loadingDash||loadingOpps}
+            error={dashboardError||postingsError}
+            onRetry={()=>{refetchDashboard();refetchOpps();}}
 
           />
 
@@ -337,6 +343,7 @@ export function CompanyDashboard() {
 
         )}
 
+        </div>
       </div>
 
     </main>
@@ -347,133 +354,18 @@ export function CompanyDashboard() {
 
 
 
-function OverviewTab({ metrics, opportunities, onPostJob, onManage }: any) {
-
-  return (
-
-    <div>
-
-      <div className="dashboard-stats" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
-
-        <div>
-
-          <strong>{metrics.active_jobs}</strong>
-
-          <span>Active Jobs</span>
-
-        </div>
-
-        <div>
-
-          <strong>{metrics.active_internships}</strong>
-
-          <span>Active Internships</span>
-
-        </div>
-
-        <div>
-
-          <strong>{metrics.pending_review}</strong>
-
-          <span>In Review</span>
-
-        </div>
-
-        <div>
-
-          <strong>{metrics.drafts}</strong>
-
-          <span>Drafts</span>
-
-        </div>
-
-        <div>
-
-          <strong>{metrics.closed}</strong>
-
-          <span>Closed</span>
-
-        </div>
-
-      </div>
-
-
-
-      <div style={{ marginTop: '32px' }}>
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-
-          <h3>Recent Postings</h3>
-
-          <button className="text-link" onClick={onManage}>View all postings</button>
-
-        </div>
-
-
-
-        {opportunities.length === 0 ? (
-
-          <div className="panel" style={{ textAlign: 'center', padding: '32px' }}>
-
-            <Briefcase size={36} style={{ color: 'var(--muted)', margin: '0 auto 12px' }} />
-
-            <p>No opportunities posted yet. Create your first job or internship listing to discover students.</p>
-
-            <button className="button" onClick={onPostJob} style={{ marginTop: '12px' }}>Post Your First Opportunity</button>
-
-          </div>
-
-        ) : (
-
-          <div className="record-list">
-
-            {opportunities.slice(0, 5).map((o: any) => (
-
-              <div className="record" key={o.id}>
-
-                <div>
-
-                  <span className={`label ${o.opportunity_type === 'internship' ? 'outline' : ''}`} style={{ marginRight: '8px' }}>
-
-                    {o.opportunity_type.toUpperCase()}
-
-                  </span>
-
-                  <span className={`status-pill status-${o.status}`}>
-
-                    {o.status.replace('_', ' ')}
-
-                  </span>
-
-                  <h3 style={{ marginTop: '8px' }}>{o.title}</h3>
-
-                  <p style={{ fontSize: '13px', color: 'var(--muted)' }}>
-
-                    {o.work_mode} · {o.employment_type} · {o.location || 'Location unstated'}
-
-                  </p>
-
-                </div>
-
-                <button className="button outline small" onClick={onManage}>Manage</button>
-
-              </div>
-
-            ))}
-
-          </div>
-
-        )}
-
-      </div>
-
-    </div>
-
-  );
-
+const readable=(value:string)=>String(value||'Not specified').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+const postingStatus=(value:string)=>({approved:'Live',pending_review:'Under review',draft:'Draft',rejected:'Changes requested',closed:'Closed'}[value]||readable(value));
+function OverviewTab({metrics,opportunities,onPostJob,onManage,onEdit,loading,error,onRetry}:any){
+ if(loading)return <div className="employer-state" role="status"><RefreshCw size={20}/>Loading your hiring activity…</div>;
+ if(error)return <div className="employer-state" role="alert"><AlertCircle/><div><h2>We couldn’t load your hiring activity</h2><p>Please retry to see current posting counts and listings.</p><button className="button small outline" onClick={onRetry}>Try again</button></div></div>;
+ const tiles=[{label:'Live postings',value:metrics.active_jobs+metrics.active_internships,status:'approved',detail:`${metrics.active_jobs} jobs · ${metrics.active_internships} internships`,icon:Briefcase},{label:'Under review',value:metrics.pending_review,status:'pending_review',detail:'Awaiting platform approval',icon:Clock},{label:'Drafts',value:metrics.drafts,status:'draft',detail:'Continue where you left off',icon:Edit},{label:'Closed',value:metrics.closed,status:'closed',detail:'Previously published roles',icon:CheckCircle}];
+ return <div className="employer-overview"><section className="employer-metrics" aria-label="Filter postings by status">{tiles.map(t=><button key={t.status} className="employer-metric" onClick={()=>onManage(t.status)}><span className="employer-metric-label"><t.icon size={17}/>{t.label}<ArrowUpRight size={15}/></span><strong>{t.value}</strong><span className="employer-metric-detail">{t.detail}</span></button>)}</section>
+ {metrics.drafts>0&&<section className="employer-next-step"><span className="employer-next-icon"><Edit size={21}/></span><div><h2>{metrics.drafts===1?'You have an unfinished posting':`${metrics.drafts} drafts are ready for your next step`}</h2><p>Complete the role details, then submit your posting for review.</p></div><button className="button small outline" onClick={()=>onManage('draft')}>Continue drafts<ArrowUpRight size={15}/></button></section>}
+ <section className="employer-recent"><header><div><h2>Recent postings</h2><p>Track status and take the next step for each role.</p></div><button className="text-link" onClick={()=>onManage('all')}>View all postings <ArrowUpRight size={15}/></button></header>
+ {!opportunities.length?<div className="employer-empty"><Briefcase size={30}/><h3>Create your first opportunity</h3><p>Add the role, eligibility and application details. You can save a draft before submitting.</p><button className="button small" onClick={onPostJob}>Create a posting</button></div>:<div className="employer-list">{opportunities.slice(0,5).map((o:any)=><article className="employer-posting-row" key={o.id}><span className="employer-role-icon">{o.opportunity_type==='internship'?<GraduationCap size={21}/>:<Briefcase size={21}/>}</span><div className="employer-role-info"><span className="employer-role-type">{readable(o.opportunity_type)}</span><h3>{o.title}</h3><p><MapPin size={13}/>{o.location||'Location not provided'}<span>·</span>{readable(o.work_mode)}<span>·</span>{readable(o.employment_type)}</p></div><span className={`status-pill status-${o.status}`}>{postingStatus(o.status)}</span><button className="button small outline" onClick={()=>['draft','rejected'].includes(o.status)?onEdit(o):onManage(o.status)}>{o.status==='draft'?'Continue draft':o.status==='rejected'?'Update posting':'Manage'}<ArrowUpRight size={14}/></button></article>)}</div>}
+ </section><p className="employer-help"><CheckCircle size={15}/>Postings appear publicly after approval. Manage existing roles from the Postings tab.</p></div>;
 }
-
-
 
 function CompanyProfileTab({ company, onSaved }: { company: any; onSaved: () => void }) {
 
@@ -1129,7 +1021,7 @@ function ManageOpportunitiesTab({ opportunities, totalCount, hasNext, hasPrev, p
 
           >
 
-            {st === 'all' ? 'All Opportunities' : st.replace('_', ' ').toUpperCase()}
+            {st === 'all' ? 'All postings' : postingStatus(st)}
 
           </button>
 
@@ -1155,11 +1047,11 @@ function ManageOpportunitiesTab({ opportunities, totalCount, hasNext, hasPrev, p
 
         <>
 
-          <div className="record-list">
+          <div className="record-list company-posting-grid">
 
           {filtered.map((opp: any) => (
 
-            <div className="record" key={opp.id} style={{ alignItems: 'flex-start' }}>
+            <div className="record company-posting-card" key={opp.id} style={{ alignItems: 'flex-start' }}>
 
               <div style={{ flex: 1 }}>
 
@@ -1195,7 +1087,7 @@ function ManageOpportunitiesTab({ opportunities, totalCount, hasNext, hasPrev, p
 
                 <p style={{ fontSize: '14px', margin: '4px 0 8px' }}>
 
-                  {opp.work_mode} · {opp.employment_type} · {opp.location || 'Location unstated'} · {opp.compensation || (opp.is_paid ? 'Paid' : 'Unpaid')}
+                  {readable(opp.work_mode)} · {readable(opp.employment_type)} · {opp.location || 'Location unstated'} · {opp.compensation || (opp.is_paid ? 'Paid' : 'Unpaid')}
 
                 </p>
 
@@ -1370,4 +1262,23 @@ function ManageOpportunitiesTab({ opportunities, totalCount, hasNext, hasPrev, p
 }
 
 
-function CompanyPartnerships(){const [page,setPage]=useState(1);const {data,error,isLoading}=useQuery({queryKey:['company-partnerships',page],queryFn:()=>api(`/company/partnerships/?page=${page}`)});return <section className="panel"><h2>College partnerships</h2><p>Read-only relationships managed by colleges.</p>{isLoading&&<p>Loading…</p>}{error&&<p role="alert">{error.message}</p>}{data?.results?.map((p:any)=><div className="record" key={p.id}><strong>{p.institution_name}</strong><p>{p.partnership_type} · {p.status}</p></div>)}{data&&!data.results.length&&<p>No college partnerships yet.</p>}<button className="text-link" disabled={!data?.previous} onClick={()=>setPage(page-1)}>Previous</button> <button className="text-link" disabled={!data?.next} onClick={()=>setPage(page+1)}>Next</button></section>}
+function CompanyPartnerships(){
+ const [page,setPage]=useState(1);
+ const {data,error,isLoading,refetch}=useQuery({queryKey:['company-partnerships',page],queryFn:()=>api(`/company/partnerships/?page=${page}`)});
+ return <section className="employer-partnerships"><header className="partnership-intro"><span className="partnership-intro-icon"><GraduationCap size={26}/></span><div><h2>Your campus network</h2><p>College collaborations that connect your team with student talent.</p></div></header>
+ {isLoading&&<div className="employer-state" role="status">Loading college partnerships…</div>}
+ {error&&<div className="employer-state" role="alert"><p>Partnerships could not be loaded.</p><button className="button small outline" onClick={()=>refetch()}>Try again</button></div>}
+ {data&&!error&&<><div className="partnership-card-grid">{data.results.map((p:any)=><article className="partnership-network-card" key={p.id}><div className="partnership-card-top"><PartnershipCollegeLogo name={p.institution_name} logo={p.institution_logo_url}/><span className={`partnership-state ${p.status==='active'?'is-active':''}`}><span/>{readable(p.status)}</span></div><h3>{p.institution_name}</h3><div className="partnership-type"><Users size={16}/><span>{readable(p.partnership_type)}</span></div><footer><CheckCircle size={14}/>{p.status==='active'?'Established collaboration':p.status==='pending'?'Awaiting confirmation':'Collaboration status recorded'}</footer></article>)}</div>
+ {!data.results.length&&<div className="employer-empty"><GraduationCap size={32}/><h3>Your campus network starts here</h3><p>College partnerships will appear here once an institution records a relationship with your company.</p></div>}
+ <div className="partnership-bottom"><p><Building2 size={15}/>Partnership details are maintained by the respective colleges.</p>{(data.previous||data.next||page>1)&&<nav aria-label="Partnership pages"><button className="button small outline" disabled={!data.previous} onClick={()=>setPage(p=>p-1)}>Previous</button><span>Page {page}</span><button className="button small outline" disabled={!data.next} onClick={()=>setPage(p=>p+1)}>Next</button></nav>}</div></>}
+ </section>;
+}
+
+function PartnershipCollegeLogo({name,logo}:{name:string;logo?:string}){
+ const [failed,setFailed]=useState(false);
+ const local=name.toLowerCase().includes('thiagarajar')?'/images/institutions/thiagarajar.png':name.toLowerCase().includes('sivasubramaniya')?'/images/institutions/ssn.png':'';
+ const src=logo||local;
+ useEffect(()=>setFailed(false),[src]);
+ const initials=name.split(/[\s,]+/).filter(Boolean).slice(0,3).map(w=>w[0]).join('').toUpperCase();
+ return <span className="partnership-college-logo">{src&&!failed?<img src={src} alt={`${name} logo`} loading="lazy" onError={()=>setFailed(true)}/>:<span aria-label={name}>{initials||'College'}</span>}</span>;
+}

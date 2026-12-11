@@ -14,7 +14,7 @@ import {
 
   XCircle, AlertCircle, Edit, Trash2, ExternalLink, Globe, Mail, Phone,
 
-  Search, ShieldCheck, HeartHandshake, UserCheck, UserX, Award
+  Search, ShieldCheck, HeartHandshake, UserCheck, UserX, Award, LayoutDashboard, CalendarDays, Settings2, ArrowUpRight
 
 } from 'lucide-react';
 
@@ -604,7 +604,7 @@ export function CollegeDashboard() {
 
   return (
 
-    <main id="main" className="dashboard">
+    <main id="main" className="dashboard college-workspace">
 
       {/* Side Navigation */}
 
@@ -620,7 +620,7 @@ export function CollegeDashboard() {
 
         >
 
-          Overview
+          <LayoutDashboard size={18}/>Overview
 
         </button>
 
@@ -632,7 +632,7 @@ export function CollegeDashboard() {
 
         >
 
-          Students {metrics.pending_requests > 0 && <span className="tab-badge">{metrics.pending_requests}</span>}
+          <Users size={18}/>Students {metrics.pending_requests > 0 && <span className="tab-badge">{metrics.pending_requests}</span>}
 
         </button>
 
@@ -644,7 +644,7 @@ export function CollegeDashboard() {
 
         >
 
-          Batches & Training
+          <BookOpen size={18}/>Batches & Training
 
         </button>
 
@@ -656,7 +656,7 @@ export function CollegeDashboard() {
 
         >
 
-          Placements & Partners
+          <Briefcase size={18}/>Placements & Partners
 
         </button>
 
@@ -668,7 +668,7 @@ export function CollegeDashboard() {
 
         >
 
-          Events, Clubs & Leaders
+          <CalendarDays size={18}/>Events, Clubs & Leaders
 
         </button>
 
@@ -680,7 +680,7 @@ export function CollegeDashboard() {
 
         >
 
-          College Profile
+          <Settings2 size={18}/>College Profile
 
         </button>
 
@@ -696,15 +696,15 @@ export function CollegeDashboard() {
 
         {/* Header Banner */}
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
+        <div className="college-welcome">
 
           <div>
 
-            <p className="eyebrow">ACCREDITED INSTITUTION</p>
+            <p className="eyebrow">YOUR INSTITUTION WORKSPACE</p>
 
             <h1 style={{ margin: '4px 0 0', display: 'flex', alignItems: 'center', gap: '10px' }}>
 
-              {activeTab==='overview'?'Your campus, connected.':college.name || 'College Dashboard'}
+              {({overview:'One campus. Endless possibilities.',students:'Your student community',batches:'Learning that moves you forward',placements:'Build pathways to industry',engagement:'Bring your campus to life',profile:'Your institution, represented.'})[activeTab]}
 
               {college.verified && (
 
@@ -754,6 +754,7 @@ export function CollegeDashboard() {
 
            ========================================================================= */}
 
+        <div key={activeTab} className="college-tab-content">
         {activeTab === 'overview' && (
 
           <div>
@@ -762,7 +763,7 @@ export function CollegeDashboard() {
 
             <div className="stats-grid" style={{ marginBottom: '32px' }}>
 
-              <div className="stat-card">
+              <button type="button" className="stat-card" onClick={()=>setActiveTab('students')}> 
 
                 <span className="stat-label"><Users size={16} /> Total Students</span>
 
@@ -770,9 +771,9 @@ export function CollegeDashboard() {
 
                 <span className="stat-sub">{metrics.active_students} active • {metrics.pending_requests} pending</span>
 
-              </div>
+              <span className="college-metric-link">Explore <ArrowUpRight size={14}/></span></button>
 
-              <div className="stat-card">
+              <button type="button" className="stat-card" onClick={()=>setActiveTab('batches')}> 
 
                 <span className="stat-label"><BookOpen size={16} /> Active Batches</span>
 
@@ -780,9 +781,9 @@ export function CollegeDashboard() {
 
                 <span className="stat-sub">{metrics.total_batches} total batches formed</span>
 
-              </div>
+              <span className="college-metric-link">Explore <ArrowUpRight size={14}/></span></button>
 
-              <div className="stat-card">
+              <button type="button" className="stat-card" onClick={()=>setActiveTab('placements')}> 
 
                 <span className="stat-label"><Briefcase size={16} /> Campus Placements</span>
 
@@ -790,9 +791,9 @@ export function CollegeDashboard() {
 
                 <span className="stat-sub">{metrics.placed_accepted} accepted • {metrics.placed_offered} offered</span>
 
-              </div>
+              <span className="college-metric-link">Explore <ArrowUpRight size={14}/></span></button>
 
-              <div className="stat-card">
+              <button type="button" className="stat-card" onClick={()=>setActiveTab('placements')}> 
 
                 <span className="stat-label"><HeartHandshake size={16} /> Corporate Partners</span>
 
@@ -800,7 +801,7 @@ export function CollegeDashboard() {
 
                 <span className="stat-sub">Active MoUs & recruitments</span>
 
-              </div>
+              <span className="college-metric-link">Explore <ArrowUpRight size={14}/></span></button>
 
             </div>
 
@@ -1776,6 +1777,7 @@ export function CollegeDashboard() {
 
         )}
 
+        </div>
       </div>
 
 
