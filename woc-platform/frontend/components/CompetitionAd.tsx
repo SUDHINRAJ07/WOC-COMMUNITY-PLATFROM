@@ -6,7 +6,6 @@ import { X } from 'lucide-react';
 import { competitionPath, competitionPoster, competitionTitle } from '@/lib/competition';
 import './competition.css';
 
-const adDurationMs = 4000;
 // Keep the dismissal across client navigation. A full reload starts a new document.
 let shownInDocument = false;
 
@@ -16,18 +15,13 @@ export default function CompetitionAd() {
   useEffect(() => {
     if (shownInDocument) return;
 
-    let dismissTimer: number | undefined;
     const openingTimer = window.setTimeout(() => {
       const element = dialog.current;
       if (shownInDocument || !element || element.open || document.querySelector('[role="dialog"], dialog[open]')) return;
       element.showModal();
       shownInDocument = true;
-      dismissTimer = window.setTimeout(() => element.close(), adDurationMs);
     }, 650);
-    return () => {
-      window.clearTimeout(openingTimer);
-      window.clearTimeout(dismissTimer);
-    };
+    return () => window.clearTimeout(openingTimer);
   }, []);
 
   return (
