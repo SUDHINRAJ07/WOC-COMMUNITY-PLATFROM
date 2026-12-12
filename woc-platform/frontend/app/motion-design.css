@@ -882,3 +882,45 @@ body:has(.admin-workspace) .portal-header{background:rgb(248 247 244 / 72%)!impo
  .feature-catalogue .three-grid:not(.association-cards) .program-meta{padding-top:10px}
  .feature-catalogue .three-grid:not(.association-cards) .card-link{margin-top:10px;padding:9px 12px}
 }
+
+/* Shared public header: transparent overlay at top (y=0) + crisp frosted glass on scroll. */
+body:not(:has(main.auth-page)):not(:has(main.dashboard)):not(:has(main.organization-onboarding)) .header:not(.home-header){
+ margin-bottom:-94px;
+ background:transparent;
+ color:var(--ink);
+ backdrop-filter:none;
+ -webkit-backdrop-filter:none;
+ box-shadow:none;
+ transition:background-color .3s ease,box-shadow .3s ease,backdrop-filter .3s ease
+}
+body:not(:has(main.auth-page)):not(:has(main.dashboard)):not(:has(main.organization-onboarding)) .header:not(.home-header).scrolled,
+body:not(:has(main.auth-page)):not(:has(main.dashboard)):not(:has(main.organization-onboarding)) .header:not(.home-header):has(.searchbar){
+ background:rgb(255 255 255 / 60%);
+ backdrop-filter:blur(14px) saturate(1.15);
+ -webkit-backdrop-filter:blur(14px) saturate(1.15);
+ box-shadow:0 4px 24px rgb(22 22 19 / 7%)
+}
+main.committee-full-portraits>div:first-child>.committee-leader-section{padding-top:116px}
+main:not(.woc-motion-home):not(.auth-page):not(.dashboard):not(.organization-onboarding)>.page-hero{padding-top:136px}
+:is(.feature-catalogue,.feature-reference)>.page-hero{min-height:calc(390px + 30px);padding-top:136px}
+main.career-detail-page>.container:first-child{padding-top:116px!important}
+main.section:not(.woc-motion-home):not(.auth-page):not(.dashboard):not(.organization-onboarding){padding-top:148px}
+@media(max-width:860px){
+ body:not(:has(main.auth-page)):not(:has(main.dashboard)):not(:has(main.organization-onboarding)) .header:not(.home-header){margin-bottom:-80px}
+ main.committee-full-portraits>div:first-child>.committee-leader-section{padding-top:100px}
+ main:not(.woc-motion-home):not(.auth-page):not(.dashboard):not(.organization-onboarding)>.page-hero,
+ :is(.feature-catalogue,.feature-reference)>.page-hero{padding-top:108px}
+ main.career-detail-page>.container:first-child{padding-top:100px!important}
+ main.section:not(.woc-motion-home):not(.auth-page):not(.dashboard):not(.organization-onboarding){padding-top:122px}
+}
+@media(max-width:700px){
+ body:not(:has(main.auth-page)):not(:has(main.dashboard)):not(:has(main.organization-onboarding)) .header:not(.home-header){margin-bottom:-85px}
+ main.committee-full-portraits>div:first-child>.committee-leader-section{padding-top:102px}
+ main:not(.woc-motion-home):not(.auth-page):not(.dashboard):not(.organization-onboarding)>.page-hero,
+ :is(.feature-catalogue,.feature-reference)>.page-hero{padding-top:107px!important}
+ main.career-detail-page>.container:first-child{padding-top:102px!important}
+ main.section:not(.woc-motion-home):not(.auth-page):not(.dashboard):not(.organization-onboarding){padding-top:116px}
+}
+@media(prefers-reduced-motion:reduce){
+ body:not(:has(main.auth-page)):not(:has(main.dashboard)):not(:has(main.organization-onboarding)) .header:not(.home-header){transition:none}
+}
