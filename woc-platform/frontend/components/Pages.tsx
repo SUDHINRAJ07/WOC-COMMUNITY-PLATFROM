@@ -12,6 +12,8 @@ import {redirectAfterAuthentication} from '@/lib/api';
 import {useCallback,useEffect,useState,useRef,ReactNode} from 'react';
 
 import Link from 'next/link';
+import {competitionPath, competitionPoster, competitionTitle} from '@/lib/competition';
+import './competition.css';
 
 import {motion,AnimatePresence} from 'motion/react';
 import {useReducedMotion} from '@/lib/useReducedMotion';
@@ -484,7 +486,22 @@ function Catalogue({section,campusEvents=studentCampusEvents}:{section:string;ca
    </a>
   </div>
  ):undefined;
- return <main id="main" className="feature-catalogue"><PageHero label={m.name} title={m.line} text={m.description} aside={academyAside}/><section className="section container"><div className="catalogue-toolbar"><label className="search-input"><Search size={18}/><input aria-label={`Search ${m.name}`} placeholder={`Search ${m.name.toLowerCase()}…`} value={q} onChange={e=>setQ(e.target.value)}/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{cats.map(c=><option key={c}>{c}</option>)}</select></label></div>{section==='events'?(
+ return <main id="main" className="feature-catalogue">
+  {section==='events'?(
+   <section className="competition-events-hero" aria-labelledby="competition-showcase-title">
+    <div className="container competition-showcase">
+     <img src={competitionPoster} width={1199} height={1312} alt="" fetchPriority="high" />
+     <div className="competition-showcase-content">
+      <Link href="/" className="breadcrumb">Home / Events</Link>
+      <p>International Women’s Day · March 2027</p>
+      <h1 id="competition-showcase-title">{competitionTitle}</h1>
+      <Link className="button" href={competitionPath}>Register now <ArrowRight size={17} aria-hidden="true"/></Link>
+     </div>
+    </div>
+   </section>
+  ):<PageHero label={m.name} title={m.line} text={m.description} aside={academyAside}/>}
+ <section className={section==='events'?'section container competition-events-list':'section container'}>
+  <div className="catalogue-toolbar"><label className="search-input"><Search size={18}/><input aria-label={`Search ${m.name}`} placeholder={`Search ${m.name.toLowerCase()}…`} value={q} onChange={e=>setQ(e.target.value)}/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{cats.map(c=><option key={c}>{c}</option>)}</select></label></div>{section==='events'?(
   <>
    {campusFiltered.length>0&&(
     <div style={{marginBottom:'46px'}}>

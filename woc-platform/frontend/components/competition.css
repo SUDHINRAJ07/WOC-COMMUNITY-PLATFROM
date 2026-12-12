@@ -1,0 +1,244 @@
+.competition-ad {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  /* Reserve vertical space for the registration button below the full poster. */
+  width: min(42rem, calc(100% - 1rem), max(9rem, calc(91.4dvh - 4.4rem)));
+  max-width: none;
+  max-height: calc(100dvh - 1rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: auto;
+}
+.competition-ad[open] { animation: competition-enter .55s cubic-bezier(.22,1,.36,1) both; }
+.competition-ad::backdrop { background: #1d151b99; }
+.competition-ad img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: max(7rem, calc(100dvh - 4.75rem));
+  object-fit: contain;
+  border-radius: .65rem;
+}
+.competition-ad-close {
+  position: absolute;
+  top: .65rem;
+  right: .65rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+  background: #171416e8;
+  color: #fff;
+  cursor: pointer;
+}
+.competition-button {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: .65rem 1rem;
+  border: 0;
+  border-radius: .55rem;
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.competition-button:hover { background: var(--red-dark); transform: translateY(-2px); }
+.competition-button:disabled { opacity: .7; cursor: wait; }
+.competition-ad .competition-button { margin-top: .65rem; }
+.section.competition-events-list { padding-top: clamp(1.5rem, 4vw, 3rem); }
+.competition-events-hero {
+  padding-block: clamp(1.25rem, 3.5vw, 3rem);
+  background: var(--cream);
+}
+.competition-showcase {
+  display: grid;
+  grid-template-columns: clamp(12rem, 27vw, 22rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.25rem, 5vw, 4.5rem);
+}
+.competition-showcase img {
+  width: 100%;
+  height: auto;
+  border-radius: .85rem;
+  box-shadow: 0 14px 38px #35121f2b;
+}
+.competition-showcase-content p {
+  color: var(--red);
+  font-size: .875rem;
+}
+.competition-showcase-content h1 {
+  margin: .45rem 0 1.3rem;
+  max-width: 17ch;
+  font-size: clamp(1.85rem, 4.2vw, 3.75rem);
+  text-wrap: balance;
+}
+.competition-showcase-content .button {
+  min-height: 44px;
+  padding-inline: clamp(.65rem, 2vw, 1.25rem);
+}
+@media (max-width: 560px) {
+  .competition-showcase { grid-template-columns: minmax(0, 1fr); }
+  .competition-showcase img {
+    width: min(100%, 17rem, 36svh);
+    justify-self: center;
+  }
+}
+.competition-page {
+  padding: clamp(2.25rem, 3.5vw, 3.5rem) 1rem clamp(2rem, 5vw, 4.5rem);
+  background: var(--cream);
+  color: var(--ink);
+}
+.competition-layout {
+  width: min(100%, 73rem);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3.5rem);
+}
+.competition-art {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid #eadbd9;
+  background: #28142c;
+  box-shadow: 0 20px 54px #35121f26;
+}
+.competition-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: competition-poster-reveal 1.25s cubic-bezier(.22,1,.36,1) both;
+}
+.competition-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 36%, #ffe0be54 49%, #fff7ef85 51%, transparent 65%);
+  animation: competition-poster-light 1.15s .55s ease-in-out both;
+}
+@keyframes competition-poster-reveal {
+  from { clip-path: inset(5% 100% 5% 0 round 1rem); transform: scale(1.1); }
+  to { clip-path: inset(0 round 0); transform: none; }
+}
+@keyframes competition-poster-light {
+  from { transform: translateX(-100%); opacity: 0; }
+  35%, 65% { opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+.competition-registration {
+  scroll-margin-top: 1rem;
+  min-width: 0;
+  padding: clamp(1rem, 3.5vw, 2.75rem);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--red);
+  border-radius: 1rem;
+  background: var(--white);
+  box-shadow: 0 16px 45px #35121f0b;
+  animation: competition-enter .85s .14s cubic-bezier(.22,1,.36,1) both;
+}
+.competition-registration h1 {
+  margin: .25rem 0 .75rem;
+  font-size: clamp(1.8rem, 3.6vw, 3rem);
+  color: inherit;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.competition-registration > p { color: var(--muted); }
+.competition-registration .competition-date { color: var(--red); font-size: .95rem; }
+.competition-form {
+  margin-top: 1.45rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.competition-form fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.competition-form-title { margin-bottom: .85rem; padding: 0; font-weight: 700; }
+.competition-form label {
+  display: grid;
+  gap: .4rem;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: .95rem;
+  font-weight: 500;
+}
+.competition-form input, .competition-form select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 3.25rem;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  background: #faf8f5;
+  color: var(--ink);
+  padding: .55rem .85rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.competition-form input:focus, .competition-form select:focus {
+  border-color: var(--red);
+  background: var(--white);
+  outline: 0;
+  box-shadow: 0 0 0 3px #ab0c2f20;
+}
+.competition-form select:invalid { color: var(--muted); }
+.competition-form select option { color: var(--ink); }
+.competition-form .competition-button { margin-top: .25rem; }
+.competition-wide { grid-column: 1 / -1; }
+.competition-registration .competition-privacy { margin-top: 1rem; font-size: .82rem; }
+.competition-privacy a { color: var(--red); text-decoration: underline; }
+.competition-error { color: var(--red-dark); }
+.competition-registration .competition-success:not([hidden]) {
+  padding: 1rem;
+  border-radius: .5rem;
+  background: #244435;
+  color: #ecfff2;
+  margin-top: 1rem;
+}
+@keyframes competition-enter {
+  from { opacity: 0; transform: translateY(24px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 760px) {
+  .competition-page { padding-top: 2rem; }
+  .competition-layout { grid-template-columns: 1fr; max-width: 34rem; gap: 1.5rem; }
+  .competition-art { width: min(100%, 25rem, 40svh); justify-self: center; }
+}
+@media (max-width: 430px) {
+  .competition-form fieldset { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .competition-ad[open], .competition-art img, .competition-art::after, .competition-registration { animation: none; }
+  .competition-art::after { display: none; }
+  .competition-button { transition: none; }
+  .competition-button:hover { transform: none; }
+}
+
+body:has(:is(.competition-page, .competition-events-hero)) .header:not(.home-header) {
+  /* Keep the sticky header in flow on the registration page. */
+  margin-bottom: 0 !important;
+  background: #fffffff5;
+}
+.competition-ad :focus-visible, .competition-registration :focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}

@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import path
 from core import views as v
+from core.competition_views import register_team
 from core import firebase_views as fv
 from core import organization_views as organizations
 from core import opportunity_views as opps
@@ -11,6 +12,7 @@ from core import engagement_views as engagement
 from django_otp.admin import OTPAdminSite
 admin.site.__class__=OTPAdminSite
 urlpatterns=[
+ path('api/freedom-competition/register/',register_team),
  path('api/profile/suggestions/',student.profile_suggestions),
  path('api/student/profile/files/<str:kind>/',student.student_profile_file),
  path('api/onboarding/<str:kind>/<str:pk>/document/',organizations.organization_document),

@@ -585,3 +585,18 @@ class ProfileSuggestion(models.Model):
  class Meta:
   constraints=[models.UniqueConstraint(fields=['kind','source_id'],name='unique_profile_suggestion_source')]
   indexes=[models.Index(fields=['kind','search_name'],name='profile_suggestion_search')]
+
+
+class FreedomCompetitionRegistration(models.Model):
+    class Category(models.TextChoices):
+        HORROR = 'horror', 'Horror'
+        ROMANTIC = 'romantic', 'Romantic'
+        HISTORICAL = 'historical', 'Historical'
+        FREEDOM = 'freedom', 'Freedom'
+
+    college_name = models.CharField(max_length=200)
+    members_count = models.PositiveIntegerField()
+    category = models.CharField(max_length=10, choices=Category.choices)
+    contact_number = models.CharField(max_length=16)
+    email = models.EmailField()
+    created_at = models.DateTimeField(auto_now_add=True)
