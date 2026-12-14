@@ -1,10 +1,12 @@
 """Read-only public event projections. No account or participant data is exposed."""
 from django.shortcuts import get_object_or_404
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 from .models import CampusEvent, OrganizationStatus
+from .throttles import PublicReadThrottle
 
 
 def public_events_queryset():
@@ -30,6 +32,7 @@ def public_event_data(event):
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
+@throttle_classes([PublicReadThrottle, UserRateThrottle])
 def public_events(request):
     paginator = PageNumberPagination()
     paginator.page_size = 50
@@ -39,5 +42,6 @@ def public_events(request):
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
+@throttle_classes([PublicReadThrottle, UserRateThrottle])
 def public_event_detail(request, pk):
     return Response(public_event_data(get_object_or_404(public_events_queryset(), pk=pk)))

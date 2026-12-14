@@ -23,6 +23,7 @@ import { useWoc } from './Platform';
 import { api } from '@/lib/api';
 
 import { CollegeEngagementTab } from './EngagementPanels';
+import { AccessibleModal } from './AccessibleModal';
 
 
 
@@ -1789,10 +1790,12 @@ export function CollegeDashboard() {
          ========================================================================= */}
 
       {batchModalOpen && (
-
-        <div className="modal-backdrop" onClick={() => setBatchModalOpen(false)}>
-
-          <div className="modal" style={{ maxWidth: '580px' }} onClick={(e) => e.stopPropagation()}>
+        <AccessibleModal
+          open={batchModalOpen}
+          onClose={() => setBatchModalOpen(false)}
+          ariaLabel={editingBatch ? 'Edit Training Batch' : 'Create Training Batch'}
+          style={{ maxWidth: '580px' }}
+        >
 
             <h2>{editingBatch ? 'Edit Training Batch' : 'Create Training Batch'}</h2>
 
@@ -1913,11 +1916,7 @@ export function CollegeDashboard() {
               </div>
 
             </form>
-
-          </div>
-
-        </div>
-
+        </AccessibleModal>
       )}
 
 
@@ -1929,10 +1928,12 @@ export function CollegeDashboard() {
          ========================================================================= */}
 
       {enrollModalBatch && (
-
-        <div className="modal-backdrop" onClick={() => setEnrollModalBatch(null)}>
-
-          <div className="modal" style={{ maxWidth: '640px', maxHeight: '80vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+        <AccessibleModal
+          open={!!enrollModalBatch}
+          onClose={() => setEnrollModalBatch(null)}
+          ariaLabel={`Enrolled Students — ${enrollModalBatch.name}`}
+          style={{ maxWidth: '640px', maxHeight: '80vh', overflowY: 'auto' }}
+        >
 
             <h2>Enrolled Students — {enrollModalBatch.name}</h2>
 
@@ -2043,11 +2044,7 @@ export function CollegeDashboard() {
               <button className="button" onClick={() => setEnrollModalBatch(null)}>Done</button>
 
             </div>
-
-          </div>
-
-        </div>
-
+        </AccessibleModal>
       )}
 
 
@@ -2059,10 +2056,12 @@ export function CollegeDashboard() {
          ========================================================================= */}
 
       {placementModalOpen && (
-
-        <div className="modal-backdrop" onClick={() => setPlacementModalOpen(false)}>
-
-          <div className="modal" style={{ maxWidth: '580px' }} onClick={(e) => e.stopPropagation()}>
+        <AccessibleModal
+          open={placementModalOpen}
+          onClose={() => setPlacementModalOpen(false)}
+          ariaLabel="Record Campus Placement"
+          style={{ maxWidth: '580px' }}
+        >
 
             <h2>Record Campus Placement</h2>
 
@@ -2209,11 +2208,7 @@ export function CollegeDashboard() {
               </div>
 
             </form>
-
-          </div>
-
-        </div>
-
+        </AccessibleModal>
       )}
 
 
@@ -2225,10 +2220,12 @@ export function CollegeDashboard() {
          ========================================================================= */}
 
       {partnershipModalOpen && (
-
-        <div className="modal-backdrop" onClick={() => setPartnershipModalOpen(false)}>
-
-          <div className="modal" style={{ maxWidth: '580px' }} onClick={(e) => e.stopPropagation()}>
+        <AccessibleModal
+          open={partnershipModalOpen}
+          onClose={() => setPartnershipModalOpen(false)}
+          ariaLabel="Add Corporate Partner"
+          style={{ maxWidth: '580px' }}
+        >
 
             <h2>Add Corporate Partner</h2>
 
@@ -2343,11 +2340,7 @@ export function CollegeDashboard() {
               </div>
 
             </form>
-
-          </div>
-
-        </div>
-
+        </AccessibleModal>
       )}
 
     </main>

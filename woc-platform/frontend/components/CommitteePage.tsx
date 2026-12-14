@@ -1,5 +1,5 @@
 'use client';
-import {useRef,type CSSProperties,type PointerEvent as ReactPointerEvent} from 'react';
+import {useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent} from 'react';
 import Link from 'next/link';
 import {motion,useMotionValue,useScroll,useSpring,useTransform} from 'motion/react';
 import {ArrowUpRight,Quote} from 'lucide-react';
@@ -95,10 +95,11 @@ function CommitteeWindBackdrop({mirrored}:{mirrored:boolean}){
  );
 }
 
-function LeaderSection({leader,index}:{leader:typeof leaders[number];index:number}){
+ function LeaderSection({leader,index}:{leader:typeof leaders[number];index:number}){
  const reduce=useReducedMotion();
  const sectionRef=useRef<HTMLElement>(null);
  const stageRef=useRef<HTMLDivElement>(null);
+ const [captionFocused,setCaptionFocused]=useState(false);
 
  const {scrollYProgress}=useScroll({target:sectionRef,offset:['start end','end start']});
  const photoY=useTransform(scrollYProgress,[0,1],[16,-16]);
@@ -262,6 +263,9 @@ function LeaderSection({leader,index}:{leader:typeof leaders[number];index:numbe
      </div>
 
      <motion.figcaption
+      className="committee-figcaption"
+      animate={captionFocused?'shown':undefined}
+      onFocusCapture={(e)=>{setCaptionFocused(true);(e.target as HTMLElement).scrollIntoView({block:'center',behavior:'instant'})}}
       variants={{waiting:{opacity:0,x:index?-18:18},shown:{opacity:1,x:0}}}
       transition={{duration:reduce?0:.75,delay:reduce?0:.48,ease:EASE}}
      >

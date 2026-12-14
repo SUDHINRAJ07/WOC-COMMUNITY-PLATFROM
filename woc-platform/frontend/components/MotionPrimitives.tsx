@@ -359,6 +359,77 @@ function useStickyRailProgress(
   return pinnedProgress;
 }
 
+function useHorizontalRailFocusSync(
+  trackRef: React.RefObject<HTMLElement | null>,
+  stickyRef: React.RefObject<HTMLDivElement | null>,
+  railRef: React.RefObject<HTMLDivElement | null>,
+  pinnedProgress: MotionValue<number>,
+  maxShift: number,
+  cardSelector: string
+) {
+  const timerRef = useRef<number>(0);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  return (event: React.FocusEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null;
+    const track = trackRef.current;
+    const sticky = stickyRef.current;
+    const rail = railRef.current;
+    if (!target || !track || !sticky || !rail) return;
+
+    const card = (target.closest(cardSelector) as HTMLElement | null) || target;
+
+    if (timerRef.current) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = 0;
+    }
+
+    const syncScrollToCard = () => {
+      const tRect = track.getBoundingClientRect();
+      const sRect = sticky.getBoundingClientRect();
+      const viewportW = document.documentElement.clientWidth;
+      const span = Math.max(1, tRect.height - sRect.height);
+      const scale = tRect.height / Math.max(1, track.offsetHeight);
+      const pinTop = (parseFloat(getComputedStyle(sticky).top) || 0) * scale;
+
+      const currentP = pinnedProgress.get();
+      const currentShift = maxShift > 0 ? Math.min(1, Math.max(0, currentP / 0.94)) * maxShift : 0;
+      const leftInRail = card.offsetLeft;
+      const rightInRail = leftInRail + card.offsetWidth;
+      const visibleLeft = leftInRail - currentShift;
+      const visibleRight = rightInRail - currentShift;
+      const margin = 32;
+      const verticallyPinned = tRect.top <= pinTop + 4 && tRect.bottom >= sRect.height + pinTop - 4;
+
+      if (verticallyPinned && visibleLeft >= margin && visibleRight <= viewportW - margin) {
+        return;
+      }
+
+      const cardCenter = leftInRail + card.offsetWidth / 2;
+      const targetShift = maxShift > 0 ? Math.min(maxShift, Math.max(0, cardCenter - viewportW / 2)) : 0;
+      const targetP = maxShift > 0 ? Math.min(0.94, Math.max(0, (targetShift / maxShift) * 0.94)) : 0;
+      const desiredTrackTop = pinTop - targetP * span;
+      const deltaVisualY = tRect.top - desiredTrackTop;
+
+      pinnedProgress.set(targetP);
+      if (Math.abs(deltaVisualY) >= 2) {
+        window.scrollTo({
+          top: Math.max(0, window.scrollY + deltaVisualY),
+          behavior: 'instant',
+        });
+      }
+    };
+
+    syncScrollToCard();
+    timerRef.current = window.setTimeout(syncScrollToCard, 0);
+  };
+}
+
 function HorizontalRailDesktop({
   children,
   header,
@@ -378,12 +449,20 @@ function HorizontalRailDesktop({
     setMaxShift(Math.max(0, railRef.current.scrollWidth - document.documentElement.clientWidth + 60));
   });
   const x = useTransform(pinnedProgress, [0, 0.94], [0, -maxShift]);
+  const handleRailFocus = useHorizontalRailFocusSync(
+    trackRef,
+    stickyRef,
+    railRef,
+    pinnedProgress,
+    maxShift,
+    '.program-card, .horizontal-rail-end'
+  );
 
   return (
     <section ref={trackRef} className="horizontal-rail-track">
       <div ref={stickyRef} className="horizontal-rail-sticky">
         <div className="container">{header}</div>
-        <motion.div ref={railRef} className="horizontal-rail-row" style={{ x }}>
+        <motion.div ref={railRef} className="horizontal-rail-row" style={{ x }} onFocusCapture={handleRailFocus}>
           {children}
           {endCta && <div className="horizontal-rail-end">{endCta}</div>}
         </motion.div>
@@ -454,6 +533,9 @@ function FeatureDeckCard({
   progress,
   stageW,
   stageH,
+  isFocused,
+  onFocusCard,
+  onBlurCard,
 }: {
   item: FeatureStackItem;
   index: number;
@@ -461,6 +543,9 @@ function FeatureDeckCard({
   progress: MotionValue<number>;
   stageW: number;
   stageH: number;
+  isFocused: boolean;
+  onFocusCard: (index: number) => void;
+  onBlurCard: (index: number) => void;
 }) {
   const gap = 20;
   const cardW = Math.min(324, Math.max(230, Math.floor((stageW - gap * 3) / 4)));
@@ -525,7 +610,7 @@ function FeatureDeckCard({
 
   return (
     <motion.div
-      className="feature-morph-card"
+      className={isFocused ? 'feature-morph-card is-focused' : 'feature-morph-card'}
       style={{
         width: cardW,
         height: cardH,
@@ -542,7 +627,12 @@ function FeatureDeckCard({
         pointerEvents,
       }}
     >
-      <Link href={`/${item.slug}/`} className="module-card">
+      <Link
+        href={`/${item.slug}/`}
+        className="module-card"
+        onFocus={() => onFocusCard(index)}
+        onBlur={() => onBlurCard(index)}
+      >
         <img className="module-photo" src={item.image} alt="" loading="lazy" />
         <h3>{item.name}</h3>
         <p>{item.description}</p>
@@ -563,6 +653,8 @@ function FeatureStackDesktop({
   const trackRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const focusTimerRef = useRef<number>(0);
+  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
   const [stageSize, setStageSize] = useState({ w: 1320, h: 560 });
 
   const pinnedProgress = useStickyRailProgress(trackRef, stickyRef, stageRef, () => {
@@ -572,6 +664,62 @@ function FeatureStackDesktop({
       h: stageRef.current.clientHeight || 560,
     });
   });
+
+  useEffect(() => {
+    return () => {
+      if (focusTimerRef.current) window.clearTimeout(focusTimerRef.current);
+    };
+  }, []);
+
+  const handleCardFocus = (index: number) => {
+    setFocusedIndex(index);
+    const track = trackRef.current;
+    const sticky = stickyRef.current;
+    const stage = stageRef.current;
+    if (!track || !sticky) return;
+
+    if (focusTimerRef.current) {
+      window.clearTimeout(focusTimerRef.current);
+      focusTimerRef.current = 0;
+    }
+
+    const syncScrollToCard = () => {
+      const tRect = track.getBoundingClientRect();
+      const sRect = sticky.getBoundingClientRect();
+      const stRect = stage?.getBoundingClientRect();
+      const span = Math.max(1, tRect.height - sRect.height);
+      const scale = tRect.height / Math.max(1, track.offsetHeight);
+      const pinTop = (parseFloat(getComputedStyle(sticky).top) || 0) * scale;
+      const currentProgress = pinnedProgress.get();
+
+      // Keep the 2x4 grid in place once fanned out, only scrolling if off-screen.
+      let targetP: number;
+      if (currentProgress >= 0.82) {
+        const visibleInView = stRect ? stRect.top >= pinTop - 30 && stRect.bottom <= window.innerHeight + 30 : true;
+        if (visibleInView) return;
+        targetP = 0.94;
+      } else {
+        targetP = (index / Math.max(1, items.length - 1)) * 0.66;
+      }
+
+      const desiredTrackTop = pinTop - targetP * span;
+      const deltaVisualY = tRect.top - desiredTrackTop;
+      pinnedProgress.set(targetP);
+      if (Math.abs(deltaVisualY) >= 2) {
+        window.scrollTo({
+          top: Math.max(0, window.scrollY + deltaVisualY),
+          behavior: 'instant',
+        });
+      }
+    };
+
+    syncScrollToCard();
+    focusTimerRef.current = window.setTimeout(syncScrollToCard, 0);
+  };
+
+  const handleCardBlur = (index: number) => {
+    setFocusedIndex((prev) => (prev === index ? null : prev));
+  };
 
   return (
     <section className="section pale feature-showcase-section">
@@ -589,6 +737,9 @@ function FeatureStackDesktop({
                   progress={pinnedProgress}
                   stageW={stageSize.w}
                   stageH={stageSize.h}
+                  isFocused={focusedIndex === idx}
+                  onFocusCard={handleCardFocus}
+                  onBlurCard={handleCardBlur}
                 />
               ))}
             </div>
@@ -678,12 +829,20 @@ function EventsRailDesktop({
   });
 
   const x = useTransform(pinnedProgress, [0, 0.94], [0, -maxShift]);
+  const handleRailFocus = useHorizontalRailFocusSync(
+    trackRef,
+    stickyRef,
+    railRef,
+    pinnedProgress,
+    maxShift,
+    '.event-slide-card'
+  );
 
   return (
     <section ref={trackRef} className="events-rail-track">
       <div ref={stickyRef} className="events-rail-sticky">
         <div className="container">{header}</div>
-        <motion.div ref={railRef} className="events-rail-row" style={{ x }}>
+        <motion.div ref={railRef} className="events-rail-row" style={{ x }} onFocusCapture={handleRailFocus}>
           {children}
         </motion.div>
       </div>

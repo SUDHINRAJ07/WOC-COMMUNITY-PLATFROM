@@ -2,10 +2,12 @@ from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.throttling import UserRateThrottle
+from .throttles import PublicReadThrottle
 
 from .models import (
     Company, CompanyMembership, Opportunity, OpportunityStatus,
@@ -294,6 +296,7 @@ def company_opportunity_close(request, pk):
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
+@throttle_classes([PublicReadThrottle, UserRateThrottle])
 def public_opportunities(request):
     today = timezone.now().date()
     qs = Opportunity.objects.select_related('company').filter(
@@ -336,6 +339,7 @@ def public_opportunities(request):
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
+@throttle_classes([PublicReadThrottle, UserRateThrottle])
 def public_opportunity_detail(request, pk):
     today = timezone.now().date()
     opp = get_object_or_404(

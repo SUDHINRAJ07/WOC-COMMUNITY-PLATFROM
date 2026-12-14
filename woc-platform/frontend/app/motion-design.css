@@ -457,7 +457,7 @@
 .admin-review-card{text-align:left;padding:26px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s,border-color .25s}
 .admin-review-card.has-pending{border-color:#edbfcb;background:linear-gradient(135deg,#fff,#fff6f8)}
 .admin-review-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px #31131a0d;border-color:var(--red)}
-.admin-review-card:focus-visible{outline:3px solid #e59ab0;outline-offset:4px}
+.admin-review-card:focus-visible{outline:3px solid var(--red);outline-offset:4px}
 .admin-review-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
 .admin-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:#fff0f3;color:var(--red);flex-shrink:0}
 .admin-count{font-size:38px;line-height:1;font-weight:650;color:var(--red)}
@@ -535,7 +535,7 @@ body:has(.admin-workspace) .portal-header{background:rgb(248 247 244 / 72%)!impo
 .admin-account-totals>button{display:flex;gap:14px;align-items:center;padding:10px 14px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:12px;color:var(--muted);cursor:pointer;transition:background-color .2s,border-color .2s,transform .2s}
 .admin-account-totals>button:hover,.admin-account-totals>button[aria-pressed=true]{background:#fff0f3;border-color:var(--red);color:var(--red)}
 .admin-account-totals>button:active{transform:scale(.97)}
-.admin-account-totals>button:focus-visible{outline:3px solid #e59ab0;outline-offset:3px}
+.admin-account-totals>button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.admin-account-totals>button{transition:none}.admin-account-totals>button:active{transform:none}}
 
 /* Editorial campus event cards with distinct content and moderation zones. */
@@ -615,7 +615,7 @@ body:has(.admin-workspace) .portal-header{background:rgb(248 247 244 / 72%)!impo
 .college-workspace table{width:100%;border-collapse:collapse;font-size:13px}.college-workspace th{background:#f8f5f1;color:#68626a;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:16px;text-align:left}.college-workspace td{padding:18px 16px;line-height:1.7;border-bottom:1px solid var(--line)}.college-workspace tbody tr:hover{background:#fff8fa}
 .college-workspace label{line-height:1.7}.college-workspace input,.college-workspace select,.college-workspace textarea{border-radius:9px}.college-workspace :is(input,select,textarea):focus{outline:2px solid #d98da3;outline-offset:2px}
 .college-workspace .modal{border-radius:20px}.college-workspace .modal-backdrop{animation:college-enter .25s ease}
-.college-workspace button:focus-visible{outline:3px solid #e59ab0;outline-offset:3px}
+.college-workspace button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 @media(max-width:1100px){.college-workspace .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:800px){.college-workspace{display:block}.college-workspace .dashboard-nav{display:flex;flex-wrap:wrap;gap:6px;padding:14px;border-bottom:1px solid var(--line)}.college-workspace .dashboard-nav .eyebrow{width:100%;margin:0 8px 6px}.college-workspace .dashboard-nav button{width:auto;flex:1 1 140px;margin:0;font-size:12px;padding:12px}.college-workspace .dashboard-body{padding:20px 16px 40px}.college-welcome{padding:26px 22px;gap:24px;border-radius:18px}.college-welcome>div:last-child{width:100%}.college-welcome .button{flex:1}.college-workspace .panel{padding:22px}.college-workspace .stat-card{padding:20px}.college-workspace .stat-val{font-size:30px}.college-workspace .record{flex-wrap:wrap}.college-workspace .college-tab-content>div>div[style*="grid"]{grid-template-columns:1fr!important}.college-workspace .college-tab-content .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(prefers-reduced-motion:reduce){.college-tab-content,.college-workspace .modal-backdrop{animation:none}.college-workspace .dashboard-nav button,.college-workspace .stat-card{transition:none}.college-workspace button.stat-card:hover,.college-workspace .dashboard-nav button:hover{translate:none}}
@@ -671,7 +671,8 @@ body:has(.admin-workspace) .portal-header{background:rgb(248 247 244 / 72%)!impo
 .company-workspace .status-approved{background:#e9f6ef;color:#236c48}.company-workspace .status-pending_review{background:#fff2d9;color:#865c11}
 .company-workspace .company-tab-content>div>div[style*="flex"]{flex-wrap:wrap}
 .company-workspace .form-stack{gap:22px}.company-workspace label{font-size:13px;line-height:1.7}.company-workspace :is(input,select,textarea){border-radius:9px;padding:12px 14px}.company-workspace :is(input,select,textarea):focus{outline:2px solid #d98da3;outline-offset:2px}
-.company-workspace button:focus-visible{outline:3px solid #e59ab0;outline-offset:3px}
+.company-workspace button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.committee-figcaption:focus-within{opacity:1!important;transform:none!important}
 @media(max-width:1000px){.company-posting-grid{grid-template-columns:1fr}}
 @media(max-width:800px){.company-workspace{display:block}.company-workspace .dashboard-nav{display:flex;flex-wrap:wrap;gap:6px;padding:14px;border-bottom:1px solid var(--line)}.company-workspace .dashboard-nav .eyebrow{width:100%;margin:0 8px 6px}.company-workspace .dashboard-nav button{width:auto;flex:1 1 140px;margin:0;font-size:12px;padding:12px}.company-workspace .dashboard-body{padding:20px 16px 40px}.company-welcome{padding:26px 22px;border-radius:18px}.company-welcome>div:last-child{width:100%}.company-welcome .button{flex:1}.company-workspace .panel{padding:22px}.company-workspace .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.company-workspace .dashboard-stats>div{padding:20px}.company-workspace .record{flex-wrap:wrap}.company-workspace .form-stack>div[style*="grid"]{grid-template-columns:1fr!important}}
 @media(prefers-reduced-motion:reduce){.company-tab-content{animation:none}.company-workspace .dashboard-nav button,.company-workspace .dashboard-stats>div,.company-posting-card{transition:none}.company-workspace .dashboard-nav button:hover,.company-workspace .dashboard-stats>div:hover,.company-posting-card:hover{translate:none}}

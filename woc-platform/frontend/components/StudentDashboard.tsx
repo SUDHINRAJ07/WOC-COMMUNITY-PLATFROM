@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useWoc, Registration } from './Platform';
 import { api } from '@/lib/api';
+import { AccessibleModal } from './AccessibleModal';
 import { StudentEngagementTab } from './EngagementPanels';
 
 type TabKey =
@@ -1159,9 +1160,14 @@ export function StudentDashboard({
       {/* ====================================================================
           MODAL: MANUAL APPLICATION STATUS TRACKING
          ==================================================================== */}
-      {trackModalOpp && (
-        <div className="modal-backdrop" onClick={() => setTrackModalOpp(null)}>
-          <div className="modal" style={{ maxWidth: '520px' }} onClick={(e) => e.stopPropagation()}>
+      <AccessibleModal
+        open={!!trackModalOpp}
+        onClose={() => setTrackModalOpp(null)}
+        ariaLabel="Track Application Status"
+        style={{ maxWidth: '520px' }}
+      >
+        {trackModalOpp && (
+          <>
             <h2>Track Application Status</h2>
             <p style={{ fontSize: '13px', color: 'var(--muted)', marginTop: 0 }}>
               {trackModalOpp.title} — {trackModalOpp.company_name}
@@ -1214,9 +1220,9 @@ export function StudentDashboard({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AccessibleModal>
     </main>
   );
 }

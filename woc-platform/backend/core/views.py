@@ -16,6 +16,7 @@ from rest_framework.decorators import api_view,permission_classes,throttle_class
 from rest_framework.permissions import AllowAny,IsAuthenticated,IsAdminUser
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle,UserRateThrottle
+from .throttles import PublicReadThrottle
 from django.contrib.auth.hashers import make_password,check_password
 from .models import *
 from .auth_services import (
@@ -581,6 +582,7 @@ def me(request):
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
+@throttle_classes([PublicReadThrottle,UserRateThrottle])
 def catalogue(request):
  qs=Program.objects.all()
  if request.GET.get('module'): qs=qs.filter(module=request.GET['module'])

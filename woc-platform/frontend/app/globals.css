@@ -68,6 +68,7 @@
 .feature-wheel-header .section-heading>p:last-child:not(.eyebrow){margin-inline:auto;margin-top:5px;font-size:14.5px;line-height:1.38}
 .feature-morph-stage{position:relative;width:100%;max-width:1360px;height:clamp(390px,calc(100vh / .9 - 265px),650px);perspective:1400px}
 .feature-morph-card{position:absolute;left:50%;top:50%;will-change:transform,opacity;backface-visibility:hidden}
+.feature-morph-card.is-focused{opacity:1!important;pointer-events:auto!important}
 .feature-morph-card .module-card{height:100%;padding:12px 16px 14px;border-radius:12px;box-shadow:0 24px 50px rgba(17,12,15,.12);overflow:hidden}
 .feature-morph-card .module-photo{width:100%;height:0;min-height:115px;flex:1 1 0;margin-bottom:10px;border-radius:7px;object-fit:cover;object-position:50% 15%}
 .module-grid .module-photo{object-position:50% 15%}

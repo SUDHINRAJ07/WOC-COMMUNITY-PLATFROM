@@ -44,3 +44,8 @@
 @media(max-width:480px){.auth-refresh .auth-form{padding:30px 20px}.auth-refresh .auth-form .auth-register-form{grid-template-columns:minmax(0,1fr)}.auth-code-heading{flex-wrap:wrap}.auth-refresh .auth-phone-row select{width:105px}}
 
 .auth-refresh .auth-form .auth-password-label{margin:0;font-weight:500}
+.auth-password-field.has-forgot{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:6px}
+.auth-password-field.has-forgot>.auth-password-label{grid-column:1;grid-row:1;margin:0}
+.auth-password-field.has-forgot>.password-control{grid-column:1/-1;grid-row:2;margin-top:0}
+.auth-password-field.has-forgot>.auth-forgot-link{grid-column:2;grid-row:1;justify-self:end;font-size:12px;margin:0}
+.auth-password-field.has-forgot>.form-error{grid-column:1/-1;grid-row:3}

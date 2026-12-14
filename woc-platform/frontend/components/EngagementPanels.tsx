@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { api,getApiBase } from '@/lib/api';
 import { useWoc } from './Platform';
+import { AccessibleModal } from './AccessibleModal';
 
 function eventBannerSrc(ev:any){
  if(ev.poster_url)return getApiBase().replace(/\/api$/,'')+ev.poster_url;
@@ -633,8 +634,12 @@ export function CollegeEngagementTab({ activeStudents }: { activeStudents: any[]
 
       {/* Modals */}
       {eventModal && (
-        <div className="modal-backdrop" onClick={() => setEventModal(false)}>
-          <div className="modal" style={{ maxWidth: '540px' }} onClick={(e) => e.stopPropagation()}>
+        <AccessibleModal
+          open={eventModal}
+          onClose={() => setEventModal(false)}
+          ariaLabel={editingEvent ? 'Edit Campus Event' : 'Create Campus Event'}
+          style={{ maxWidth: '540px' }}
+        >
             <h2>{editingEvent?'Edit Campus Event':'Create Campus Event'}</h2>
             <form key={editingEvent?.id||'new-event'} onSubmit={createEvent} className="form-stack">
               <label>Title<input name="title" defaultValue={editingEvent?.title||''} required /></label>
@@ -670,13 +675,16 @@ export function CollegeEngagementTab({ activeStudents }: { activeStudents: any[]
                 <button className="button" disabled={eventBusy}>{eventBusy?'Saving…':editingEvent?'Save changes':'Publish event'}</button>
               </div>
             </form>
-          </div>
-        </div>
+        </AccessibleModal>
       )}
 
       {selectedEvent && (
-        <div className="modal-backdrop" onClick={() => setSelectedEvent(null)}>
-          <div className="modal" style={{ maxWidth: '640px', maxHeight: '80vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+        <AccessibleModal
+          open={!!selectedEvent}
+          onClose={() => setSelectedEvent(null)}
+          ariaLabel={`Participants — ${selectedEvent.title}`}
+          style={{ maxWidth: '640px', maxHeight: '80vh', overflowY: 'auto' }}
+        >
             <h2>Participants — {selectedEvent.title}</h2>
             {!selectedEvent.participants?.length ? <p>No participants registered yet.</p> : (
               <div className="record-list">
@@ -698,13 +706,16 @@ export function CollegeEngagementTab({ activeStudents }: { activeStudents: any[]
               </div>
             )}
             <div style={{ marginTop: '16px', textAlign: 'right' }}><button className="button" onClick={() => setSelectedEvent(null)}>Close</button></div>
-          </div>
-        </div>
+        </AccessibleModal>
       )}
 
       {clubModal && (
-        <div className="modal-backdrop" onClick={() => setClubModal(false)}>
-          <div className="modal" style={{ maxWidth: '480px' }} onClick={(e) => e.stopPropagation()}>
+        <AccessibleModal
+          open={clubModal}
+          onClose={() => setClubModal(false)}
+          ariaLabel="Create Student Club"
+          style={{ maxWidth: '480px' }}
+        >
             <h2>Create Student Club</h2>
             <form onSubmit={createClub} className="form-stack">
               <label>Club Name<input name="name" required /></label>
@@ -721,13 +732,16 @@ export function CollegeEngagementTab({ activeStudents }: { activeStudents: any[]
                 <button className="button">Create Club</button>
               </div>
             </form>
-          </div>
-        </div>
+        </AccessibleModal>
       )}
 
       {selectedClub && (
-        <div className="modal-backdrop" onClick={() => setSelectedClub(null)}>
-          <div className="modal" style={{ maxWidth: '600px', maxHeight: '80vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+        <AccessibleModal
+          open={!!selectedClub}
+          onClose={() => setSelectedClub(null)}
+          ariaLabel={`Members — ${selectedClub.name}`}
+          style={{ maxWidth: '600px', maxHeight: '80vh', overflowY: 'auto' }}
+        >
             <h2>Members — {selectedClub.name}</h2>
             {!selectedClub.members?.length ? <p>No membership requests yet.</p> : (
               <div className="record-list">
@@ -745,13 +759,16 @@ export function CollegeEngagementTab({ activeStudents }: { activeStudents: any[]
               </div>
             )}
             <div style={{ marginTop: '16px', textAlign: 'right' }}><button className="button" onClick={() => setSelectedClub(null)}>Close</button></div>
-          </div>
-        </div>
+        </AccessibleModal>
       )}
 
       {leaderModal && (
-        <div className="modal-backdrop" onClick={() => setLeaderModal(false)}>
-          <div className="modal" style={{ maxWidth: '520px' }} onClick={(e) => e.stopPropagation()}>
+        <AccessibleModal
+          open={leaderModal}
+          onClose={() => setLeaderModal(false)}
+          ariaLabel="Assign Campus Leadership"
+          style={{ maxWidth: '520px' }}
+        >
             <h2>Assign Campus Leadership</h2>
             <form onSubmit={assignLeadership} className="form-stack">
               <label>Student
@@ -780,8 +797,7 @@ export function CollegeEngagementTab({ activeStudents }: { activeStudents: any[]
                 <button className="button">Assign Role</button>
               </div>
             </form>
-          </div>
-        </div>
+        </AccessibleModal>
       )}
     </div>
   );
