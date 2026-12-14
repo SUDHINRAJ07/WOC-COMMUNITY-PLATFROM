@@ -16,9 +16,9 @@ const leaders=[{
  scholar:'',
  role:'Founder and Chairman (WOC)',
  image:'/images/committee/ganesh-kothandan-framed.jpg',
- width:1050,
- height:1090,
- objectPosition:'center center',
+ width:1122,
+ height:1402,
+ objectPosition:'var(--founder-photo-position, center min(0px, calc(50% + 10mm / 1.1)))',
  label:'A MESSAGE FROM OUR FOUNDER',
  heading:'A shared vision.',
  accent:'A world of possibility.',
@@ -239,6 +239,7 @@ function LeaderSection({leader,index}:{leader:typeof leaders[number];index:numbe
       >
        <span className="committee-photo-sheen" aria-hidden="true"/>
        <motion.img
+        className={index === 0 ? 'committee-founder-portrait' : undefined}
         src={leader.image}
         alt={`${leader.name}, ${leader.role}`}
         width={leader.width}

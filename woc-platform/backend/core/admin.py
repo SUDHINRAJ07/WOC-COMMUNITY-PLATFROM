@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import (
- FreedomCompetitionRegistration,Profile,Institution,Program,Record,Certificate,Notification,Enquiry,AuditLog,Match,
+ FreedomCompetitionRegistration,HackathonRegistration,Profile,Institution,Program,Record,Certificate,Notification,Enquiry,AuditLog,Match,
  OAuthIdentity,PhoneOTPChallenge,EmailOTPChallenge,PasswordResetToken,AuthAuditLog,EmailDeliveryLog,
  Company,CollegeMembership,CompanyMembership,Opportunity,
  TrainingBatch,CampusPlacement,CollegePartnership,
@@ -33,4 +33,12 @@ class FreedomCompetitionRegistrationAdmin(OrganizationFoundationAdmin):
     list_display = ('college_name', 'members_count', 'category', 'email', 'created_at')
     list_filter = ('category',)
     search_fields = ('college_name', 'email')
+    ordering = ('-created_at',)
+
+
+@admin.register(HackathonRegistration)
+class HackathonRegistrationAdmin(OrganizationFoundationAdmin):
+    list_display = ('participant_name', 'college_name', 'theme', 'email', 'created_at')
+    list_filter = ('theme',)
+    search_fields = ('participant_name', 'college_name', 'email')
     ordering = ('-created_at',)

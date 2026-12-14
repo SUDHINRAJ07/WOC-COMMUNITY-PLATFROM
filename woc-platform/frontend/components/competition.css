@@ -1,28 +1,37 @@
+html:has(.competition-ad[open]) { overflow: hidden; }
 .competition-ad {
   position: fixed;
   inset: 0;
   margin: auto;
   /* Reserve vertical space for the registration button below the full poster. */
-  width: min(42rem, calc(100% - 1rem), max(9rem, calc(91.4dvh - 4.4rem)));
+  --competition-poster-height: max(0px, calc(100dvh - 5.25rem));
+  width: min(42rem, calc(100% - 1rem), max(9rem, calc(var(--competition-poster-height) * .914)));
   max-width: none;
   max-height: calc(100dvh - 1rem);
   padding: 0;
   border: 0;
   background: transparent;
-  overflow: auto;
+  overflow: clip;
 }
 .competition-ad[open] { animation: competition-enter .55s cubic-bezier(.22,1,.36,1) both; }
 .competition-ad::backdrop { background: #1d151b99; }
+.competition-ad-poster {
+  position: relative;
+  display: block;
+  overflow: clip;
+  border-radius: .65rem;
+}
 .competition-ad img {
   display: block;
   width: 100%;
   height: auto;
-  max-height: max(7rem, calc(100dvh - 4.75rem));
+  max-height: var(--competition-poster-height);
   object-fit: contain;
   border-radius: .65rem;
 }
 .competition-ad-close {
   position: absolute;
+  z-index: 1;
   top: .65rem;
   right: .65rem;
   display: grid;
@@ -51,17 +60,67 @@
 }
 .competition-button:hover { background: var(--red-dark); transform: translateY(-2px); }
 .competition-button:disabled { opacity: .7; cursor: wait; }
-.competition-ad .competition-button { margin-top: .65rem; }
+.competition-ad .competition-button {
+  min-height: 3.25rem;
+  margin-top: .65rem;
+  padding: .4rem .55rem;
+  line-height: 1.25;
+}
+.competition-ad-follow-up .competition-ad-poster {
+  background: #101830;
+}
+.competition-ad-follow-up img {
+  animation: competition-ad-wipe .7s cubic-bezier(.22,1,.36,1) both;
+}
+.competition-ad-follow-up .competition-ad-poster::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 35%, #c3dcff60 49%, transparent 65%);
+  animation: competition-ad-light .9s .12s ease-out both;
+}
+.competition-ad-follow-up .competition-button {
+  animation: competition-ad-action .4s .28s ease both;
+}
+@keyframes competition-ad-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes competition-ad-light {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes competition-ad-action {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
 .section.competition-events-list { padding-top: clamp(1.5rem, 4vw, 3rem); }
 .competition-events-hero {
   padding-block: clamp(1.25rem, 3.5vw, 3rem);
   background: var(--cream);
 }
+.competition-showcase-stage {
+  display: grid;
+  margin-top: 1rem;
+}
 .competition-showcase {
+  grid-area: 1 / 1;
   display: grid;
   grid-template-columns: clamp(12rem, 27vw, 22rem) minmax(0, 1fr);
   align-items: center;
   gap: clamp(1.25rem, 5vw, 4.5rem);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity .55s ease, transform .55s cubic-bezier(.22,1,.36,1), visibility 0s linear .55s;
+}
+.competition-showcase[data-active="true"] {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
 }
 .competition-showcase img {
   width: 100%;
@@ -73,7 +132,7 @@
   color: var(--red);
   font-size: .875rem;
 }
-.competition-showcase-content h1 {
+.competition-showcase-content h2 {
   margin: .45rem 0 1.3rem;
   max-width: 17ch;
   font-size: clamp(1.85rem, 4.2vw, 3.75rem);
@@ -155,6 +214,22 @@
 }
 .competition-registration > p { color: var(--muted); }
 .competition-registration .competition-date { color: var(--red); font-size: .95rem; }
+.hackathon-details .competition-date {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+@media (min-width: 761px) {
+  .competition-layout:has(.hackathon-details) {
+    align-items: start;
+    max-width: 68rem;
+  }
+  .competition-layout:has(.hackathon-details) .competition-art {
+    width: min(100%, 28rem);
+    justify-self: end;
+  }
+  .hackathon-details { padding: clamp(1.4rem, 3vw, 2.15rem); }
+}
 .competition-form {
   margin-top: 1.45rem;
   padding-top: 1.25rem;
@@ -227,8 +302,11 @@
   .competition-form fieldset { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .competition-ad[open], .competition-art img, .competition-art::after, .competition-registration { animation: none; }
-  .competition-art::after { display: none; }
+  .competition-ad[open], .competition-ad-follow-up img, .competition-ad-follow-up .competition-button,
+  .competition-art img, .competition-art::after, .competition-registration { animation: none; }
+  .competition-art::after, .competition-ad-follow-up .competition-ad-poster::after { display: none; }
+  .competition-showcase-stage { gap: 2rem; }
+  .competition-showcase { grid-area: auto; transform: none; transition: none; }
   .competition-button { transition: none; }
   .competition-button:hover { transform: none; }
 }
@@ -242,3 +320,4 @@ body:has(:is(.competition-page, .competition-events-hero)) .header:not(.home-hea
   outline: 2px solid var(--red);
   outline-offset: 3px;
 }
+.competition-ad :is(.competition-ad-poster, .competition-button):focus-visible { outline-offset: -3px; }

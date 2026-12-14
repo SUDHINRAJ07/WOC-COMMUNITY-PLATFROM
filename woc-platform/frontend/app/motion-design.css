@@ -924,3 +924,24 @@ main.section:not(.woc-motion-home):not(.auth-page):not(.dashboard):not(.organiza
 @media(prefers-reduced-motion:reduce){
  body:not(:has(main.auth-page)):not(:has(main.dashboard)):not(:has(main.organization-onboarding)) .header:not(.home-header){transition:none}
 }
+
+.committee-photo-stage .committee-founder-portrait {
+  translate: -13mm 0;
+  scale: 1.21;
+  transform-origin: 25% top;
+}
+
+@media (max-width: 900px) {
+  .committee-photo-stage:has(.committee-founder-portrait) {
+    height: auto;
+    max-width: 450px;
+    max-height: none;
+    aspect-ratio: 90 / 91;
+    margin-inline: auto;
+  }
+  .committee-photo-stage .committee-founder-portrait {
+    /* Match the crop of the 450 × 455 desktop frame at smaller widths. */
+    --founder-photo-position: center 18%;
+    translate: -10.92% 0;
+  }
+}

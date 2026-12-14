@@ -587,6 +587,22 @@ class ProfileSuggestion(models.Model):
   indexes=[models.Index(fields=['kind','search_name'],name='profile_suggestion_search')]
 
 
+class HackathonRegistration(models.Model):
+    class Theme(models.TextChoices):
+        AI = 'AI & Automation', 'AI & Automation'
+        EDUCATION = 'EdTech & Accessibility', 'EdTech & Accessibility'
+        HEALTH = 'Digital Health', 'Digital Health'
+        SUSTAINABILITY = 'Sustainability & Green Tech', 'Sustainability & Green Tech'
+        OPEN = 'Open Innovation', 'Open Innovation'
+
+    participant_name = models.CharField(max_length=150)
+    college_name = models.CharField(max_length=200)
+    theme = models.CharField(max_length=32, choices=Theme.choices)
+    contact_number = models.CharField(max_length=16)
+    email = models.EmailField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class FreedomCompetitionRegistration(models.Model):
     class Category(models.TextChoices):
         HORROR = 'horror', 'Horror'
