@@ -155,21 +155,26 @@ html:has(.competition-ad[open]) { overflow: hidden; }
   color: var(--ink);
 }
 .competition-layout {
-  width: min(100%, 73rem);
+  width: min(100%, 68rem);
   margin-inline: auto;
   display: grid;
   grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(1rem, 4vw, 3.5rem);
 }
 .competition-art {
   position: relative;
   isolation: isolate;
+  width: min(100%, 28rem);
+  justify-self: end;
   border-radius: 1rem;
   overflow: hidden;
   border: 1px solid #eadbd9;
   background: #28142c;
   box-shadow: 0 20px 54px #35121f26;
+}
+@media (min-width: 72rem) {
+  .competition-art { width: clamp(28rem, calc(50vw - 8rem), 34rem); }
 }
 .competition-art img {
   display: block;
@@ -220,15 +225,7 @@ html:has(.competition-ad[open]) { overflow: hidden; }
   gap: .45rem;
 }
 @media (min-width: 761px) {
-  .competition-layout:has(.hackathon-details) {
-    align-items: start;
-    max-width: 68rem;
-  }
-  .competition-layout:has(.hackathon-details) .competition-art {
-    width: min(100%, 28rem);
-    justify-self: end;
-  }
-  .hackathon-details { padding: clamp(1.4rem, 3vw, 2.15rem); }
+  .competition-registration { padding: clamp(1.4rem, 3vw, 2.15rem); }
 }
 .competition-form {
   margin-top: 1.45rem;
