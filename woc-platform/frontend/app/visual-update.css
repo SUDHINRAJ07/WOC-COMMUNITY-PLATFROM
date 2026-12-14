@@ -2,9 +2,9 @@
 @media(min-width:601px){html{zoom:.9}}
 .header{background:rgb(255 255 255 / 64%)}
 .header.scrolled{background:rgb(255 255 255 / 58%);box-shadow:0 3px 20px #00000008}
-.home-header{margin-bottom:-94px;background:transparent;color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+.home-header{margin-bottom:-94px;background:transparent;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
 .home-header .brand{color:inherit}
-.home-header.scrolled{color:var(--ink);background:rgb(255 255 255 / 80%);backdrop-filter:none;-webkit-backdrop-filter:none}
+.home-header.scrolled{color:var(--ink);background:rgb(255 255 255 / 80%);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .home-header:not(.scrolled) .header-actions>.button{background:transparent;border-color:rgb(255 255 255 / 35%);color:#fff;box-shadow:none}
 .home-header:not(.scrolled) .header-actions>.button:hover{background:rgb(255 255 255 / 12%)}
 .home-header .dropdown{color:var(--ink)}
