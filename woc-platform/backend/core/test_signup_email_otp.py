@@ -22,9 +22,24 @@ class SignupEmailOTPTests(TestCase):
   challenge=EmailOTPChallenge.objects.get(pk=response.json()['challenge_id'])
   self.assertNotEqual(challenge.otp_hash,otp)
   credentials={'email':self.payload['email'],'password':self.payload['password']}
-  self.assertEqual(self.client.post('/api/login/',credentials,content_type='application/json').status_code,403)
+  unverified_login=self.client.post('/api/login/',credentials,content_type='application/json')
+  self.assertEqual(unverified_login.status_code,403)
+  self.assertTrue(unverified_login.json().get('requires_email_verification'))
+  self.assertEqual(unverified_login.json().get('verification_method'),'otp')
+  self.assertEqual(unverified_login.json().get('email'),self.payload['email'])
+  otp_html=mail.outbox[0].alternatives[0][0]
+  self.assertIn('https://thewoc.org/',otp_html)
+  self.assertIn('https://thewoc.org/icon-192.png',otp_html)
+  self.assertNotIn('localhost',otp_html)
+  self.assertNotIn('127.0.0.1',otp_html)
+  self.assertEqual(len(mail.outbox[0].attachments),0)
   verify={'challenge_id':str(challenge.pk),'otp':otp,'email':self.payload['email']}
   self.assertEqual(self.client.post('/api/email/verify-otp/',verify,content_type='application/json').status_code,200)
+  welcome_html=mail.outbox[-1].alternatives[0][0]
+  self.assertIn('Welcome aboard, Signup Student!',welcome_html)
+  self.assertIn('https://thewoc.org/academy/',welcome_html)
+  self.assertIn('https://thewoc.org/dashboard/',welcome_html)
+  self.assertNotIn('localhost',welcome_html)
   self.assertEqual(self.client.post('/api/email/verify-otp/',verify,content_type='application/json').status_code,400)
   mail_count=len(mail.outbox)
   for _ in range(2):

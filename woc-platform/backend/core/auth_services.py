@@ -1,11 +1,12 @@
 import hashlib
+import html
 import logging
 import socket
 from smtplib import SMTPException
 from datetime import timedelta
 from django.conf import settings
 from django.core import signing
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
 from django.utils import timezone
 from .models import EmailDeliveryLog, AuthAuditLog, PasswordResetToken, Notification
 
@@ -51,9 +52,60 @@ def create_in_app_notification(user, message):
         logger.warning(f"Failed to create notification: {exc}")
         return None
 
+def _brand_website_url():
+    """Returns the canonical public WOC website URL used on branded email logos and footer links."""
+    return str(getattr(settings, 'PUBLIC_WEBSITE_URL', 'https://thewoc.org') or 'https://thewoc.org').rstrip('/')
+
+
+def _action_base_url():
+    """Returns the configured frontend origin for verification and password-reset action links."""
+    return str(getattr(settings, 'FRONTEND_URL', 'https://thewoc.org') or 'https://thewoc.org').rstrip('/')
+
+
+def _build_email_html(body_html, header_subtitle='WIND OF CHANGE', footer_note='BE THE CHANGE. BUILD YOUR FUTURE. — THE WOC Team'):
+    """Wraps transactional email bodies with the branded clickable WOC logo header and footer."""
+    website_url = _brand_website_url()
+    logo_img_url = f"{website_url}/icon-192.png" if website_url.startswith('https://') else 'https://thewoc.org/icon-192.png'
+    return f"""
+    <!DOCTYPE html>
+    <html>
+    <head><meta charset="utf-8"></head>
+    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F6F4EE; margin: 0; padding: 36px 16px;">
+      <div style="max-width: 580px; margin: 0 auto; background: #FFFFFF; border-radius: 10px; border: 1px solid #E8E5DF; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
+        <div style="background-color: #AB0C2F; padding: 24px 28px; color: #FFFFFF;">
+          <a href="{website_url}/" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: #FFFFFF; display: inline-block;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
+              <tr>
+                <td style="vertical-align: middle; padding-right: 14px;">
+                  <div style="background-color: #FFFFFF; border-radius: 10px; padding: 7px; width: 44px; height: 44px; box-sizing: border-box; text-align: center;">
+                    <img src="{logo_img_url}" width="30" height="30" alt="WOC" style="display: block; border: 0; width: 30px; height: 30px;" />
+                  </div>
+                </td>
+                <td style="vertical-align: middle;">
+                  <span style="display: block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 25px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; color: #FFFFFF;">WOC</span>
+                  <span style="display: block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; line-height: 1.3; margin-top: 4px; color: rgba(255,255,255,0.92);">{header_subtitle}</span>
+                </td>
+              </tr>
+            </table>
+          </a>
+        </div>
+        <div style="padding: 32px 28px; color: #2B2A27; line-height: 1.65; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+          {body_html}
+          <hr style="border: none; border-top: 1px solid #EAE7E1; margin: 26px 0 18px;" />
+          <p style="font-size: 12px; color: #8C887E; margin: 0 0 6px;">{footer_note}</p>
+          <p style="font-size: 12px; color: #8C887E; margin: 0;">
+            Visit <a href="{website_url}/" target="_blank" rel="noopener noreferrer" style="color: #AB0C2F; text-decoration: underline;">THE WOC Website</a> · Questions? <a href="mailto:thewoccommunity@gmail.com" style="color: #AB0C2F; text-decoration: underline;">thewoccommunity@gmail.com</a>
+          </p>
+        </div>
+      </div>
+    </body>
+    </html>
+    """
+
+
 def safe_send_mail(subject, plain_text, recipient_email, html_message, template_name, max_retries=2):
     """
-    Sends transactional email with transient error retry mechanism and persists delivery logs.
+    Sends transactional email with transient error retry mechanism and delivery logs.
     """
     preview_backend = any(name in settings.EMAIL_BACKEND for name in ['console.EmailBackend', 'filebased.EmailBackend'])
     if not settings.DEBUG and preview_backend:
@@ -62,16 +114,18 @@ def safe_send_mail(subject, plain_text, recipient_email, html_message, template_
     status = 'sent'
     error_msg = ''
     attempt = 0
+    reply_to = [settings.DEFAULT_FROM_EMAIL] if '@' in str(settings.DEFAULT_FROM_EMAIL or '') else None
     while attempt <= max_retries:
         try:
-            accepted = send_mail(
+            msg = EmailMultiAlternatives(
                 subject=subject,
-                message=plain_text,
+                body=plain_text,
                 from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[recipient_email],
-                html_message=html_message,
-                fail_silently=False
+                to=[recipient_email],
+                reply_to=reply_to,
             )
+            msg.attach_alternative(html_message, "text/html")
+            accepted = msg.send(fail_silently=False)
             if accepted != 1:
                 raise SMTPException('Email provider did not accept the message.')
             status = 'sent'
@@ -107,21 +161,12 @@ def safe_send_mail(subject, plain_text, recipient_email, html_message, template_
 def send_verification_email(user, request=None):
     """Generates a secure single-use verification token and dispatches branded email."""
     token = signing.dumps({'user': user.id, 'email': user.email, 'ts': timezone.now().isoformat()}, salt='verify-email')
-    verify_url = f"{settings.FRONTEND_URL}/verify/?token={token}"
+    verify_url = f"{_action_base_url()}/verify/?token={token}"
     subject = "Verify your WOC email address"
     name = user.first_name or "Student"
     
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head><meta charset="utf-8"></head>
-    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F6F4EE; margin: 0; padding: 40px 20px;">
-      <div style="max-width: 560px; margin: 0 auto; background: #FFFFFF; border-radius: 8px; border: 1px solid #E8E5DF; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
-        <div style="background-color: #AB0C2F; padding: 28px 32px; color: #FFFFFF;">
-          <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">THE WOC</h1>
-          <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.85; letter-spacing: 0.05em;">WIND OF CHANGE</p>
-        </div>
-        <div style="padding: 32px; color: #2B2A27; line-height: 1.6;">
+    html_content = _build_email_html(
+        body_html=f"""
           <h2 style="margin-top: 0; font-size: 20px; color: #1D1C1A;">Verify your student account</h2>
           <p>Hello {name},</p>
           <p>Thank you for joining <strong>THE WOC</strong> community. Please verify your email address to complete your registration and activate your student account.</p>
@@ -130,13 +175,9 @@ def send_verification_email(user, request=None):
           </div>
           <p style="font-size: 13px; color: #6D695F;">This verification link will expire in 24 hours. For your security, this link can only be used once.</p>
           <p style="font-size: 13px; color: #6D695F; word-break: break-all;">If the button above does not work, copy and paste this link into your browser:<br><a href="{verify_url}" style="color: #AB0C2F;">{verify_url}</a></p>
-          <hr style="border: none; border-top: 1px solid #EAE7E1; margin: 24px 0;" />
-          <p style="font-size: 12px; color: #8C887E; margin: 0;">If you did not create an account on THE WOC platform, you can safely ignore this email.</p>
-        </div>
-      </div>
-    </body>
-    </html>
-    """
+        """,
+        footer_note="If you did not create an account on THE WOC platform, you can safely ignore this email.",
+    )
     
     plain_text = f"""Hello {name},
 
@@ -158,17 +199,8 @@ def send_email_otp(email, otp, user=None):
     name = (user.first_name if user and user.first_name else None) or "Student"
     subject = "Your THE WOC Email Verification Code"
 
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head><meta charset="utf-8"></head>
-    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F6F4EE; margin: 0; padding: 40px 20px;">
-      <div style="max-width: 560px; margin: 0 auto; background: #FFFFFF; border-radius: 8px; border: 1px solid #E8E5DF; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
-        <div style="background-color: #AB0C2F; padding: 28px 32px; color: #FFFFFF;">
-          <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">THE WOC</h1>
-          <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.85; letter-spacing: 0.05em;">WIND OF CHANGE</p>
-        </div>
-        <div style="padding: 32px; color: #2B2A27; line-height: 1.6;">
+    html_content = _build_email_html(
+        body_html=f"""
           <h2 style="margin-top: 0; font-size: 20px; color: #1D1C1A;">Email Verification Code</h2>
           <p>Hello {name},</p>
           <p>Use the following 6-digit verification code to verify your email address on <strong>THE WOC</strong> platform:</p>
@@ -176,13 +208,9 @@ def send_email_otp(email, otp, user=None):
             <span style="font-size: 32px; font-weight: 700; letter-spacing: 8px; color: #AB0C2F;">{otp}</span>
           </div>
           <p style="font-size: 13px; color: #6D695F;">This code expires in <strong>5 minutes</strong> and can only be used once. Do not share this code with anyone.</p>
-          <hr style="border: none; border-top: 1px solid #EAE7E1; margin: 24px 0;" />
-          <p style="font-size: 12px; color: #8C887E; margin: 0;">If you did not request this code on THE WOC, you can safely ignore this email.</p>
-        </div>
-      </div>
-    </body>
-    </html>
-    """
+        """,
+        footer_note="If you did not request this code on THE WOC, you can safely ignore this email.",
+    )
 
     plain_text = f"""Hello {name},
 
@@ -199,42 +227,111 @@ If you did not request this code, please ignore this email.
 
 
 def send_welcome_email(user):
-    """Sends a welcome confirmation email once email verification is completed."""
-    subject = "Welcome to THE WOC!"
-    name = user.first_name or "Student"
-    
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head><meta charset="utf-8"></head>
-    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F6F4EE; margin: 0; padding: 40px 20px;">
-      <div style="max-width: 560px; margin: 0 auto; background: #FFFFFF; border-radius: 8px; border: 1px solid #E8E5DF; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
-        <div style="background-color: #AB0C2F; padding: 28px 32px; color: #FFFFFF;">
-          <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">THE WOC</h1>
-          <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.85; letter-spacing: 0.05em;">WIND OF CHANGE</p>
-        </div>
-        <div style="padding: 32px; color: #2B2A27; line-height: 1.6;">
-          <h2 style="margin-top: 0; font-size: 20px; color: #1D1C1A;">Your email is verified!</h2>
-          <p>Hello {name},</p>
-          <p>Your account is now fully active. You can explore our 8 campus modules, enroll in practical courses, register for campus events, and participate in student innovation challenges.</p>
-          <div style="margin: 32px 0;">
-            <a href="{settings.FRONTEND_URL}/dashboard/" style="background-color: #AB0C2F; color: #FFFFFF; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block;">Go to Student Dashboard</a>
+    """Sends an engaging, branded welcome email once account creation and email verification complete."""
+    subject = "Welcome to THE WOC — Your Account Is Ready!"
+    raw_name = (user.first_name or "Student").strip() or "Student"
+    safe_name = html.escape(raw_name)
+    website_url = _brand_website_url()
+
+    pathways = [
+        ("01", "#AB0C2F", "WOC Academy", "Master practical skills, real projects, and mentor-guided learning tracks.", f"{website_url}/academy/", "Explore Academy"),
+        ("02", "#1D4ED8", "Careers &amp; Internships", "Discover curated internships, fresher opportunities, and industry connections.", f"{website_url}/careers/", "Browse Careers"),
+        ("03", "#B45309", "Events, Sports &amp; Culturals", "Step onto campus stages, hackathons, fests, and student-led clubs.", f"{website_url}/events/", "See Events"),
+        ("04", "#15803D", "Incubation &amp; Leadership", "Pitch original ideas, collaborate with peers, and grow student initiatives.", f"{website_url}/incubation/", "Discover More"),
+    ]
+    pathway_rows = "".join(
+        f"""
+        <tr>
+          <td style="padding: 0 0 12px 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; background-color: #FAF9F6; border: 1px solid #EAE7E1; border-left: 4px solid {accent}; border-radius: 8px;">
+              <tr>
+                <td style="padding: 14px 16px;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
+                    <tr>
+                      <td style="vertical-align: top; width: 34px; padding-right: 12px;">
+                        <span style="display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 7px; background-color: #FFFFFF; border: 1px solid #E5E1D8; color: {accent}; font-size: 11px; font-weight: 700; font-style: normal;">{num}</span>
+                      </td>
+                      <td style="vertical-align: top;">
+                        <p style="margin: 0 0 3px 0; font-size: 15px; font-weight: 700; color: #1D1C1A; font-style: normal;">{title}</p>
+                        <p style="margin: 0 0 8px 0; font-size: 13px; line-height: 1.5; color: #5C584F; font-style: normal;">{desc}</p>
+                        <a href="{href}" target="_blank" rel="noopener noreferrer" style="font-size: 12.5px; font-weight: 600; color: {accent}; text-decoration: none; font-style: normal;">{cta} &rarr;</a>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        """
+        for num, accent, title, desc, href, cta in pathways
+    )
+
+    html_content = _build_email_html(
+        body_html=f"""
+          <div style="margin: 0 0 14px 0;">
+            <span style="display: inline-block; padding: 5px 12px; border-radius: 999px; background-color: #EEF7F0; border: 1px solid #C6E6CC; color: #166534; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-style: normal;">&#10003; Account Verified &amp; Active</span>
           </div>
-          <hr style="border: none; border-top: 1px solid #EAE7E1; margin: 24px 0;" />
-          <p style="font-size: 12px; color: #8C887E; margin: 0;">BE THE CHANGE. BUILD YOUR FUTURE. — THE WOC Team</p>
-        </div>
-      </div>
-    </body>
-    </html>
-    """
-    
-    plain_text = f"""Hello {name},
+          <h2 style="margin: 0 0 10px 0; font-size: 24px; line-height: 1.25; font-weight: 700; color: #1D1C1A; letter-spacing: -0.02em; font-style: normal;">Welcome aboard, {safe_name}!</h2>
+          <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #4A473F; font-style: normal;">Your account is ready. You are now part of <strong>THE WOC &mdash; Wind of Change</strong>, a student community built to turn curiosity into real skills, campus stage presence, and career momentum.</p>
 
-Your email address has been verified successfully. Your account on THE WOC is now active.
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 0 0 22px 0; border-radius: 10px; overflow: hidden; background-color: #7D0722; background: linear-gradient(135deg, #AB0C2F 0%, #6D061D 100%);">
+            <tr>
+              <td style="padding: 18px 20px;">
+                <p style="margin: 0 0 4px 0; font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #FFE1A0; font-style: normal;">BE THE CHANGE. BUILD YOUR FUTURE.</p>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #FFFFFF; font-weight: 500; font-style: normal;">Learn with mentors, showcase your talent at campus fests, and unlock internships &mdash; all from one dashboard.</p>
+              </td>
+            </tr>
+          </table>
 
-Access your dashboard: {settings.FRONTEND_URL}/dashboard/
+          <p style="margin: 0 0 12px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #AB0C2F; font-style: normal;">Where would you like to start?</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
+            {pathway_rows}
+          </table>
+
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 8px 0 24px 0; background-color: #F6F4EE; border-radius: 8px;">
+            <tr>
+              <td style="padding: 13px 16px; font-size: 12.5px; line-height: 1.55; color: #4A473F; font-style: normal;">
+                <strong style="color: #1D1C1A;">Quick next steps:</strong> Complete your student profile &rarr; Save your favourite courses or opportunities &rarr; Join an upcoming event.
+              </td>
+            </tr>
+          </table>
+
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 0 0 22px 0;">
+            <tr>
+              <td style="padding: 0 10px 10px 0;">
+                <a href="{website_url}/dashboard/" target="_blank" rel="noopener noreferrer" style="background-color: #AB0C2F; color: #FFFFFF; padding: 13px 24px; text-decoration: none; border-radius: 7px; font-weight: 600; font-size: 14.5px; display: inline-block; font-style: normal;">Open My Dashboard &rarr;</a>
+              </td>
+              <td style="padding: 0 0 10px 0;">
+                <a href="{website_url}/" target="_blank" rel="noopener noreferrer" style="background-color: #FAF9F6; color: #AB0C2F; border: 1px solid #D9C4C9; padding: 12px 20px; text-decoration: none; border-radius: 7px; font-weight: 600; font-size: 14px; display: inline-block; font-style: normal;">Explore THE WOC</a>
+              </td>
+            </tr>
+          </table>
+
+          <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4A473F; font-style: normal;">We are excited to see what you learn, build, and lead next.<br/><strong style="color: #1D1C1A;">&mdash; Team THE WOC</strong></p>
+        """,
+    )
+
+    plain_text = f"""Hello {raw_name},
+
+Welcome aboard THE WOC — Wind of Change! Your account has been verified and is now active.
 
 BE THE CHANGE. BUILD YOUR FUTURE.
+One student community built to turn curiosity into real skills, campus stage presence, and career momentum.
+
+Where you can start:
+01. WOC Academy — Skill-building courses, projects & mentors ({website_url}/academy/)
+02. Careers & Internships — Internships & fresher roles ({website_url}/careers/)
+03. Events, Sports & Culturals — Campus stages, hackathons & clubs ({website_url}/events/)
+04. Incubation & Leadership — Pitch ideas & build initiatives ({website_url}/incubation/)
+
+Quick next steps: Complete your student profile -> Save courses or opportunities -> Join an upcoming event.
+
+Open My Dashboard: {website_url}/dashboard/
+Explore THE WOC: {website_url}/
+
+We are excited to see what you learn, build, and lead next.
+— Team THE WOC
 """
 
     return safe_send_mail(subject, plain_text, user.email, html_content, 'welcome')
@@ -254,21 +351,12 @@ def send_password_reset_email(user, request=None):
         expires_at=timezone.now() + timedelta(minutes=15)
     )
     
-    reset_url = f"{settings.FRONTEND_URL}/reset-password/?token={raw_token}"
+    reset_url = f"{_action_base_url()}/reset-password/?token={raw_token}"
     subject = "Reset your WOC password"
     name = user.first_name or "Student"
     
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head><meta charset="utf-8"></head>
-    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F6F4EE; margin: 0; padding: 40px 20px;">
-      <div style="max-width: 560px; margin: 0 auto; background: #FFFFFF; border-radius: 8px; border: 1px solid #E8E5DF; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
-        <div style="background-color: #AB0C2F; padding: 28px 32px; color: #FFFFFF;">
-          <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">THE WOC</h1>
-          <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.85; letter-spacing: 0.05em;">WIND OF CHANGE</p>
-        </div>
-        <div style="padding: 32px; color: #2B2A27; line-height: 1.6;">
+    html_content = _build_email_html(
+        body_html=f"""
           <h2 style="margin-top: 0; font-size: 20px; color: #1D1C1A;">Password Reset Request</h2>
           <p>Hello {name},</p>
           <p>We received a request to reset the password for your <strong>THE WOC</strong> account. Click the button below to choose a new password:</p>
@@ -277,13 +365,9 @@ def send_password_reset_email(user, request=None):
           </div>
           <p style="font-size: 13px; color: #6D695F;">For your security, this password reset link will expire in <strong>15 minutes</strong> and can only be used once.</p>
           <p style="font-size: 13px; color: #6D695F; word-break: break-all;">If the button above does not work, copy and paste this link into your browser:<br><a href="{reset_url}" style="color: #AB0C2F;">{reset_url}</a></p>
-          <hr style="border: none; border-top: 1px solid #EAE7E1; margin: 24px 0;" />
-          <p style="font-size: 12px; color: #8C887E; margin: 0;">If you did not request a password reset, you can safely ignore this email. Your current password remains unchanged.</p>
-        </div>
-      </div>
-    </body>
-    </html>
-    """
+        """,
+        footer_note="If you did not request a password reset, you can safely ignore this email. Your current password remains unchanged.",
+    )
     
     plain_text = f"""Hello {name},
 
@@ -304,19 +388,11 @@ def send_registration_confirmation_email(user, program, record):
     """Sends a branded confirmation email when a student registers for a program."""
     name = user.first_name or "Student"
     subject = f"Registration Confirmed: {program.title} | THE WOC"
-    dashboard_url = f"{settings.FRONTEND_URL}/dashboard/"
+    dashboard_url = f"{_brand_website_url()}/dashboard/"
     
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head><meta charset="utf-8"></head>
-    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F6F4EE; margin: 0; padding: 40px 20px;">
-      <div style="max-width: 580px; margin: 0 auto; background: #FFFFFF; border-radius: 8px; border: 1px solid #E8E5DF; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
-        <div style="background-color: #AB0C2F; padding: 28px 32px; color: #FFFFFF;">
-          <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">THE WOC</h1>
-          <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.85; letter-spacing: 0.05em;">REGISTRATION CONFIRMATION</p>
-        </div>
-        <div style="padding: 32px; color: #2B2A27; line-height: 1.6;">
+    html_content = _build_email_html(
+        header_subtitle="REGISTRATION CONFIRMATION",
+        body_html=f"""
           <h2 style="margin-top: 0; font-size: 20px; color: #1D1C1A;">You are registered, {name}!</h2>
           <p>We received your registration for <strong>{program.title}</strong>. Your application details have been saved in your WOC student profile.</p>
           <div style="background-color: #F9F8F5; border: 1px solid #EAE7E1; border-radius: 6px; padding: 18px 22px; margin: 24px 0;">
@@ -330,13 +406,8 @@ def send_registration_confirmation_email(user, program, record):
             <a href="{dashboard_url}" style="background-color: #AB0C2F; color: #FFFFFF; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block;">View in My Dashboard</a>
           </div>
           <p style="font-size: 13px; color: #6D695F;">You can review your registration status, learning progress, and certificates anytime through your dashboard.</p>
-          <hr style="border: none; border-top: 1px solid #EAE7E1; margin: 24px 0;" />
-          <p style="font-size: 12px; color: #8C887E; margin: 0;">BE THE CHANGE. BUILD YOUR FUTURE. — THE WOC Team</p>
-        </div>
-      </div>
-    </body>
-    </html>
-    """
+        """,
+    )
     
     plain_text = f"""Hello {name},
 
@@ -358,19 +429,11 @@ def send_status_update_email(user, program, status):
     name = user.first_name or "Student"
     status_label = status.replace('_', ' ').capitalize()
     subject = f"Application Update: {program.title} is {status_label} | THE WOC"
-    dashboard_url = f"{settings.FRONTEND_URL}/dashboard/"
+    dashboard_url = f"{_brand_website_url()}/dashboard/"
     
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head><meta charset="utf-8"></head>
-    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F6F4EE; margin: 0; padding: 40px 20px;">
-      <div style="max-width: 580px; margin: 0 auto; background: #FFFFFF; border-radius: 8px; border: 1px solid #E8E5DF; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
-        <div style="background-color: #AB0C2F; padding: 28px 32px; color: #FFFFFF;">
-          <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">THE WOC</h1>
-          <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.85; letter-spacing: 0.05em;">APPLICATION STATUS UPDATE</p>
-        </div>
-        <div style="padding: 32px; color: #2B2A27; line-height: 1.6;">
+    html_content = _build_email_html(
+        header_subtitle="APPLICATION STATUS UPDATE",
+        body_html=f"""
           <h2 style="margin-top: 0; font-size: 20px; color: #1D1C1A;">Hello {name},</h2>
           <p>The status of your registration for <strong>{program.title}</strong> has been updated to:</p>
           <div style="background-color: #F9F8F5; border-left: 4px solid #AB0C2F; border-radius: 4px; padding: 14px 18px; margin: 20px 0;">
@@ -380,13 +443,8 @@ def send_status_update_email(user, program, status):
           <div style="margin: 28px 0;">
             <a href="{dashboard_url}" style="background-color: #AB0C2F; color: #FFFFFF; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block;">Check Dashboard</a>
           </div>
-          <hr style="border: none; border-top: 1px solid #EAE7E1; margin: 24px 0;" />
-          <p style="font-size: 12px; color: #8C887E; margin: 0;">BE THE CHANGE. BUILD YOUR FUTURE. — THE WOC Team</p>
-        </div>
-      </div>
-    </body>
-    </html>
-    """
+        """,
+    )
     
     plain_text = f"""Hello {name},
 
@@ -754,6 +812,7 @@ def handle_google_user(google_info, link_password=None, current_user=None):
             extra_data=google_info
         )
         send_welcome_email(user)
+        create_in_app_notification(user, 'Welcome to THE WOC! Your account is ready — explore courses, events and opportunities.')
         return user, 'created'
 
 

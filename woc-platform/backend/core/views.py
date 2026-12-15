@@ -147,7 +147,8 @@ def register(request):
     AuthAuditLog.objects.create(user=u,event_type=organization_kind+'_onboarding_requested',metadata={'organization_id':str(org.pk),'source':'registration'})
  except IntegrityError: return Response({'error':'An account already exists with this email.'},status=400)
  if not (settings.EMAIL_VERIFICATION_REQUIRED or settings.EMAIL_SIGNUP_OTP_REQUIRED):
-  create_in_app_notification(u,'Welcome to WOC. Your account is ready. Sign in with your email and password.')
+  create_in_app_notification(u,'Welcome to THE WOC! Your account is ready — explore courses, events and opportunities.')
+  send_welcome_email(u)
   log_auth_event(u,'registered',request)
   return Response({'message':'Account created. You can now sign in with your email and password.','requires_email_verification':False},status=201)
  log_auth_event(u,'registered',request)
@@ -174,6 +175,7 @@ def verify(request):
  p.email_verified_at=timezone.now()
  p.save()
  log_auth_event(p.user,'email_verified',request)
+ create_in_app_notification(p.user,'Welcome to THE WOC! Your account is ready — explore courses, events and opportunities.')
  send_welcome_email(p.user)
  return Response({'message':'Email verified successfully. You can now sign in.','email':p.user.email})
 
@@ -371,13 +373,16 @@ def verify_email_otp_view(request):
   u=challenge.user or User.objects.filter(email=challenge.email).first()
   if not u or not hasattr(u,'profile'):
    return Response({'error':'Account not found.'},status=404)
+  was_verified=bool(u.profile.email_verified)
   u.profile.email_verified=True
   u.profile.email_verified_at=timezone.now()
   u.profile.save(update_fields=['email_verified','email_verified_at'])
   challenge.consumed_at=timezone.now()
   challenge.save(update_fields=['consumed_at'])
   log_auth_event(u,'email_verified',request,metadata={'method':'otp'})
- send_welcome_email(u)
+ if not was_verified:
+  create_in_app_notification(u,'Welcome to THE WOC! Your account is ready — explore courses, events and opportunities.')
+  send_welcome_email(u)
  return Response({'message':'Email verified successfully.','email':u.email,'email_verified':True},status=200)
 
 
@@ -489,7 +494,10 @@ def sign_in(request):
  signup_requires_verification=AuthAuditLog.objects.filter(user=u,event_type='signup_email_otp_required').exists()
  if not hasattr(u,'profile') or ((settings.EMAIL_VERIFICATION_REQUIRED or signup_requires_verification) and not u.profile.email_verified and not local_admin):
   log_auth_event(u,'login_blocked_unverified',request)
-  return Response({'error':'Verify your email first.'},status=403)
+  payload={'error':'Verify your email first.'}
+  if hasattr(u,'profile') and u.email:
+   payload.update({'requires_email_verification':True,'verification_method':'otp','email':u.email})
+  return Response(payload,status=403)
  device=None
  if u.is_staff and not local_admin:
   from django_otp.plugins.otp_totp.models import TOTPDevice

@@ -284,6 +284,8 @@
 
 /* Equal mobile banner frames and uninterrupted logo belts after touch/focus. */
 @media(min-width:1025px){.home-header~main>.hero{min-height:760px}}
+@media(min-width:861px){.home-header~main.woc-motion-home>.hero .hero-content{padding-top:calc(155px + 10mm);padding-bottom:110px}}
+@media(min-width:601px) and (max-width:860px){.home-header~main.woc-motion-home>.hero .hero-content{padding-top:calc(150px + 10mm);padding-bottom:110px}}
 @media(max-width:600px){
  .woc-motion-home .home-hero-media{aspect-ratio:16/11.5}
  .woc-motion-home .hero-mobile-image{object-fit:cover;object-position:center}
@@ -946,3 +948,17 @@ main.section:not(.woc-motion-home):not(.auth-page):not(.dashboard):not(.organiza
     translate: -10.92% 0;
   }
 }
+
+/* Comfortable sidebar legibility across College, Company and Super Admin workspaces. */
+.organization-shell .dashboard-nav>.eyebrow,
+.college-workspace .dashboard-nav .eyebrow,
+.company-workspace .dashboard-nav .eyebrow,
+.admin-workspace .dashboard-nav .eyebrow{font-size:13px;line-height:1.4;letter-spacing:.12em;margin:0 12px 18px}
+.organization-shell .dashboard-nav button,
+.organization-shell .dashboard-nav>a,
+.college-workspace .dashboard-nav button,
+.company-workspace .dashboard-nav button,
+.admin-workspace .dashboard-nav button{font-size:15.5px;line-height:1.45;font-weight:500;padding:13px 14px;gap:11px}
+.organization-shell .dashboard-nav button svg{width:19px;height:19px}
+@media(min-width:801px){.organization-shell .dashboard,.admin-workspace{grid-template-columns:268px minmax(0,1fr)}}
+@media(max-width:800px){.organization-shell .dashboard-nav button,.organization-shell .dashboard-nav>a,.college-workspace .dashboard-nav button,.company-workspace .dashboard-nav button,.admin-workspace .dashboard-nav button{font-size:14px;padding:11px 12px}}

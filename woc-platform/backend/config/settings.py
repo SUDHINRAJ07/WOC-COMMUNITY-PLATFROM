@@ -79,8 +79,9 @@ EMAIL_HOST_PASSWORD=os.getenv('EMAIL_HOST_PASSWORD','')
 EMAIL_USE_TLS=os.getenv('EMAIL_USE_TLS','true').lower()=='true'
 EMAIL_USE_SSL=os.getenv('EMAIL_USE_SSL','false').lower()=='true'
 EMAIL_TIMEOUT=int(os.getenv('EMAIL_TIMEOUT',10))
-DEFAULT_FROM_EMAIL=os.getenv('DEFAULT_FROM_EMAIL','THE WOC <noreply@woc.org>')
+DEFAULT_FROM_EMAIL=os.getenv('DEFAULT_FROM_EMAIL','THE WOC <thewoccommunity@gmail.com>')
 FRONTEND_URL=os.getenv('FRONTEND_URL','http://localhost:4317')
+PUBLIC_WEBSITE_URL=os.getenv('PUBLIC_WEBSITE_URL','https://thewoc.org').rstrip('/')
 SMS_PROVIDER=os.getenv('SMS_PROVIDER','ninzasms')
 WOC_LOCAL_SCREEN_OTP=os.getenv('WOC_LOCAL_SCREEN_OTP','false').lower()=='true'
 EMAIL_VERIFICATION_REQUIRED=os.getenv('EMAIL_VERIFICATION_REQUIRED','false').lower()=='true'
