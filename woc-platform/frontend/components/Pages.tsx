@@ -576,7 +576,7 @@ export function Auth({mode,registrationRole}:{mode:string;registrationRole?:'col
  const [error,setError]=useState(''),[success,setSuccess]=useState(''),[verification,setVerification]=useState(''),[busy,setBusy]=useState(false);
 
  const [requiresVerification,setRequiresVerification]=useState(true);
- const [signupOtp,setSignupOtp]=useState<{email:string;password:string;challenge:string;failed:boolean}|null>(null);
+ const [signupOtp,setSignupOtp]=useState<{email:string;password:string;challenge:string;failed:boolean;cooldown?:number}|null>(null);
 
  const [resendEmail,setResendEmail]=useState(''),[resendMsg,setResendMsg]=useState(''),[resendError,setResendError]=useState(''),[resendCooldown,setResendCooldown]=useState(0),[resendBusy,setResendBusy]=useState(false);
 
@@ -772,7 +772,7 @@ export function Auth({mode,registrationRole}:{mode:string;registrationRole?:'col
      const signedIn=await api('/login/','POST',{email:data.email,password:data.password});
      setUser(signedIn.user);window.location.href='/dashboard/?tab=profile';return;
     }
-    if(d.requires_email_verification && d.verification_method==='otp')setSignupOtp({email:data.email,password:data.password,challenge:d.challenge_id||'',failed:d.delivery_status==='failed'});
+    if(d.requires_email_verification && d.verification_method==='otp')setSignupOtp({email:data.email,password:data.password,challenge:d.challenge_id||'',failed:d.delivery_status==='failed',cooldown:typeof d.cooldown_seconds==='number'?d.cooldown_seconds:undefined});
     setSuccess(d.message);
 
     setRequiresVerification(d.requires_email_verification!==false);
@@ -1241,7 +1241,7 @@ export function Auth({mode,registrationRole}:{mode:string;registrationRole?:'col
 
    {error&&mode!=='verify'&&mode!=='forgot-password'&&mode!=='reset-password'&&<p className="form-error" role="alert">{error}</p>}
 
-   {signupOtp&&(mode==='register'||mode==='login')&&<SignupEmailOtp key={signupOtp.email} email={signupOtp.email} initialChallenge={signupOtp.challenge} deliveryFailed={signupOtp.failed} onVerified={async()=>{const signedIn=await api('/login/','POST',{email:signupOtp.email,password:signupOtp.password});setUser(signedIn.user);setSignupOtp(null);if(!registrationRole&&mode==='register')window.location.href='/dashboard/?tab=profile';else await redirectAfterAuthentication()}}/>}
+   {signupOtp&&(mode==='register'||mode==='login')&&<SignupEmailOtp key={`${signupOtp.email}:${signupOtp.challenge}`} email={signupOtp.email} initialChallenge={signupOtp.challenge} deliveryFailed={signupOtp.failed} initialCooldown={signupOtp.cooldown} onVerified={async()=>{const signedIn=await api('/login/','POST',{email:signupOtp.email,password:signupOtp.password});setUser(signedIn.user);setSignupOtp(null);if(!registrationRole&&mode==='register')window.location.href='/dashboard/?tab=profile';else await redirectAfterAuthentication()}}/>}
    {success&&mode==='register'&&!signupOtp&&(
 
     <div className="success-box" role="status" style={{marginTop:'16px'}}>

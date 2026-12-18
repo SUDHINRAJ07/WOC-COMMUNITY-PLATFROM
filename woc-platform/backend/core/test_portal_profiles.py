@@ -92,7 +92,7 @@ class PortalProfileTests(TestCase):
         self.assertEqual(self.client.post('/api/student/profile/files/resume/', {'file':self.pdf()}).status_code, 403)
 
 
-    @override_settings(EMAIL_VERIFICATION_REQUIRED=False)
+    @override_settings(EMAIL_VERIFICATION_REQUIRED=False,EMAIL_SIGNUP_OTP_REQUIRED=False)
     def test_college_account_and_organization_register_together(self):
         self.client.logout()
         response=self.client.post('/api/register/',{'name':'College Administrator','age':30,'email':'new-college@example.com','password':'StrongCampus!2026','terms':True,'organization_kind':'college','organization':{'name':'New Campus','city':'Chennai','website':'https://college.example.com','contact_email':'office@college.example.com','contact_phone':'1234567890','registration_reference':'COL-123'}},content_type='application/json')
@@ -105,14 +105,14 @@ class PortalProfileTests(TestCase):
         self.client.force_login(user)
         self.assertEqual(self.client.get('/api/access/').json()['dashboard_url'],'/onboarding/')
 
-    @override_settings(EMAIL_VERIFICATION_REQUIRED=False)
+    @override_settings(EMAIL_VERIFICATION_REQUIRED=False,EMAIL_SIGNUP_OTP_REQUIRED=False)
     def test_company_registration_validation_prevents_orphan_account(self):
         self.client.logout()
         response=self.client.post('/api/register/',{'name':'Company Administrator','age':30,'email':'invalid-company@example.com','password':'StrongCampus!2026','terms':True,'organization_kind':'company','organization':{'name':'Company with invalid PIN','contact_email':'office@example.com','pin_code':'BAD'}},content_type='application/json')
         self.assertEqual(response.status_code,400)
         self.assertFalse(User.objects.filter(username='invalid-company@example.com').exists())
 
-    @override_settings(EMAIL_VERIFICATION_REQUIRED=False)
+    @override_settings(EMAIL_VERIFICATION_REQUIRED=False,EMAIL_SIGNUP_OTP_REQUIRED=False)
     def test_company_account_is_pending_without_privilege_escalation(self):
         self.client.logout()
         response=self.client.post('/api/register/',{'name':'Company Administrator','age':30,'email':'new-company@example.com','password':'StrongCampus!2026','terms':True,'organization_kind':'company','organization':{'name':'New Company','website':'https://company.example.com','contact_email':'office@company.example.com','industry':'Technology'}},content_type='application/json')
@@ -125,7 +125,7 @@ class PortalProfileTests(TestCase):
         self.assertEqual(self.client.get('/api/company/dashboard/').status_code,403)
 
 
-    @override_settings(EMAIL_VERIFICATION_REQUIRED=False)
+    @override_settings(EMAIL_VERIFICATION_REQUIRED=False,EMAIL_SIGNUP_OTP_REQUIRED=False)
     def test_new_company_fields_save_without_fabricating_age(self):
         self.client.logout()
         response=self.client.post('/api/register/',{'name':'Recruiter Name','email':'hr@new-business.example','password':'StrongBusiness!2026','confirm_password':'StrongBusiness!2026','terms':True,'organization_kind':'company','organization':{'name':'Registered Business','company_type':'Private Limited','industry':'IT','company_size':'11-50','registration_reference':'REG-123','cin':'U12345TN2020PTC123456','address':'Chennai office','state':'Tamil Nadu','city':'Chennai','pin_code':'600001','contact_person':'Recruiter Name','designation':'HR Manager','contact_email':'hr@new-business.example','contact_phone':'9876543210'}},content_type='application/json')
@@ -139,7 +139,7 @@ class PortalProfileTests(TestCase):
         self.assertIsNone(user.profile.age)
         self.assertEqual(company.approval_status,'pending')
 
-    @override_settings(EMAIL_VERIFICATION_REQUIRED=False)
+    @override_settings(EMAIL_VERIFICATION_REQUIRED=False,EMAIL_SIGNUP_OTP_REQUIRED=False)
     def test_company_confirmation_mismatch_does_not_create_account(self):
         self.client.logout()
         response=self.client.post('/api/register/',{'name':'Recruiter','email':'mismatch@example.com','password':'StrongBusiness!2026','confirm_password':'DifferentPassword!2026','terms':True,'organization_kind':'company'},content_type='application/json')

@@ -2,8 +2,8 @@
 import {useEffect,useState} from 'react';
 import {api} from '@/lib/api';
 
-export function SignupEmailOtp({email,initialChallenge,deliveryFailed,onVerified}:{email:string;initialChallenge:string;deliveryFailed:boolean;onVerified:()=>Promise<void>}){
- const [challenge,setChallenge]=useState(initialChallenge),[otp,setOtp]=useState(''),[cooldown,setCooldown]=useState(deliveryFailed?0:60),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(deliveryFailed?'Enter your 6-digit code or click Resend code to send a fresh code to your inbox or spam folder.':'Check your inbox and spam folder. Your code expires in 5 minutes.');
+export function SignupEmailOtp({email,initialChallenge,deliveryFailed,initialCooldown,onVerified}:{email:string;initialChallenge:string;deliveryFailed:boolean;initialCooldown?:number;onVerified:()=>Promise<void>}){
+ const [challenge,setChallenge]=useState(initialChallenge),[otp,setOtp]=useState(''),[cooldown,setCooldown]=useState(typeof initialCooldown==='number'?initialCooldown:(deliveryFailed?0:60)),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(deliveryFailed?'Enter your 6-digit code or click Resend code to send a fresh code to your inbox or spam folder.':'Check your inbox and spam folder. Your code expires in 5 minutes.');
  useEffect(()=>{if(cooldown<=0)return;const timer=setTimeout(()=>setCooldown(c=>c-1),1000);return()=>clearTimeout(timer)},[cooldown]);
  async function resend(){
   setBusy(true);setError('');

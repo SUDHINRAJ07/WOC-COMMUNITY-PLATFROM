@@ -9,6 +9,7 @@ from django.core import signing
 from django.core.validators import validate_email
 from django.conf import settings
 from django.db import transaction,IntegrityError
+from django.db.models import Q
 from django.middleware.csrf import get_token
 from django.views.decorators.csrf import csrf_protect
 from django.utils import timezone
@@ -81,18 +82,66 @@ def user_data(u):
 @permission_classes([AllowAny])
 def csrf(request): return Response({'csrfToken':get_token(request),'mode':'local-backend'})
 
-def deliver_email_verification_otp(user,request):
- email=user.email.strip().lower()
+def deliver_email_verification_otp(user,request,email=None,recipient_name=None):
+ email=(email or (user.email if user else '')).strip().lower()
  otp=generate_secure_otp()
  EmailOTPChallenge.objects.filter(email=email,consumed_at__isnull=True).update(consumed_at=timezone.now())
  challenge=EmailOTPChallenge.objects.create(email=email,otp_hash=make_password(otp),expires_at=timezone.now()+timedelta(minutes=5),ip_address=get_client_ip(request),purpose='verification',user=user)
  try:
-  send_email_otp(email,otp,user=user)
+  if user is not None:
+   send_email_otp(email,otp,user=user)
+  else:
+   send_email_otp(email,otp,recipient_name=recipient_name)
  except MessageDeliveryError:
   challenge.consumed_at=timezone.now();challenge.save(update_fields=['consumed_at'])
   raise
  log_auth_event(user,'email_otp_sent',request,metadata={'email':email})
  return {'challenge_id':str(challenge.id),'expires_in':300}
+
+def _create_account_records(*,email,name,password_hash,age,guardian_consent,institution,organization_kind='',organization_data=None,email_verified=False,email_verified_at=None):
+ """Creates the User, Profile and optional pending organization once signup completes."""
+ u=User(username=email,email=email,password=password_hash,first_name=name)
+ u.save()
+ Profile.objects.create(
+  user=u,
+  age=age,
+  guardian_consent=bool(guardian_consent),
+  institution=str(institution or '')[:200],
+  roles=['student'],
+  auth_provider='local',
+  email_verified=bool(email_verified),
+  email_verified_at=email_verified_at
+ )
+ if organization_kind and organization_data is not None:
+  from .models import Institution,Company,CollegeMembership,CompanyMembership
+  if organization_kind=='college':
+   org=Institution.objects.create(owner=u,**organization_data)
+   CollegeMembership.objects.create(user=u,institution=org,role=CollegeMembership.Role.ADMIN)
+  else:
+   org=Company.objects.create(created_by=u,**organization_data)
+   CompanyMembership.objects.create(user=u,company=org)
+  AuthAuditLog.objects.create(user=u,event_type=organization_kind+'_onboarding_requested',metadata={'organization_id':str(org.pk),'source':'registration'})
+ return u
+
+def _is_incomplete_otp_signup(user):
+ """True only for abandoned local OTP signups that never verified or recorded activity."""
+ if not user or user.is_staff or user.is_superuser or user.last_login is not None:
+  return False
+ p=getattr(user,'profile',None)
+ if not p or p.email_verified or p.email_verified_at is not None or p.phone_verified or p.auth_provider!='local':
+  return False
+ if not AuthAuditLog.objects.filter(user=user,event_type='signup_email_otp_required').exists():
+  return False
+ if AuthAuditLog.objects.filter(user=user,event_type__in=['login_success','email_verified','phone_login','google_auth_created','google_auth_logged_in','google_auth_linked']).exists():
+  return False
+ from .models import Institution,Company,CollegeMembership,CompanyMembership
+ if Record.objects.filter(user=user).exists() or OAuthIdentity.objects.filter(user=user).exists() or Notification.objects.filter(user=user).exists():
+  return False
+ if Institution.objects.filter(owner=user).exists() or Company.objects.filter(created_by=user).exists():
+  return False
+ if CollegeMembership.objects.filter(user=user).exists() or CompanyMembership.objects.filter(user=user).exists():
+  return False
+ return True
 
 @csrf_protect
 @api_view(['POST'])
@@ -116,47 +165,66 @@ def register(request):
  try: validate_password(d.get('password',''))
  except ValidationError as exc: return Response({'error':' '.join(exc.messages)},status=400)
  organization_data=None
- organization_kind=d.get('organization_kind')
+ organization_kind=d.get('organization_kind') or ''
  if organization_kind:
   if organization_kind not in ['college','company'] or (age is not None and age<18):
    return Response({'error':'Choose College or Company and an administrator aged 18 or above.'},status=400)
   from .organization_serializers import CollegeOnboardingSerializer,CompanyOnboardingSerializer
   serializer=(CollegeOnboardingSerializer if organization_kind=='college' else CompanyOnboardingSerializer)(data=d.get('organization',{}))
   serializer.is_valid(raise_exception=True)
-  organization_data=serializer.validated_data
+  organization_data=dict(serializer.validated_data)
+ password_hash=make_password(d['password'])
+ institution=str(d.get('institution',''))[:200]
+ guardian_consent=bool(d.get('guardian_consent'))
+ otp_required=bool(settings.EMAIL_VERIFICATION_REQUIRED or settings.EMAIL_SIGNUP_OTP_REQUIRED)
  try:
   with transaction.atomic():
-   u=User.objects.create_user(email,email,d['password'],first_name=name)
-   Profile.objects.create(
-    user=u,
-    age=age,
-    guardian_consent=bool(d.get('guardian_consent')),
-    institution=str(d.get('institution',''))[:200],
-    roles=['student'],
-    auth_provider='local',
-    email_verified=False
-   )
-   if organization_data is not None:
-    from .models import Institution,Company,CollegeMembership,CompanyMembership
-    if organization_kind=='college':
-     org=Institution.objects.create(owner=u,**organization_data)
-     CollegeMembership.objects.create(user=u,institution=org,role=CollegeMembership.Role.ADMIN)
+   existing=User.objects.select_for_update().filter(Q(email__iexact=email)|Q(username__iexact=email)).first()
+   if existing:
+    if _is_incomplete_otp_signup(existing):
+     EmailOTPChallenge.objects.filter(user=existing).update(user=None)
+     existing.delete()
     else:
-     org=Company.objects.create(created_by=u,**organization_data)
-     CompanyMembership.objects.create(user=u,company=org)
-    AuthAuditLog.objects.create(user=u,event_type=organization_kind+'_onboarding_requested',metadata={'organization_id':str(org.pk),'source':'registration'})
+     return Response({'error':'An account already exists with this email.'},status=400)
+   if not otp_required:
+    PendingEmailSignup.objects.filter(email=email).delete()
+    u=_create_account_records(
+     email=email,name=name,password_hash=password_hash,age=age,
+     guardian_consent=guardian_consent,institution=institution,
+     organization_kind=organization_kind,organization_data=organization_data,
+     email_verified=False,email_verified_at=None
+    )
+   else:
+    PendingEmailSignup.objects.update_or_create(
+     email=email,
+     defaults={
+      'name':name,
+      'password_hash':password_hash,
+      'age':age,
+      'guardian_consent':guardian_consent,
+      'institution':institution,
+      'organization_kind':organization_kind,
+      'organization_data':organization_data or {},
+     }
+    )
  except IntegrityError: return Response({'error':'An account already exists with this email.'},status=400)
- if not (settings.EMAIL_VERIFICATION_REQUIRED or settings.EMAIL_SIGNUP_OTP_REQUIRED):
+ if not otp_required:
   create_in_app_notification(u,'Welcome to THE WOC! Your account is ready — explore courses, events and opportunities.')
   send_welcome_email(u)
   log_auth_event(u,'registered',request)
   return Response({'message':'Account created. You can now sign in with your email and password.','requires_email_verification':False},status=201)
- log_auth_event(u,'registered',request)
- log_auth_event(u,'signup_email_otp_required',request)
- try: result=deliver_email_verification_otp(u,request)
+ log_auth_event(None,'signup_email_otp_required',request,metadata={'email':email})
+ now=timezone.now()
+ recent=EmailOTPChallenge.objects.filter(email=email,created_at__gte=now-timedelta(seconds=60)).order_by('-created_at').first()
+ if recent:
+  cooldown_left=max(1,60-int((now-recent.created_at).total_seconds()))
+  if recent.consumed_at is None and recent.expires_at>now and recent.attempts<5:
+   return Response({'message':'Verification code already sent. Enter the 6-digit code sent to your email.','requires_email_verification':True,'verification_method':'otp','challenge_id':str(recent.id),'expires_in':max(1,int((recent.expires_at-now).total_seconds())),'cooldown_seconds':cooldown_left},status=201)
+  return Response({'message':'Verify your email to finish creating your account.','requires_email_verification':True,'delivery_status':'failed','delivery_error':f'Please wait {cooldown_left} seconds and click Resend code for a new verification code.','verification_method':'otp','cooldown_seconds':cooldown_left},status=201)
+ try: result=deliver_email_verification_otp(None,request,email=email,recipient_name=name)
  except MessageDeliveryError:
-  return Response({'message':'Account created. Verify your email to continue.','requires_email_verification':True,'delivery_status':'failed','delivery_error':'Your verification email could not be sent. Check your address and try sending a new code.','verification_method':'otp'},status=201)
- return Response({'message':'Account created. Enter the code sent to your email.','requires_email_verification':True,'verification_method':'otp',**result},status=201)
+  return Response({'message':'Verify your email to finish creating your account.','requires_email_verification':True,'delivery_status':'failed','delivery_error':'Your verification email could not be sent. Check your address and try sending a new code.','verification_method':'otp'},status=201)
+ return Response({'message':'Enter the 6-digit code sent to your email to finish creating your account.','requires_email_verification':True,'verification_method':'otp',**result},status=201)
 
 @csrf_protect
 @api_view(['POST'])
@@ -308,6 +376,7 @@ def _phone_challenge_error(challenge, otp, purpose, user=None):
 @throttle_classes([OTPRateThrottle,UserRateThrottle])
 def send_email_otp_view(request):
  raw_email=str(request.data.get('email','')).strip().lower()
+ pending=None
  if request.user.is_authenticated:
   email=(request.user.email or '').strip().lower()
   if raw_email and raw_email!=email:
@@ -321,14 +390,16 @@ def send_email_otp_view(request):
    return Response({'error':'Enter a valid email address.'},status=400)
   u=User.objects.filter(email=email).first()
   if not u or not hasattr(u,'profile'):
-   return Response({'message':'If an unverified account exists with this email, a 6-digit verification code has been sent.','expires_in':300},status=200)
- if hasattr(u,'profile') and u.profile.email_verified:
+   pending=PendingEmailSignup.objects.filter(email=email).first()
+   if not pending:
+    return Response({'message':'If an unverified account exists with this email, a 6-digit verification code has been sent.','expires_in':300},status=200)
+ if u and hasattr(u,'profile') and u.profile.email_verified:
   if request.user.is_authenticated:
    return Response({'error':'Your email address is already verified.'},status=400)
   return Response({'message':'If an unverified account exists with this email, a 6-digit verification code has been sent.','expires_in':300},status=200)
  if EmailOTPChallenge.objects.filter(email=email,created_at__gte=timezone.now()-timedelta(seconds=60)).exists():
   return Response({'error':'Please wait 60 seconds before requesting another email OTP.'},status=429)
- try: result=deliver_email_verification_otp(u,request)
+ try: result=deliver_email_verification_otp(u,request,email=email,recipient_name=pending.name if pending else None)
  except MessageDeliveryError:
   return Response({'error':'Your verification email could not be sent. Check your address and try again shortly.'},status=503)
  return Response({'message':'A 6-digit verification code has been sent to your email address.',**result},status=200)
@@ -370,15 +441,41 @@ def verify_email_otp_view(request):
    challenge.attempts+=1;challenge.save(update_fields=['attempts'])
    msg=f'Incorrect OTP. {max(0,5-challenge.attempts)} attempt(s) remaining.' if challenge.attempts<5 else 'Maximum verification attempts exceeded. Please request a new OTP.'
    return Response({'error':msg},status=400)
-  u=challenge.user or User.objects.filter(email=challenge.email).first()
-  if not u or not hasattr(u,'profile'):
-   return Response({'error':'Account not found.'},status=404)
-  was_verified=bool(u.profile.email_verified)
-  u.profile.email_verified=True
-  u.profile.email_verified_at=timezone.now()
-  u.profile.save(update_fields=['email_verified','email_verified_at'])
-  challenge.consumed_at=timezone.now()
-  challenge.save(update_fields=['consumed_at'])
+  now=timezone.now()
+  u=challenge.user or User.objects.filter(email__iexact=challenge.email).first()
+  was_verified=False
+  created_from_pending=False
+  if u:
+   if not hasattr(u,'profile'):
+    return Response({'error':'Account not found.'},status=404)
+   was_verified=bool(u.profile.email_verified)
+   u.profile.email_verified=True
+   u.profile.email_verified_at=now
+   u.profile.save(update_fields=['email_verified','email_verified_at'])
+   PendingEmailSignup.objects.filter(email=challenge.email).delete()
+  else:
+   pending=PendingEmailSignup.objects.select_for_update().filter(email=challenge.email).first()
+   if not pending:
+    return Response({'error':'Account registration not found. Please create your account again.'},status=404)
+   u=_create_account_records(
+    email=pending.email,
+    name=pending.name,
+    password_hash=pending.password_hash,
+    age=pending.age,
+    guardian_consent=pending.guardian_consent,
+    institution=pending.institution,
+    organization_kind=pending.organization_kind,
+    organization_data=pending.organization_data,
+    email_verified=True,
+    email_verified_at=now
+   )
+   pending.delete()
+   created_from_pending=True
+   log_auth_event(u,'registered',request)
+  if created_from_pending:
+   challenge.user=u
+  challenge.consumed_at=now
+  challenge.save(update_fields=['user','consumed_at'] if created_from_pending else ['consumed_at'])
   log_auth_event(u,'email_verified',request,metadata={'method':'otp'})
  if not was_verified:
   create_in_app_notification(u,'Welcome to THE WOC! Your account is ready — explore courses, events and opportunities.')
@@ -482,6 +579,10 @@ def sign_in(request):
  identity=candidates.first() if candidates.count()==1 else None
  u=authenticate(username=identity.username,password=password) if identity else None
  if not u:
+  pending=PendingEmailSignup.objects.filter(email__iexact=email).first()
+  if pending and check_password(password,pending.password_hash):
+   log_auth_event(None,'login_blocked_unverified',request,metadata={'email':pending.email})
+   return Response({'error':'Verify your email first.','requires_email_verification':True,'verification_method':'otp','email':pending.email},status=403)
   log_auth_event(None,'login_failed',request,metadata={'email':email})
   return Response({'error':'Username/email or password is incorrect.'},status=400)
  # Explicitly enabled local preview mode; never applies over a proxy or in production.

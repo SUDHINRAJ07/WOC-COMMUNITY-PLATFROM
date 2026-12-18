@@ -169,6 +169,20 @@ class EmailOTPChallenge(models.Model):
  purpose=models.CharField(max_length=20,default='verification')
  user=models.ForeignKey(User,null=True,blank=True,on_delete=models.CASCADE)
 
+class PendingEmailSignup(models.Model):
+ """Stores unverified email-OTP registrations until OTP verification creates the user."""
+ id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+ email=models.EmailField(max_length=254,unique=True)
+ name=models.CharField(max_length=150)
+ password_hash=models.CharField(max_length=128)
+ age=models.PositiveIntegerField(null=True,blank=True)
+ guardian_consent=models.BooleanField(default=False)
+ institution=models.CharField(max_length=200,blank=True)
+ organization_kind=models.CharField(max_length=20,blank=True)
+ organization_data=models.JSONField(default=dict,blank=True)
+ created_at=models.DateTimeField(auto_now_add=True)
+ updated_at=models.DateTimeField(auto_now=True)
+
 class PasswordResetToken(models.Model):
  id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
  user=models.ForeignKey(User,on_delete=models.CASCADE,related_name='password_reset_tokens')

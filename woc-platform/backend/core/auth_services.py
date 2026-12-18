@@ -194,9 +194,10 @@ If you did not create an account on THE WOC, please ignore this email.
         raise MessageDeliveryError('Your verification email could not be sent. Please try resending it shortly.')
     return verify_url
 
-def send_email_otp(email, otp, user=None):
+def send_email_otp(email, otp, user=None, recipient_name=None):
     """Sends a branded 6-digit email verification OTP via configured SMTP."""
-    name = (user.first_name if user and user.first_name else None) or "Student"
+    raw_name = (user.first_name if user and user.first_name else recipient_name) or "Student"
+    name = html.escape(str(raw_name).strip() or "Student")
     subject = "Your THE WOC Email Verification Code"
 
     html_content = _build_email_html(
@@ -813,6 +814,9 @@ def handle_google_user(google_info, link_password=None, current_user=None):
         )
         send_welcome_email(user)
         create_in_app_notification(user, 'Welcome to THE WOC! Your account is ready — explore courses, events and opportunities.')
+        from .models import PendingEmailSignup, EmailOTPChallenge
+        PendingEmailSignup.objects.filter(email=email).delete()
+        EmailOTPChallenge.objects.filter(email=email, consumed_at__isnull=True).update(consumed_at=timezone.now())
         return user, 'created'
 
 

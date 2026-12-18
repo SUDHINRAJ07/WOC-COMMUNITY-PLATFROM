@@ -6,7 +6,7 @@ from django.test import LiveServerTestCase, override_settings
 from django.contrib.auth.models import User
 
 
-@override_settings(DEBUG=True,WOC_LOCAL_SCREEN_OTP=True,EMAIL_VERIFICATION_REQUIRED=False)
+@override_settings(DEBUG=True,WOC_LOCAL_SCREEN_OTP=True,EMAIL_VERIFICATION_REQUIRED=False,EMAIL_SIGNUP_OTP_REQUIRED=False)
 class LocalAuthHTTPTests(LiveServerTestCase):
  def test_real_http_email_and_phone_sessions(self):
   browser=build_opener(HTTPCookieProcessor(CookieJar()))

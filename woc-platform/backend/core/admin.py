@@ -1,13 +1,13 @@
 from django.contrib import admin
 from .models import (
  FreedomCompetitionRegistration,HackathonRegistration,Profile,Institution,Program,Record,Certificate,Notification,Enquiry,AuditLog,Match,
- OAuthIdentity,PhoneOTPChallenge,EmailOTPChallenge,PasswordResetToken,AuthAuditLog,EmailDeliveryLog,
+ OAuthIdentity,PhoneOTPChallenge,EmailOTPChallenge,PendingEmailSignup,PasswordResetToken,AuthAuditLog,EmailDeliveryLog,
  Company,CollegeMembership,CompanyMembership,Opportunity,
  TrainingBatch,CampusPlacement,CollegePartnership,
  SavedOpportunity,OpportunityApplicationLog,
  CampusEvent,EventRegistration,StudentClub,ClubMembership,CampusLeadership,CampusAnnouncement
 )
-for model in [Profile,Program,Record,Certificate,Notification,Enquiry,AuditLog,Match,OAuthIdentity,PhoneOTPChallenge,EmailOTPChallenge,PasswordResetToken,AuthAuditLog,EmailDeliveryLog,SavedOpportunity,OpportunityApplicationLog,CampusEvent,EventRegistration,StudentClub,ClubMembership,CampusLeadership,CampusAnnouncement]:
+for model in [Profile,Program,Record,Certificate,Notification,Enquiry,AuditLog,Match,OAuthIdentity,PhoneOTPChallenge,EmailOTPChallenge,PendingEmailSignup,PasswordResetToken,AuthAuditLog,EmailDeliveryLog,SavedOpportunity,OpportunityApplicationLog,CampusEvent,EventRegistration,StudentClub,ClubMembership,CampusLeadership,CampusAnnouncement]:
  try: admin.site.register(model)
  except admin.sites.AlreadyRegistered: pass
 
