@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db import migrations
 
 
-def move_incomplete_otp_users_to_pending(apps, schema_editor):
+def remove_incomplete_otp_users(apps, schema_editor):
     app_label, model_name = settings.AUTH_USER_MODEL.split('.')
     User = apps.get_model(app_label, model_name)
     Profile = apps.get_model('core', 'Profile')
@@ -54,21 +54,11 @@ def move_incomplete_otp_users_to_pending(apps, schema_editor):
         ):
             continue
 
-        PendingEmailSignup.objects.update_or_create(
-            email=email,
-            defaults={
-                'name': (user.first_name or 'Student')[:150],
-                'password_hash': user.password,
-                'age': profile.age,
-                'guardian_consent': bool(profile.guardian_consent),
-                'institution': (profile.institution or '')[:200],
-                'organization_kind': '',
-                'organization_data': {},
-            },
-        )
-        EmailOTPChallenge.objects.filter(user_id=user.id).update(user=None)
+        EmailOTPChallenge.objects.filter(user_id=user.id).delete()
         AuthAuditLog.objects.filter(user_id=user.id).update(user=None)
         user.delete()
+
+    PendingEmailSignup.objects.all().delete()
 
 
 class Migration(migrations.Migration):
@@ -79,5 +69,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(move_incomplete_otp_users_to_pending, migrations.RunPython.noop),
+        migrations.RunPython(remove_incomplete_otp_users, migrations.RunPython.noop),
     ]
