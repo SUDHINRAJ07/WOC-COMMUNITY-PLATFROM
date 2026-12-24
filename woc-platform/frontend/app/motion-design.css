@@ -1093,11 +1093,11 @@ main.section:not(.woc-motion-home):not(.auth-page):not(.dashboard):not(.organiza
  .woc-motion-home>.hero>.hero-overlay{display:block;z-index:1;background:linear-gradient(180deg,rgb(10 8 7 / 2%) 0%,rgb(10 8 7 / 12%) 38%,rgb(10 8 7 / 54%) 66%,rgb(10 8 7 / 78%) 100%)}
 }
 @media(min-width:601px){
- .home-header~main.woc-motion-home>.hero .hero-content .eyebrow{font-size:clamp(15px,1.15vw,18px);margin-bottom:22px}
- .home-header~main.woc-motion-home>.hero .hero-content h1{font-size:clamp(44px,4.7vw,74px);line-height:1.09;max-width:900px}
- .home-header~main.woc-motion-home>.hero .hero-content>div>p:not(.eyebrow){font-size:clamp(15px,1.1vw,16.5px);line-height:1.65;max-width:530px;margin-top:24px}
- .home-header~main.woc-motion-home>.hero .hero-content .actions{margin-top:30px;gap:15px}
- .home-header~main.woc-motion-home>.hero .hero-content .actions .button{min-height:48px;padding:12px 25px;font-size:15.5px}
+ .home-header~main.woc-motion-home>.hero .hero-content .eyebrow{font-size:clamp(16px,1.3vw,20px);margin-bottom:20px}
+ .home-header~main.woc-motion-home>.hero .hero-content h1{font-size:clamp(48px,5.25vw,82px);line-height:1.07;max-width:980px}
+ .home-header~main.woc-motion-home>.hero .hero-content>div>p:not(.eyebrow){font-size:clamp(16.5px,1.25vw,19px);line-height:1.62;max-width:590px;margin-top:22px}
+ .home-header~main.woc-motion-home>.hero .hero-content .actions{margin-top:30px;gap:16px}
+ .home-header~main.woc-motion-home>.hero .hero-content .actions .button{min-height:50px;padding:13px 27px;font-size:16px}
 }
 
 /* Lighter, more translucent glass backdrop across scrolled headers while preserving full y=0 clarity. */
