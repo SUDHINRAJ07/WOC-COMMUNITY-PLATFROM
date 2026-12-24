@@ -370,18 +370,18 @@ export function Home(){
      </div>
     </div>
     <div className="elevate-home-bento">
-     <a href={ELEVATE_COURSES_URL} target="_blank" rel="noopener noreferrer" className="elevate-home-visual" aria-label="Open Elevate courses portal at elevate.courses/courses">
+     <div className="elevate-home-visual">
       <img src="/images/course-ai.webp" alt="Students building AI and technical skills on Elevate" loading="lazy"/>
-      <span className="elevate-home-pill"><span className="elevate-live-dot" aria-hidden="true"/><span>elevate.courses/courses</span><ArrowUpRight size={15} aria-hidden="true"/></span>
-     </a>
+      <span className="elevate-home-pill"><span className="elevate-live-dot" aria-hidden="true"/><span>elevate.courses/courses</span></span>
+     </div>
      <div className="elevate-home-subgrid">
-      <a href={ELEVATE_COURSES_URL} target="_blank" rel="noopener noreferrer" className="elevate-portal-dark-tile elevate-home-dark" aria-label="Explore courses on Elevate">
+      <div className="elevate-portal-dark-tile elevate-home-dark">
        <ElevateBrandMark size={24} tone="light"/>
-       <span className="elevate-portal-dark-link"><span>Explore courses</span><ArrowUpRight size={14} aria-hidden="true"/></span>
-      </a>
-      <a href={ELEVATE_COURSES_URL} target="_blank" rel="noopener noreferrer" className="elevate-home-thumb" aria-label="Data, MVP and Business tracks on Elevate">
+       <span className="elevate-portal-dark-link"><span>Official Partner Hub</span></span>
+      </div>
+      <div className="elevate-home-thumb">
        <img src="/images/course-data.webp" alt="Student studying analytics and business on Elevate" loading="lazy"/>
-      </a>
+      </div>
      </div>
     </div>
    </div>
@@ -747,13 +747,7 @@ function AcademyPartnerPage(){
        ))}
       </div>
 
-      <a
-       href={ELEVATE_COURSES_URL}
-       target="_blank"
-       rel="noopener noreferrer"
-       className="elevate-spotlight-card"
-       aria-label={`Explore ${activeSpot.label} courses on Elevate (elevate.courses/courses)`}
-      >
+      <div className="elevate-spotlight-card">
        <AnimatePresence mode="wait">
         <motion.div
          key={activeSpot.image}
@@ -771,39 +765,25 @@ function AcademyPartnerPage(){
          <span className="elevate-spotlight-tag"><span className="elevate-live-dot" aria-hidden="true"/>{activeSpot.label}</span>
          <strong>{activeSpot.caption}</strong>
         </div>
-        <span className="elevate-spotlight-go" aria-hidden="true"><ArrowUpRight size={17}/></span>
        </div>
-      </a>
+      </div>
 
       <div className="elevate-bento-bottom">
-       <a
-        href={ELEVATE_COURSES_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="elevate-portal-dark-tile"
-        aria-label="Open Elevate official course portal at elevate.courses/courses"
-       >
+       <div className="elevate-portal-dark-tile">
         <ElevateBrandMark size={28} tone="light"/>
         <p>Official learning portal for AI, tech, business &amp; career paths</p>
-        <span className="elevate-portal-dark-link"><span>elevate.courses/courses</span><ArrowUpRight size={15} aria-hidden="true"/></span>
-       </a>
+        <span className="elevate-portal-dark-link"><span>elevate.courses/courses</span></span>
+       </div>
 
-       <a
-        href={ELEVATE_COURSES_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="elevate-mosaic-tile"
-        aria-label="Explore Business, SEO & Communication tracks on Elevate"
-       >
+       <div className="elevate-mosaic-tile">
         <div className="elevate-mosaic-imgs">
          <img src="/images/course-seo.webp" alt="Digital growth & SEO analytics track"/>
          <img src="/images/course-communication.webp" alt="Communication & collaboration workshop"/>
         </div>
         <div className="elevate-mosaic-foot">
          <span>Business, SEO &amp; Growth</span>
-         <ArrowUpRight size={14} aria-hidden="true"/>
         </div>
-       </a>
+       </div>
       </div>
      </div>
     </div>
