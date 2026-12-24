@@ -57,7 +57,7 @@ export default function SectionMotion(){
    }
   }
   const mutations=new MutationObserver(()=>{if(!frame)frame=requestAnimationFrame(scan)});
-  mutations.observe(document.body,{childList:true,subtree:true,characterData:true});
+  mutations.observe(document.body,{childList:true,subtree:true});
   const pointerFine=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
   let pointerFrame=0;
   let pointerTarget:HTMLElement|null=null;
@@ -77,34 +77,43 @@ export default function SectionMotion(){
   const records=new Map<HTMLElement,{elements:HTMLElement[];saved:string[]}>();
   const active=new Set<HTMLElement>();
   let raf=0;
-  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)active.add(entry.target as HTMLElement);else active.delete(entry.target as HTMLElement)});schedule()},{rootMargin:'120px 0px'});
+  let scanFrame=0;
+  let cachedHeight=window.innerHeight;
+  let cachedMobile=window.matchMedia('(max-width:767px)').matches;
+  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)active.add(entry.target as HTMLElement);else active.delete(entry.target as HTMLElement)});schedule()},{rootMargin:'80px 0px'});
   function draw(){
    raf=0;
-   const height=window.innerHeight;
-   const mobile=window.matchMedia('(max-width:767px)').matches;
+   if(active.size===0)return;
+   const height=cachedHeight;
+   const mobile=cachedMobile;
    active.forEach(section=>{
     const record=records.get(section);if(!record)return;
     const rect=section.getBoundingClientRect();
-    const entry=Math.min(1,Math.max(0,(height-rect.top)/(height*.65)));
+    const entry=Math.min(1,Math.max(0,(height-rect.top)/(height*.62)));
     const exit=Math.min(1,Math.max(0,(height*.16-rect.bottom)/(height*.3)));
     const focused=section.contains(document.activeElement);
-    const y=focused?0:(1-entry)*(mobile?30:78)-exit*(mobile?10:24);
-    const scale=focused?1:1-(1-entry)*(mobile?.012:.035)-exit*.008;
-    record.elements.forEach(el=>{el.style.translate=`0 ${y.toFixed(2)}px`;el.style.scale=String(scale);el.style.opacity=String(focused?1:(mobile?.6:.35)+(mobile?.4:.65)*entry-exit*.1)});
+    const y=focused?0:(1-entry)*(mobile?24:64)-exit*(mobile?8:20);
+    const scale=focused?1:1-(1-entry)*(mobile?.01:.028)-exit*.006;
+    const op=focused?1:Math.min(1,Math.max(0,(mobile?.65:.42)+(mobile?.35:.58)*entry-exit*.08));
+    record.elements.forEach(el=>{el.style.transform=`translate3d(0,${y.toFixed(1)}px,0) scale(${scale.toFixed(4)})`;el.style.opacity=op.toFixed(3)});
    });
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
+  const onResize=()=>{cachedHeight=window.innerHeight;cachedMobile=window.matchMedia('(max-width:767px)').matches;schedule()};
   const scan=()=>{
+   scanFrame=0;
    document.querySelectorAll<HTMLElement>('.woc-motion-home>section').forEach(section=>{
     if(records.has(section)||section.matches('.hero,.events-rail-track,.home-careers-fit,.campus-section')||section.querySelector('.events-hscroll,[class*="sticky"]'))return;
     const elements=Array.from(section.children).filter((el):el is HTMLElement=>el instanceof HTMLElement&&!el.matches('svg,script,style'));
+    elements.forEach(el=>{el.style.willChange='transform, opacity'});
     records.set(section,{elements,saved:elements.map(el=>el.getAttribute('style')||'')});
     section.dataset.sectionFlow='scroll';observer.observe(section);
    });schedule();
   };
-  const mutations=new MutationObserver(scan);mutations.observe(document.body,{childList:true,subtree:true});
-  scan();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);document.addEventListener('focusin',schedule);
-  return()=>{observer.disconnect();mutations.disconnect();cancelAnimationFrame(raf);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);document.removeEventListener('focusin',schedule);records.forEach((record,section)=>{delete section.dataset.sectionFlow;record.elements.forEach((el,i)=>{if(record.saved[i])el.setAttribute('style',record.saved[i]);else el.removeAttribute('style')})})};
+  const scheduleScan=()=>{if(!scanFrame)scanFrame=requestAnimationFrame(scan)};
+  const mutations=new MutationObserver(scheduleScan);mutations.observe(document.body,{childList:true,subtree:true});
+  scan();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',onResize,{passive:true});document.addEventListener('focusin',schedule);
+  return()=>{observer.disconnect();mutations.disconnect();cancelAnimationFrame(raf);cancelAnimationFrame(scanFrame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',onResize);document.removeEventListener('focusin',schedule);records.forEach((record,section)=>{delete section.dataset.sectionFlow;record.elements.forEach((el,i)=>{if(record.saved[i])el.setAttribute('style',record.saved[i]);else el.removeAttribute('style')})})};
  },[pathname,reduced]);
  useEffect(()=>{
   if(pathname!=='/'||reduced!==false)return;
@@ -114,24 +123,35 @@ export default function SectionMotion(){
   if(!careers||!campus||!content)return;
   const original=[careers,campus,content].map(el=>el.getAttribute('style'));
   let frame=0;
+  let campusActive=true;
+  let cachedHeight=window.innerHeight;
+  let cachedMobile=window.innerWidth<768;
   campus.dataset.careerTransition='reveal';
+  campus.style.willChange='transform, opacity';
+  content.style.willChange='transform, opacity';
+  careers.style.willChange='transform, opacity';
+  const io=new IntersectionObserver(entries=>{campusActive=entries.some(e=>e.isIntersecting);if(campusActive)schedule()},{rootMargin:'120px 0px'});
+  io.observe(campus);io.observe(careers);
   const draw=()=>{
    frame=0;
-   const h=window.innerHeight,rect=campus.getBoundingClientRect();
-   const mobile=window.innerWidth<768;
+   if(!campusActive)return;
+   const h=cachedHeight,rect=campus.getBoundingClientRect();
+   const mobile=cachedMobile;
    const raw=Math.min(1,Math.max(0,(h-rect.top)/(h*.9)));
    const progress=campus.contains(document.activeElement)?1:raw*raw*(3-2*raw);
-   const inset=(1-progress)*(mobile?12:24);
-   campus.style.clipPath=`inset(${(1-progress)*5}% ${inset}% 0 round ${(1-progress)*40}px)`;
-   content.style.translate=`0 ${(1-progress)*(mobile?36:90)}px`;
-   content.style.opacity=String(.45+.55*progress);
-   careers.style.scale=String(1-progress*.055);
-   careers.style.opacity=String(1-progress*.22);
+   const sCampus=0.94+progress*0.06;
+   campus.style.transform=`scale(${sCampus.toFixed(4)})`;
+   campus.style.borderRadius=`${Math.round((1-progress)*(mobile?18:28))}px`;
+   content.style.transform=`translate3d(0,${((1-progress)*(mobile?28:72)).toFixed(1)}px,0)`;
+   content.style.opacity=(.45+.55*progress).toFixed(3);
+   careers.style.transform=`scale(${(1-progress*.045).toFixed(4)})`;
+   careers.style.opacity=(1-progress*.2).toFixed(3);
    careers.style.transformOrigin='center bottom';
   };
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(draw)};
-  draw();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);document.addEventListener('focusin',schedule);
-  return()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);document.removeEventListener('focusin',schedule);delete campus.dataset.careerTransition;[careers,campus,content].forEach((el,i)=>{if(original[i]===null)el.removeAttribute('style');else el.setAttribute('style',original[i]!)})};
+  const onResize=()=>{cachedHeight=window.innerHeight;cachedMobile=window.innerWidth<768;schedule()};
+  draw();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',onResize,{passive:true});document.addEventListener('focusin',schedule);
+  return()=>{io.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',onResize);document.removeEventListener('focusin',schedule);delete campus.dataset.careerTransition;[careers,campus,content].forEach((el,i)=>{if(original[i]===null)el.removeAttribute('style');else el.setAttribute('style',original[i]!)})};
  },[pathname,reduced]);
  return null;
 }

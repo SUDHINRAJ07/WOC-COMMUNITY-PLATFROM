@@ -29,10 +29,10 @@ export function SmoothScroll() {
     if (reduce || isDashboard || isCoarsePointer) return;
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 0.85,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.2,
+      touchMultiplier: 1.15,
     });
 
     let rafId = 0;
@@ -122,27 +122,33 @@ export function MagneticWrap({
 }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const finePointer = useRef(false);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const x = useSpring(mx, { stiffness: 260, damping: 20, mass: 0.5 });
+  const y = useSpring(my, { stiffness: 260, damping: 20, mass: 0.5 });
+
+  useEffect(() => {
+    finePointer.current = !window.matchMedia('(pointer: coarse)').matches;
+  }, []);
 
   function handleMove(e: React.MouseEvent<HTMLDivElement>) {
-    if (reduce || !ref.current) return;
-    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (reduce || !ref.current || !finePointer.current) return;
     const rect = ref.current.getBoundingClientRect();
-    setPos({
-      x: (e.clientX - (rect.left + rect.width / 2)) * strength,
-      y: (e.clientY - (rect.top + rect.height / 2)) * strength,
-    });
+    mx.set((e.clientX - (rect.left + rect.width / 2)) * strength);
+    my.set((e.clientY - (rect.top + rect.height / 2)) * strength);
   }
 
   return (
     <motion.div
       ref={ref}
       className={className}
-      style={{ display: 'inline-block' }}
+      style={reduce ? { display: 'inline-block' } : { display: 'inline-block', x, y }}
       onMouseMove={handleMove}
-      onMouseLeave={() => setPos({ x: 0, y: 0 })}
-      animate={reduce ? undefined : { x: pos.x, y: pos.y }}
-      transition={{ type: 'spring', stiffness: 260, damping: 20, mass: 0.5 }}
+      onMouseLeave={() => {
+        mx.set(0);
+        my.set(0);
+      }}
     >
       {children}
     </motion.div>
@@ -203,7 +209,7 @@ export function ParallaxHero({
     <motion.div
       ref={ref}
       className={className}
-      style={{ y:reduce?0:y, scale:reduce?1:scale, position: 'absolute', inset: 0, zIndex: -2 }}
+      style={{ y:reduce?0:y, scale:reduce?1:scale, willChange: reduce ? undefined : 'transform', position: 'absolute', inset: 0, zIndex: -2 }}
     >
       {children}
     </motion.div>

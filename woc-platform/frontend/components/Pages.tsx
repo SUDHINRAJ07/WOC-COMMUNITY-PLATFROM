@@ -164,6 +164,7 @@ function getHeroVideoFocusX(time:number){
 export function Home(){
  const [activePathway,setActivePathway]=useState(0);
  const reduce=useReducedMotion();
+ const heroSectionRef=useRef<HTMLElement>(null);
  const heroVideoRef=useRef<HTMLVideoElement>(null);
  const marqueeItems=['WOC Academy','Campus Chapters','Verified Employers','Student Leaders','Skill Projects','Incubation Lab','Campus Events','Sports & Culturals'];
  const campusMarqueeItems=['PSG Tech · Rhythm Fest','CIT · AI Bootcamp','Kumaraguru · CodeSprint','SSN · UI/UX Design Jam','Thiagarajar · Security Lab','Verified Pilot Mentors','Project Guilds','Demo Day 2026'];
@@ -173,10 +174,21 @@ export function Home(){
   v.muted=true;
   v.defaultMuted=true;
   let raf=0;
+  let vfc=0;
   let lastPos='';
+  let vw=v.clientWidth;
+  let vh=v.clientHeight;
+  let inView=true;
+  let introBlocking=document.documentElement.dataset.wocIntro==='playing';
+  const vWithCb=v as HTMLVideoElement&{
+   requestVideoFrameCallback?:(cb:()=>void)=>number;
+   cancelVideoFrameCallback?:(id:number)=>void;
+  };
+  const stopLoop=()=>{
+   if(raf){window.cancelAnimationFrame(raf);raf=0;}
+   if(vfc&&vWithCb.cancelVideoFrameCallback){vWithCb.cancelVideoFrameCallback(vfc);vfc=0;}
+  };
   const applyFocus=()=>{
-   const vw=v.clientWidth;
-   const vh=v.clientHeight;
    if(vw>0&&vh>0){
     const srcAspect=(v.videoWidth||1920)/(v.videoHeight||1080);
     const boxAspect=vw/vh;
@@ -186,29 +198,65 @@ export function Home(){
      const pct=Math.max(0,Math.min(1,(u-visibleFrac*0.5)/(1-visibleFrac)))*100;
      const nextPos=`${pct.toFixed(2)}% 50%`;
      if(nextPos!==lastPos){v.style.objectPosition=nextPos;lastPos=nextPos;}
+     return true;
     }else if(lastPos!==''){
      v.style.objectPosition='';
      lastPos='';
     }
    }
+   return false;
   };
-  if(reduce){v.pause();v.style.objectPosition='';return;}
-  v.play().catch(()=>{});
-  const tick=()=>{applyFocus();raf=window.requestAnimationFrame(tick);};
-  raf=window.requestAnimationFrame(tick);
-  window.addEventListener('resize',applyFocus);
-  return()=>{window.cancelAnimationFrame(raf);window.removeEventListener('resize',applyFocus);};
+  const scheduleNext=()=>{
+   stopLoop();
+   if(reduce||!inView||introBlocking||document.hidden||v.paused)return;
+   if(vw>0&&vh>0&&vw/vh>=(v.videoWidth||1920)/(v.videoHeight||1080)-0.02)return;
+   if(typeof vWithCb.requestVideoFrameCallback==='function'){
+    const onFrame=()=>{applyFocus();if(!reduce&&inView&&!introBlocking&&!document.hidden&&!v.paused)vfc=vWithCb.requestVideoFrameCallback!(onFrame);};
+    vfc=vWithCb.requestVideoFrameCallback(onFrame);
+   }else{
+    const tick=()=>{applyFocus();if(!reduce&&inView&&!introBlocking&&!document.hidden&&!v.paused)raf=window.requestAnimationFrame(tick);};
+    raf=window.requestAnimationFrame(tick);
+   }
+  };
+  const syncPlayback=()=>{
+   introBlocking=document.documentElement.dataset.wocIntro==='playing';
+   if(reduce||!inView||introBlocking||document.hidden){
+    stopLoop();
+    v.pause();
+    return;
+   }
+   v.play().then(()=>{applyFocus();scheduleNext();}).catch(()=>{});
+  };
+  const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(entries=>{
+   const rect=entries[0]?.contentRect;
+   if(rect){vw=rect.width;vh=rect.height;}
+   applyFocus();
+   scheduleNext();
+  }):null;
+  ro?.observe(v);
+  const target=heroSectionRef.current||v;
+  const io=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(entries=>{
+   inView=entries.some(e=>e.isIntersecting);
+   syncPlayback();
+  },{rootMargin:'80px 0px'}):null;
+  io?.observe(target);
+  const mo=new MutationObserver(()=>{syncPlayback();});
+  mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-woc-intro']});
+  const onVis=()=>syncPlayback();
+  document.addEventListener('visibilitychange',onVis);
+  if(reduce){v.pause();v.style.objectPosition='';}else{syncPlayback();}
+  return()=>{stopLoop();ro?.disconnect();io?.disconnect();mo.disconnect();document.removeEventListener('visibilitychange',onVis);};
  },[reduce]);
  return <main id="main" className="woc-motion-home">
-  <link rel="preload" as="image" href="/videos/woc-hero-poster.jpg?v=20261224d" fetchPriority="high"/>
-  <section className="hero">
+  <link rel="preload" as="image" href="/videos/woc-hero-poster.jpg?v=20261224e" fetchPriority="high"/>
+  <section ref={heroSectionRef} className="hero">
    <ParallaxHero className="home-hero-media">
     <div className="hero-image hero-video-frame">
      <video
       ref={heroVideoRef}
       className="hero-video"
-      src="/videos/woc-hero-loop.mp4?v=20261224d"
-      poster="/videos/woc-hero-poster.jpg?v=20261224d"
+      src="/videos/woc-hero-loop.mp4?v=20261224e"
+      poster="/videos/woc-hero-poster.jpg?v=20261224e"
       width={1920}
       height={1080}
       autoPlay={!reduce}

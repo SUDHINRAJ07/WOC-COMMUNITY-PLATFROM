@@ -1101,4 +1101,7 @@ main.section:not(.woc-motion-home):not(.auth-page):not(.dashboard):not(.organiza
 }
 
 /* Lighter, more translucent glass backdrop across scrolled headers while preserving full y=0 clarity. */
+html.lenis,html.lenis body{height:auto}
+html.lenis.lenis-smooth{scroll-behavior:auto!important}
+.woc-motion-home .hero-video{transform:translateZ(0);backface-visibility:hidden}
 .header.scrolled,.header.home-header.scrolled,.header:has(.searchbar){background:rgb(255 255 255 / 40%);backdrop-filter:blur(9px) saturate(1.12);-webkit-backdrop-filter:blur(9px) saturate(1.12);box-shadow:0 4px 20px rgb(22 22 19 / 6%)}
