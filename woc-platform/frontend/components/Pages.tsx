@@ -10,7 +10,7 @@ const OrganizationRegistration=dynamic(()=>import('./PortalRegistration').then(m
 
 import {redirectAfterAuthentication} from '@/lib/api';
 
-import {useCallback,useEffect,useState,useRef,ReactNode} from 'react';
+import {useCallback,useEffect,useId,useState,useRef,ReactNode} from 'react';
 
 import Link from 'next/link';
 import CompetitionShowcase from './CompetitionShowcase';
@@ -63,44 +63,174 @@ export function Reveal({children,className=''}:{children:ReactNode;className?:st
 
 function Eyebrow({children}:{children:ReactNode}){return <p className="eyebrow">{children}</p>}
 
+const ELEVATE_COURSES_URL='https://elevate.courses/courses';
+const ELEVATE_TRACKS=[
+ {title:'AI & Technology',description:'Applied AI workflows, Python, modern engineering, and practical technical skills.'},
+ {title:'Product & MVP Building',description:'Turn ideas into real prototypes, build MVPs, and ship hands-on deliverables.'},
+ {title:'Business, SEO & Strategy',description:'Master growth marketing, search optimization, analytics, and business fundamentals.'},
+ {title:'Live Learning & Career Paths',description:'Guided role roadmaps and interactive live sessions led by industry practitioners.'},
+];
+const ELEVATE_SPOTLIGHTS=[
+ {label:'AI & Engineering',caption:'Hands-on AI workflows & robotics',image:'/images/course-ai.webp'},
+ {label:'Code & Systems',caption:'Python, APIs & software craft',image:'/images/course-python.webp'},
+ {label:'Data & Strategy',caption:'Analytics, insights & decision-making',image:'/images/course-data.webp'},
+ {label:'Product & MVP',caption:'Design prototypes & launch faster',image:'/images/course-mvp.webp'},
+];
+const ELEVATE_BRIDGE_STEPS=[
+ {step:'01',title:'Explore on Elevate',text:'Open Elevate’s official catalog to discover AI, technology, and business courses.',cta:'Browse Elevate Catalog',href:ELEVATE_COURSES_URL,external:true},
+ {step:'02',title:'Learn at Your Pace',text:'Study structured lessons, live learning cohorts, and real-world career paths.',cta:'Start Learning',href:ELEVATE_COURSES_URL,external:true},
+ {step:'03',title:'Grow with WOC',text:'Apply your skills inside WOC Careers, Incubation, Events, and campus communities.',cta:'Explore WOC Pathways',href:'/careers/',external:false},
+];
+function ElevateBrandMark({size=24,tone='dark'}:{size?:number;tone?:'dark'|'light'}){
+ const uid=useId().replace(/:/g,'');
+ const gradId=`elv-orb-${uid}`,clipId=`elv-clip-${uid}`;
+ const wordSize=Math.round(size*0.76);
+ return <span className={`elevate-brand-lockup${tone==='light'?' is-light':''}`} style={{gap:`${Math.max(2,Math.round(size*0.09))}px`}}>
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+   <defs>
+    <linearGradient id={gradId} x1="4" y1="3" x2="29" y2="29" gradientUnits="userSpaceOnUse">
+     <stop offset="0%" stopColor="#ff921e"/>
+     <stop offset="52%" stopColor="#ff6200"/>
+     <stop offset="100%" stopColor="#e63e00"/>
+    </linearGradient>
+    <clipPath id={clipId}><circle cx="16" cy="16" r="14.5"/></clipPath>
+   </defs>
+   <g clipPath={`url(#${clipId})`}>
+    <circle cx="16" cy="16" r="14.5" fill={`url(#${gradId})`}/>
+    <path d="M16.5 1.5C7 5.5 2.5 14 5.5 24.5L1 21C-.5 12 4.5 3.5 14 1Z" fill="#ffb347" opacity=".34"/>
+    <path d="M11 29.5C3.5 24.5 2 14.5 8 5.5L2 14C1 22 4 28.5 11 29.5Z" fill="#c93200" opacity=".28"/>
+    <path d="M10.8 18.0L23.5 13.7C22.9 9.5 19.3 7.2 15.2 7.8C10.6 8.5 8.5 13.3 9.2 18.2C9.9 23.0 14.3 25.4 19.1 24.4C21.6 23.8 23.3 22.3 24.2 20.6" stroke="#fff" strokeWidth="3.35" strokeLinecap="round" strokeLinejoin="round"/>
+   </g>
+  </svg>
+  <span className="elevate-wordmark" style={{fontSize:`${wordSize}px`}}>levate</span>
+ </span>;
+}
+
 function Title({label,title,description}:{label:string;title:string;description?:string}){const reduce=useReducedMotion();return <div className="section-heading"><Eyebrow>{label}</Eyebrow><KineticText text={title} as="h2"/>{description&&<p>{description}</p>}</div>}
-function HeroHeadline({slide,entryDelay=0}:{slide:number;entryDelay?:number}){const reduce=useReducedMotion();const lines=[['Empowering Students.','Creating Opportunities.'],['Learn. Build.','Connect. Grow.'],['Beyond the','Classroom.']][slide];return <h1 aria-label={lines.join(' ')}>{lines.map((line,index)=><span className="hero-title-mask" key={line} aria-hidden="true"><motion.span initial={reduce?false:{y:'112%',rotate:1.8}} animate={{y:0,rotate:0}} transition={{duration:.78,delay:entryDelay+index*.13,ease:[0.34,1.56,0.64,1]}}>{line}</motion.span></span>)}</h1>}
+const HERO_FIXED_LINES=['Empowering Students','Beyond the Classroom.'];
+function HeroHeadline({entryDelay=0}:{entryDelay?:number}){const reduce=useReducedMotion();return <h1 aria-label={HERO_FIXED_LINES.join(' ')}>{HERO_FIXED_LINES.map((line,index)=><span className="hero-title-mask" key={line} aria-hidden="true"><motion.span initial={reduce?false:{y:'112%',rotate:1.8}} animate={{y:0,rotate:0}} transition={{duration:.78,delay:entryDelay+index*.13,ease:[0.34,1.56,0.64,1]}}>{line}</motion.span></span>)}</h1>}
 
+const HERO_FIXED_COPY={
+ sub:'FROM STUDENT PASSION TO REAL-WORLD IMPACT.',
+ text:'One student community to build practical skills, connect with industry mentors, shine across campus stages and launch meaningful careers.',
+ cta:'Explore WOC',
+ link:'/about/',
+ other:'Join Our Community',
+ otherLink:'/join/',
+};
 
-const heroSlides=[{title:<>Empowering Students.<br/>Creating Opportunities.</>,sub:'BE THE CHANGE.',text:'Discover a unified platform for learning, careers, innovation and meaningful student experiences.',image:'campus-friends-icons-v4.webp',cta:'Explore WOC',link:'/about/',other:'Join Our Community',otherLink:'/join/'},{title:<>Learn. Build.<br/>Connect. Grow.</>,sub:'PRACTICAL SKILLS. NEW POSSIBILITIES.',text:'Develop practical skills, connect with mentors and build work you can be proud of.',image:'collaborative-lab-hero-v2.webp',cta:'Explore Academy',link:'/academy/',other:'Discover Careers',otherLink:'/careers/'},{title:<>Beyond the<br/>Classroom.</>,sub:'FIND YOUR PEOPLE. FIND YOUR STAGE.',text:'Explore sports, cultural competitions, student leadership and innovation in one community.',image:'campus-festival.webp',cta:'Explore Events',link:'/events/',other:'Discover Campus Life',otherLink:'/culturals/'}];
+type HeroPanSegment=readonly [start:number,end:number,u0:number,u1:number,ctrl?:number];
+
+const HERO_PAN_SEGMENTS:readonly HeroPanSegment[]=[
+ [0,0.88,0.5,0.5],
+ [0.88,1.45,0.5,0.26],
+ [1.45,2.48,0.26,0.26],
+ [2.48,2.95,0.26,0.48],
+ [2.95,6.4,0.48,0.5],
+ [6.4,6.85,0.5,0.45],
+ [6.85,7.25,0.45,0.45],
+ [7.25,7.65,0.45,0.5],
+ [7.65,10.95,0.5,0.5],
+ [10.95,11.62,0.5,0.27],
+ // Continuous single-arc person-to-person glide: Sender (0.27) -> Document (0.47) -> Receiver (0.76)
+ [11.62,13.18,0.27,0.76,0.44],
+ // Gentle crossfade sweep back across hallway to Handshake initiator
+ [13.18,13.8,0.76,0.29],
+ // Continuous single-arc glide: Left person (0.29) -> Handshake clasp (0.47) -> Receiver (0.74)
+ [13.8,15.18,0.29,0.74,0.44],
+ // Calm settle onto programmer centered at monitor & keyboard
+ [15.18,15.72,0.74,0.67],
+ [15.72,16.84,0.67,0.67],
+ // Smooth return to 0.50 for seamless loop back into walking trio
+ [16.84,17.34,0.67,0.5],
+];
+
+function getHeroVideoFocusX(time:number){
+ for(const [t0,t1,u0,u1,ctrl] of HERO_PAN_SEGMENTS){
+  if(time<=t1){
+   if(t1<=t0||(u0===u1&&ctrl===undefined))return u1;
+   const p=Math.max(0,Math.min(1,(time-t0)/(t1-t0)));
+   const s=p*p*(3-2*p);
+   if(ctrl!==undefined){
+    const inv=1-s;
+    return inv*inv*u0+2*inv*s*ctrl+s*s*u1;
+   }
+   return u0+(u1-u0)*s;
+  }
+ }
+ return 0.5;
+}
 
 export function Home(){
  const [activePathway,setActivePathway]=useState(0);
- const [slide,setSlide]=useState(0),[playing,setPlaying]=useState(true);
  const reduce=useReducedMotion();
- const h=heroSlides[slide];
+ const heroVideoRef=useRef<HTMLVideoElement>(null);
  const marqueeItems=['WOC Academy','Campus Chapters','Verified Employers','Student Leaders','Skill Projects','Incubation Lab','Campus Events','Sports & Culturals'];
  const campusMarqueeItems=['PSG Tech · Rhythm Fest','CIT · AI Bootcamp','Kumaraguru · CodeSprint','SSN · UI/UX Design Jam','Thiagarajar · Security Lab','Verified Pilot Mentors','Project Guilds','Demo Day 2026'];
- useEffect(()=>{if(!playing||reduce)return;const t=setInterval(()=>setSlide(s=>(s+1)%3),6500);return()=>clearInterval(t)},[playing,reduce]);
+ useEffect(()=>{
+  const v=heroVideoRef.current;
+  if(!v)return;
+  v.muted=true;
+  v.defaultMuted=true;
+  let raf=0;
+  let lastPos='';
+  const applyFocus=()=>{
+   const vw=v.clientWidth;
+   const vh=v.clientHeight;
+   if(vw>0&&vh>0){
+    const srcAspect=(v.videoWidth||1920)/(v.videoHeight||1080);
+    const boxAspect=vw/vh;
+    if(boxAspect<srcAspect-0.02){
+     const visibleFrac=boxAspect/srcAspect;
+     const u=getHeroVideoFocusX(v.currentTime||0);
+     const pct=Math.max(0,Math.min(1,(u-visibleFrac*0.5)/(1-visibleFrac)))*100;
+     const nextPos=`${pct.toFixed(2)}% 50%`;
+     if(nextPos!==lastPos){v.style.objectPosition=nextPos;lastPos=nextPos;}
+    }else if(lastPos!==''){
+     v.style.objectPosition='';
+     lastPos='';
+    }
+   }
+  };
+  if(reduce){v.pause();v.style.objectPosition='';return;}
+  v.play().catch(()=>{});
+  const tick=()=>{applyFocus();raf=window.requestAnimationFrame(tick);};
+  raf=window.requestAnimationFrame(tick);
+  window.addEventListener('resize',applyFocus);
+  return()=>{window.cancelAnimationFrame(raf);window.removeEventListener('resize',applyFocus);};
+ },[reduce]);
  return <main id="main" className="woc-motion-home">
-  <link rel="preload" as="image" href="/images/campus-friends-icons-v4.webp" fetchPriority="high"/>
+  <link rel="preload" as="image" href="/videos/woc-hero-poster.jpg?v=20261224d" fetchPriority="high"/>
   <section className="hero">
    <ParallaxHero className="home-hero-media">
-    <AnimatePresence initial={false}>
-     <motion.div className="hero-image" data-hero-slide={slide} key={`hero-${slide}`} style={{backgroundImage:`url('/images/${h.image}')`,backgroundPosition:slide===0?'right center':h.image==='innovation-lab-original.webp'?'center top':undefined}} initial={{opacity:0,scale:slide===0?1:1.06}} animate={{opacity:1,scale:1}} exit={{opacity:0}} transition={{opacity:{duration:reduce?0:.7},scale:{duration:reduce?0:6}}}>
-      <img className="hero-mobile-image" src={`/images/${h.image}`} alt={['Students collaborating on campus','Industry mentor guiding a student team','Students enjoying a campus cultural performance'][slide]} width={slide===0?2092:1672} height={slide===0?752:941} fetchPriority="high" decoding="async"/>
-      {slide===0&&!reduce&&<svg className="hero-icon-light-travel" viewBox="0 0 2092 752" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-       <defs><filter id="hero-icon-soft-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12"/></filter><filter id="hero-traveller-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter></defs>
-       <circle r="7" fill="#fff9df" filter="url(#hero-traveller-glow)"><animateMotion dur="2.6s" path="M1195 266 C1335 137 1680 91 1855 193 C1924 226 1973 282 2014 349" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.8s" fill="freeze"/></circle>
-       {[{x:1269,y:180},{x:1397,y:131},{x:1526,y:99},{x:1667,y:95},{x:1801,y:119},{x:1926,y:149}].map((point,i)=><motion.g key={i} initial={{opacity:0}} animate={{opacity:[0,1,.32]}} transition={{duration:.7,delay:.25+i*.36,times:[0,.35,1]}}><ellipse cx={point.x} cy={point.y} rx="44" ry="36" fill="#ffd36b" filter="url(#hero-icon-soft-glow)" style={{mixBlendMode:'screen'}}/></motion.g>)}
-      </svg>}
-     </motion.div>
-    </AnimatePresence>
+    <div className="hero-image hero-video-frame">
+     <video
+      ref={heroVideoRef}
+      className="hero-video"
+      src="/videos/woc-hero-loop.mp4?v=20261224d"
+      poster="/videos/woc-hero-poster.jpg?v=20261224d"
+      width={1920}
+      height={1080}
+      autoPlay={!reduce}
+      muted
+      loop
+      playsInline
+      preload="auto"
+      disablePictureInPicture
+      tabIndex={-1}
+      aria-hidden="true"
+     />
+    </div>
    </ParallaxHero>
    <div className="hero-overlay"/>
    <div className="container hero-content">
-    <motion.div key={slide} initial={false} animate={reduce?{}:{y:0,opacity:1}} transition={{duration:.72,delay:0,ease:[0.22,1,0.36,1]}}>
-     <Eyebrow>{h.sub}</Eyebrow>
-     <HeroHeadline key={`hl-${slide}`} slide={slide} entryDelay={0}/>
-     <motion.p initial={false} animate={{y:0,opacity:1}} transition={{duration:.65,delay:.38,ease:[0.22,1,0.36,1]}}>{h.text}</motion.p>
+    <motion.div initial={false} animate={reduce?{}:{y:0,opacity:1}} transition={{duration:.72,delay:0,ease:[0.22,1,0.36,1]}}>
+     <Eyebrow>{HERO_FIXED_COPY.sub}</Eyebrow>
+     <HeroHeadline entryDelay={0}/>
+     <motion.p initial={false} animate={{y:0,opacity:1}} transition={{duration:.65,delay:.38,ease:[0.22,1,0.36,1]}}>{HERO_FIXED_COPY.text}</motion.p>
      <motion.div className="actions" initial={false} animate={{y:0,scale:1,opacity:1}} transition={{duration:.68,delay:.48,ease:[0.34,1.56,0.64,1]}}>
-      <MagneticWrap><Link className="button" href={h.link}>{h.cta}</Link></MagneticWrap>
-      <MagneticWrap strength={0.14}><Link className="button ghost" href={h.otherLink}>{h.other}</Link></MagneticWrap>
+      <MagneticWrap><Link className="button" href={HERO_FIXED_COPY.link}>{HERO_FIXED_COPY.cta}</Link></MagneticWrap>
+      <MagneticWrap strength={0.14}><Link className="button ghost" href={HERO_FIXED_COPY.otherLink}>{HERO_FIXED_COPY.other}</Link></MagneticWrap>
      </motion.div>
     </motion.div>
 
@@ -165,12 +295,48 @@ export function Home(){
    }
   />
 
-  <section className="section container">
+  <section className="section container home-academy-section">
    <div className="heading-row"><Title label="WOC ACADEMY" title="Learn something. Build something."/><Link href="/academy/" className="text-link">Explore all courses</Link></div>
-   <p className="sample-note">Sample catalogue · Proposed course fees and delivery require confirmation.</p>
-   <Swiper modules={[Pagination]} pagination={{clickable:true}} spaceBetween={25} slidesPerView={1} breakpoints={{680:{slidesPerView:2},1024:{slidesPerView:3}}}>
-    {programs.filter(p=>p.module==='academy').map(p=><SwiperSlide key={p.slug}><ProgramCard program={p}/></SwiperSlide>)}
-   </Swiper>
+   <div className="elevate-home-card">
+    <div className="elevate-home-copy">
+     <div className="academy-partner-crest">
+      <span className="crest-woc"><BrandWind size={20}/><strong>WOC</strong></span>
+      <span className="crest-times" aria-hidden="true">×</span>
+      <ElevateBrandMark size={24}/>
+      <span className="elevate-partner-divider" aria-hidden="true"/>
+      <span className="elevate-official-badge">OFFICIAL LEARNING PARTNER</span>
+     </div>
+     <h3>All student courses are now delivered through Elevate.</h3>
+     <p>Looking to build new skills? Learn directly on Elevate’s official learning platform with self-paced courses, live sessions, and career paths in AI, technology, and business.</p>
+     <ul className="academy-hero-checks" aria-label="Learning highlights on Elevate">
+      <li><CheckCircle size={15} aria-hidden="true"/><span>AI &amp; Technology</span></li>
+      <li><CheckCircle size={15} aria-hidden="true"/><span>Live Learning</span></li>
+      <li><CheckCircle size={15} aria-hidden="true"/><span>Career Paths</span></li>
+     </ul>
+     <div className="actions">
+      <a href={ELEVATE_COURSES_URL} target="_blank" rel="noopener noreferrer" className="elevate-hero-primary-btn">
+       <span>Start Learning on Elevate</span>
+       <ArrowUpRight size={17} aria-hidden="true"/>
+      </a>
+      <Link href="/academy/" className="button outline">Visit WOC Academy</Link>
+     </div>
+    </div>
+    <div className="elevate-home-bento">
+     <a href={ELEVATE_COURSES_URL} target="_blank" rel="noopener noreferrer" className="elevate-home-visual" aria-label="Open Elevate courses portal at elevate.courses/courses">
+      <img src="/images/course-ai.webp" alt="Students building AI and technical skills on Elevate" loading="lazy"/>
+      <span className="elevate-home-pill"><span className="elevate-live-dot" aria-hidden="true"/><span>elevate.courses/courses</span><ArrowUpRight size={15} aria-hidden="true"/></span>
+     </a>
+     <div className="elevate-home-subgrid">
+      <a href={ELEVATE_COURSES_URL} target="_blank" rel="noopener noreferrer" className="elevate-portal-dark-tile elevate-home-dark" aria-label="Explore courses on Elevate">
+       <ElevateBrandMark size={24} tone="light"/>
+       <span className="elevate-portal-dark-link"><span>Explore courses</span><ArrowUpRight size={14} aria-hidden="true"/></span>
+      </a>
+      <a href={ELEVATE_COURSES_URL} target="_blank" rel="noopener noreferrer" className="elevate-home-thumb" aria-label="Data, MVP and Business tracks on Elevate">
+       <img src="/images/course-data.webp" alt="Student studying analytics and business on Elevate" loading="lazy"/>
+      </a>
+     </div>
+    </div>
+   </div>
   </section>
 
   <section className="why-section">
@@ -275,9 +441,9 @@ export function Home(){
 
   <section className="impact-section">
    <div className="container">
-    <Title label="OUTCOMES THAT MATTER" title="Real progress. Clearly built." description="Current pilot ecosystem footprint — live student outcomes publish verified results after pilot completion."/>
+    <Title label="OUTCOMES THAT MATTER" title="Real progress. Clearly built." description="A growing student-to-industry ecosystem connecting campuses, learners and verified career opportunities."/>
     <div className="impact-grid">
-     {[{val:8,suffix:'',label:'Core Modules',sub:'Student to industry pathways'},{val:10,suffix:'+',label:'Campus Events',sub:'Open across partner colleges'},{val:5,suffix:'',label:'Pilot Colleges',sub:'Active academic engagements'},{val:25,suffix:'+',label:'Curated Programs',sub:'Courses, roles & showcases'},{val:100,suffix:'%',label:'Verified Review',sub:'Employer & institutional checks'}].map((stat,i)=>(
+     {[{val:10000,suffix:'+',label:'Students',sub:'Active learners & campus community'},{val:100,suffix:'+',label:'Colleges',sub:'Campus chapters & partner institutions'},{val:200,suffix:'+',label:'Companies',sub:'Industry & hiring collaborations'},{val:8,suffix:'',label:'Core Modules',sub:'Student to industry pathways'},{val:100,suffix:'%',label:'Verified Review',sub:'Employer & institutional checks'}].map((stat,i)=>(
       <motion.div key={stat.label} initial={reduce?false:{opacity:0,y:20}} whileInView={reduce?undefined:{opacity:1,y:0}} viewport={{once:true,amount:.25}} transition={{duration:.45,delay:i*0.07}}>
        <span><AnimatedCounter to={stat.val} suffix={stat.suffix}/></span>
        <h3>{stat.label}</h3>
@@ -307,11 +473,15 @@ export function Home(){
      {['Build a portfolio that shows your work','Make the most of your campus community','Start with a problem worth solving'].map((s,i)=>(
       <MotionCardHover key={s} delay={i*0.08}>
        <Link className="journal-card" href={`/news/?story=${i}`}>
-        <img className="journal-photo" src={`/images/${['course-design','campus-hero','innovation-lab'][i]}.webp`} alt="" loading="lazy"/>
-        <span>{['LEARNING','COMMUNITY','INNOVATION'][i]}</span>
-        <h3>{s}</h3>
-        <p>{['A practical guide to documenting projects.','Small ways to participate and contribute.','Simple questions for aspiring founders.'][i]}</p>
-        <span className="text-link">Read the guide →</span>
+        <div className="journal-media">
+         <img className="journal-photo" src={`/images/${['course-design','campus-hero','innovation-lab'][i]}.webp`} alt="" loading="lazy"/>
+        </div>
+        <div className="journal-card-body">
+         <span>{['LEARNING','COMMUNITY','INNOVATION'][i]}</span>
+         <h3>{s}</h3>
+         <p>{['A practical guide to documenting projects.','Small ways to participate and contribute.','Simple questions for aspiring founders.'][i]}</p>
+         <span className="text-link">Read the guide →</span>
+        </div>
        </Link>
       </MotionCardHover>
      ))}
@@ -332,12 +502,10 @@ function EcosystemLogos(){
 
 function FinalCTA(){
  const reduce=useReducedMotion();
- const streams=[
-  {d:'M36 32 C136 6 244 54 360 22 C402 10 426 24 442 16',grad:'wind-grad-gold',dur:'3.9s',delay:'0s',w:1.8,mote:'#FFE1A0',moteDur:'3.9s'},
-  {d:'M10 72 C104 34 190 102 292 58 C362 28 404 58 430 58 C452 58 452 24 428 24 C408 24 404 42 418 48',grad:'wind-grad-gold',dur:'4.1s',delay:'-0.8s',w:2.6,mote:'#FFF4CE',moteDur:'4.1s'},
-  {d:'M2 124 C104 166 196 82 308 124 C380 152 420 124 446 124 C466 124 466 86 440 86 C418 86 414 108 428 114',grad:'wind-grad-blue',dur:'4.3s',delay:'-1.6s',w:3.0,mote:'#BDE0FF',moteDur:'4.3s'},
-  {d:'M14 182 C116 148 208 202 316 168 C372 150 404 174 428 174 C450 174 450 206 426 206 C408 206 404 190 416 184',grad:'wind-grad-white',dur:'4.2s',delay:'-2.4s',w:2.5,mote:'#FFFFFF',moteDur:'4.2s'},
-  {d:'M48 220 C148 244 252 194 366 220 C398 228 422 218 438 210',grad:'wind-grad-white',dur:'3.8s',delay:'-3.2s',w:1.7,mote:'#FFE6EB',moteDur:'3.8s'},
+ const windCurrents=[
+  {d:'M8 58 C92 14, 178 -6, 266 10 C346 24, 398 50, 440 34 C462 26, 460 -2, 434 2 C414 5, 412 24, 428 28',grad:'wind-grad-gold',dur:'4.2s',delay:'0s',w:2.6,mote:'#FFE1A0'},
+  {d:'M0 176 C76 218, 168 250, 268 236 C352 224, 404 176, 448 144 C470 128, 468 96, 442 102 C422 106, 422 126, 436 128',grad:'wind-grad-blue',dur:'4.6s',delay:'-1.5s',w:2.8,mote:'#BDE0FF'},
+  {d:'M28 214 C122 252, 260 256, 376 226 C424 214, 456 214, 452 232 C448 246, 428 244, 428 232',grad:'wind-grad-white',dur:'4.0s',delay:'-2.7s',w:2.1,mote:'#FFFFFF'},
  ];
  return <section className="final-cta">
   <div className="container final-cta-layout">
@@ -353,22 +521,22 @@ function FinalCTA(){
     </div>
    </div>
    <div className="final-cta-wind-sculpture" aria-hidden="true">
-    <svg className="final-cta-wind-svg" viewBox="0 0 468 244" fill="none">
+    <svg className="final-cta-wind-svg" viewBox="-12 -14 496 274" fill="none">
      <defs>
-      <radialGradient id="wind-aura"><stop stopColor="#ffe1a0" stopOpacity=".3"/><stop offset=".58" stopColor="#74b9ff" stopOpacity=".14"/><stop offset="1" stopColor="#ab0c2f" stopOpacity="0"/></radialGradient>
-      <linearGradient id="wind-grad-gold" x1="0" y1="0" x2="468" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFE1A0" stopOpacity="0"/><stop offset=".12" stopColor="#FFE1A0" stopOpacity=".95"/><stop offset=".88" stopColor="#E9B52B" stopOpacity=".95"/><stop offset="1" stopColor="#E9B52B" stopOpacity="0"/></linearGradient>
-      <linearGradient id="wind-grad-blue" x1="0" y1="0" x2="468" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#8CC8FF" stopOpacity="0"/><stop offset=".12" stopColor="#8CC8FF" stopOpacity=".95"/><stop offset=".88" stopColor="#2684E8" stopOpacity=".95"/><stop offset="1" stopColor="#2684E8" stopOpacity="0"/></linearGradient>
-      <linearGradient id="wind-grad-white" x1="0" y1="0" x2="468" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFFFFF" stopOpacity="0"/><stop offset=".12" stopColor="#FFFFFF" stopOpacity=".92"/><stop offset=".88" stopColor="#FFE6EB" stopOpacity=".9"/><stop offset="1" stopColor="#FFFFFF" stopOpacity="0"/></linearGradient>
-      <filter id="wind-sculpt-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.8"/></filter>
+      <radialGradient id="wind-aura"><stop stopColor="#ffe1a0" stopOpacity=".24"/><stop offset=".52" stopColor="#ff4d6d" stopOpacity=".16"/><stop offset="1" stopColor="#ab0c2f" stopOpacity="0"/></radialGradient>
+      <linearGradient id="wind-grad-gold" x1="0" y1="0" x2="476" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFE1A0" stopOpacity="0"/><stop offset=".16" stopColor="#FFE1A0" stopOpacity=".95"/><stop offset=".88" stopColor="#E9B52B" stopOpacity=".95"/><stop offset="1" stopColor="#E9B52B" stopOpacity="0"/></linearGradient>
+      <linearGradient id="wind-grad-blue" x1="0" y1="0" x2="476" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#8CC8FF" stopOpacity="0"/><stop offset=".16" stopColor="#8CC8FF" stopOpacity=".95"/><stop offset=".88" stopColor="#2684E8" stopOpacity=".95"/><stop offset="1" stopColor="#2684E8" stopOpacity="0"/></linearGradient>
+      <linearGradient id="wind-grad-white" x1="0" y1="0" x2="476" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFFFFF" stopOpacity="0"/><stop offset=".16" stopColor="#FFFFFF" stopOpacity=".92"/><stop offset=".88" stopColor="#FFE6EB" stopOpacity=".9"/><stop offset="1" stopColor="#FFFFFF" stopOpacity="0"/></linearGradient>
+      <filter id="wind-sculpt-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter>
       <path id="wind-compass-ring" d="M222 32 A90 90 0 1 1 221.9 32"/>
      </defs>
      <circle cx="222" cy="122" r="118" fill="url(#wind-aura)"/>
-     {streams.map((s,i)=><g key={i} className={reduce?undefined:`final-cta-stream-wave wave-${i%2}`}>
-      <path d={s.d} stroke={`url(#${s.grad})`} strokeOpacity=".15" strokeWidth={Math.max(1.2,s.w-.6)} strokeLinecap="round"/>
-      <path d={s.d} pathLength={100} className={reduce?undefined:'final-cta-wind-stream'} style={{animationDuration:s.dur,animationDelay:s.delay}} stroke={`url(#${s.grad})`} strokeWidth={s.w} strokeLinecap="round" filter="url(#wind-sculpt-glow)"/>
-      {!reduce&&<circle cx="0" cy="0" r={i===2?3.4:2.7} fill={s.mote} filter="url(#wind-sculpt-glow)">
-       <animateMotion dur={s.moteDur} repeatCount="indefinite" begin={s.delay} path={s.d}/>
-       <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.12;.72;.86;1" dur={s.moteDur} repeatCount="indefinite" begin={s.delay}/>
+     {windCurrents.map((s,i)=><g key={i} className={reduce?undefined:`final-cta-ribbon-float wave-${i%2}`}>
+      <path d={s.d} stroke={`url(#${s.grad})`} strokeOpacity=".18" strokeWidth={s.w-.6} strokeLinecap="round"/>
+      <path d={s.d} pathLength={100} className={reduce?undefined:'final-cta-wind-ribbon'} style={{animationDuration:s.dur,animationDelay:s.delay}} stroke={`url(#${s.grad})`} strokeWidth={s.w} strokeLinecap="round" filter="url(#wind-sculpt-glow)"/>
+      {!reduce&&<circle cx="0" cy="0" r={i===1?3.3:2.8} fill={s.mote} filter="url(#wind-sculpt-glow)">
+       <animateMotion dur={s.dur} repeatCount="indefinite" begin={s.delay} path={s.d}/>
+       <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.14;.72;.86;1" dur={s.dur} repeatCount="indefinite" begin={s.delay}/>
       </circle>}
      </g>)}
      <g className={reduce?undefined:'final-cta-compass-bob'}>
@@ -385,13 +553,13 @@ function FinalCTA(){
        <circle cx="290" cy="122" r="3.4" fill="#FFE1A0"/>
       </g>
      </g>
-     <g className={reduce?undefined:'final-cta-hub-float'}>
+     <g>
       <circle cx="222" cy="122" r="48" fill="rgba(56,5,16,0.58)" stroke="white" strokeOpacity=".48"/>
       <circle cx="222" cy="122" r="42" stroke="#FFE1A0" strokeOpacity=".24"/>
       <g transform="translate(197 97) scale(2.08)" fill="none" strokeWidth="1.95" strokeLinecap="round" strokeLinejoin="round">
-       <path className={reduce?undefined:'final-cta-logo-stroke ls-0'} stroke="#E9B52B" d="M9.8 4.4A2 2 0 1 1 11 8H2"/>
-       <path className={reduce?undefined:'final-cta-logo-stroke ls-1'} stroke="#5EAFFF" d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/>
-       <path className={reduce?undefined:'final-cta-logo-stroke ls-2'} stroke="#FFFFFF" d="M12.8 19.6A2 2 0 1 0 14 16H2"/>
+       <path stroke="#E9B52B" d="M9.8 4.4A2 2 0 1 1 11 8H2"/>
+       <path stroke="#5EAFFF" d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/>
+       <path stroke="#FFFFFF" d="M12.8 19.6A2 2 0 1 0 14 16H2"/>
       </g>
      </g>
     </svg>
@@ -457,7 +625,245 @@ export function PageView({section,slug,campusEvents}:{section:string;slug?:strin
 
 }
 
+function AcademyPartnerPage(){
+ const TrackIcons=[Layers,Rocket,Briefcase,GraduationCap];
+ const BridgeIcons=[Globe,BookOpen,Rocket];
+ const [spotlight,setSpotlight]=useState(0);
+ const [bridgeStep,setBridgeStep]=useState(0);
+ const [bridgePaused,setBridgePaused]=useState(false);
+ const reduce=useReducedMotion();
+ useEffect(()=>{
+  if(reduce)return;
+  const timer=setInterval(()=>setSpotlight(s=>(s+1)%ELEVATE_SPOTLIGHTS.length),4200);
+  return()=>clearInterval(timer);
+ },[reduce]);
+ useEffect(()=>{
+  if(reduce||bridgePaused)return;
+  const timer=setInterval(()=>setBridgeStep(s=>(s+1)%ELEVATE_BRIDGE_STEPS.length),3000);
+  return()=>clearInterval(timer);
+ },[reduce,bridgePaused]);
+ const activeSpot=ELEVATE_SPOTLIGHTS[spotlight];
+ return <main id="main" className="feature-catalogue academy-partner-page">
+  <section className="page-hero academy-partner-hero">
+   <svg className="academy-hero-wind-bg" viewBox="0 0 1200 520" fill="none" aria-hidden="true">
+    <path d="M580 120 C760 40, 930 190, 1180 78" stroke="#ab0c2f" strokeWidth="1.6" opacity=".16"/>
+    <path d="M540 245 C740 165, 920 315, 1190 195" stroke="#f96320" strokeWidth="1.7" opacity=".2"/>
+    <path d="M610 370 C790 295, 955 430, 1195 320" stroke="#ab0c2f" strokeWidth="1.4" opacity=".13"/>
+   </svg>
+   <div className="container">
+    <Link href="/" className="breadcrumb">Home / Academy</Link>
+    <div className="academy-hero-showcase">
+     <div className="academy-hero-copy-col">
+      <div className="academy-partner-crest">
+       <span className="crest-woc"><BrandWind size={22}/><strong>WOC</strong></span>
+       <span className="crest-times" aria-hidden="true">×</span>
+       <ElevateBrandMark size={26}/>
+       <span className="elevate-partner-divider" aria-hidden="true"/>
+       <span className="elevate-official-badge">OFFICIAL LEARNING PARTNER</span>
+      </div>
+      <h1>Elevate your skills.<br/>Elevate your <span className="elevate-gradient-word">future.</span></h1>
+      <p className="academy-hero-lead">WOC courses have moved to Elevate — our official online learning partner. Explore practical courses, live learning sessions, and structured career paths in AI, technology, and business directly on Elevate.</p>
+      <ul className="academy-hero-checks" aria-label="Official partner benefits">
+       <li><CheckCircle size={15} aria-hidden="true"/><span>Self-paced courses</span></li>
+       <li><CheckCircle size={15} aria-hidden="true"/><span>Live expert sessions</span></li>
+       <li><CheckCircle size={15} aria-hidden="true"/><span>Guided career paths</span></li>
+      </ul>
+      <div className="academy-hero-actions">
+       <a
+        href={ELEVATE_COURSES_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="elevate-hero-primary-btn"
+       >
+        <span>Start Learning on Elevate</span>
+        <ArrowUpRight size={18} aria-hidden="true"/>
+       </a>
+       <a href="#elevate-tracks" className="button outline">Explore Learning Tracks</a>
+      </div>
+      <p className="academy-hero-domain">Official course portal: <strong>elevate.courses/courses</strong> · Opens in a new tab</p>
+     </div>
+
+     <div className="elevate-bento-stage">
+      <div className="elevate-bento-tabs" role="tablist" aria-label="Featured Elevate learning areas">
+       {ELEVATE_SPOTLIGHTS.map((item,idx)=>(
+        <button
+         key={item.label}
+         type="button"
+         role="tab"
+         aria-selected={spotlight===idx}
+         className={`elevate-bento-tab${spotlight===idx?' is-active':''}`}
+         onClick={()=>setSpotlight(idx)}
+        >
+         {item.label}
+        </button>
+       ))}
+      </div>
+
+      <a
+       href={ELEVATE_COURSES_URL}
+       target="_blank"
+       rel="noopener noreferrer"
+       className="elevate-spotlight-card"
+       aria-label={`Explore ${activeSpot.label} courses on Elevate (elevate.courses/courses)`}
+      >
+       <AnimatePresence mode="wait">
+        <motion.div
+         key={activeSpot.image}
+         className="elevate-spotlight-media"
+         initial={reduce?false:{opacity:0,scale:1.03}}
+         animate={{opacity:1,scale:1}}
+         exit={reduce?{opacity:0}:{opacity:0}}
+         transition={{duration:reduce?0:.45,ease:[0.22,1,0.36,1]}}
+        >
+         <img src={activeSpot.image} alt={`${activeSpot.label} learning track on Elevate`}/>
+        </motion.div>
+       </AnimatePresence>
+       <div className="elevate-spotlight-caption">
+        <div>
+         <span className="elevate-spotlight-tag"><span className="elevate-live-dot" aria-hidden="true"/>{activeSpot.label}</span>
+         <strong>{activeSpot.caption}</strong>
+        </div>
+        <span className="elevate-spotlight-go" aria-hidden="true"><ArrowUpRight size={17}/></span>
+       </div>
+      </a>
+
+      <div className="elevate-bento-bottom">
+       <a
+        href={ELEVATE_COURSES_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="elevate-portal-dark-tile"
+        aria-label="Open Elevate official course portal at elevate.courses/courses"
+       >
+        <ElevateBrandMark size={28} tone="light"/>
+        <p>Official learning portal for AI, tech, business &amp; career paths</p>
+        <span className="elevate-portal-dark-link"><span>elevate.courses/courses</span><ArrowUpRight size={15} aria-hidden="true"/></span>
+       </a>
+
+       <a
+        href={ELEVATE_COURSES_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="elevate-mosaic-tile"
+        aria-label="Explore Business, SEO & Communication tracks on Elevate"
+       >
+        <div className="elevate-mosaic-imgs">
+         <img src="/images/course-seo.webp" alt="Digital growth & SEO analytics track"/>
+         <img src="/images/course-communication.webp" alt="Communication & collaboration workshop"/>
+        </div>
+        <div className="elevate-mosaic-foot">
+         <span>Business, SEO &amp; Growth</span>
+         <ArrowUpRight size={14} aria-hidden="true"/>
+        </div>
+       </a>
+      </div>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <section id="elevate-tracks" className="section container academy-partner-tracks">
+   <div className="heading-row">
+    <div className="section-heading">
+     <Eyebrow>POWERED BY ELEVATE</Eyebrow>
+     <h2>Everything you want to learn, now on Elevate.</h2>
+     <p>WOC no longer lists separate sample courses here. Choose a track below to go straight to our official learning partner website and start learning.</p>
+    </div>
+    <a href={ELEVATE_COURSES_URL} target="_blank" rel="noopener noreferrer" className="text-link">Open elevate.courses/courses ↗</a>
+   </div>
+
+   <div className="elevate-tracks-grid">
+    {ELEVATE_TRACKS.map((track,idx)=>{
+     const Icon=TrackIcons[idx];
+     return <a key={track.title} href={ELEVATE_COURSES_URL} target="_blank" rel="noopener noreferrer" className="elevate-track-card">
+      <div className="elevate-track-top">
+       <span className="elevate-track-icon"><Icon size={20} aria-hidden="true"/></span>
+       <span className="elevate-track-arrow" aria-hidden="true"><ArrowUpRight size={16}/></span>
+      </div>
+      <h3>{track.title}</h3>
+      <p>{track.description}</p>
+      <span className="elevate-track-link">Learn on Elevate</span>
+     </a>;
+    })}
+   </div>
+
+   <div
+    className="elevate-bridge-strip"
+    aria-label="How WOC and Elevate work together"
+    onMouseEnter={()=>setBridgePaused(true)}
+    onMouseLeave={()=>setBridgePaused(false)}
+   >
+    <div className="elevate-bridge-head">
+     <div>
+      <span className="elevate-bridge-kicker">YOUR LEARNING FLOW</span>
+      <h3>From course discovery to real campus &amp; career outcomes.</h3>
+     </div>
+     <span className="elevate-bridge-status" aria-hidden="true">Step 0{bridgeStep+1} / 03</span>
+    </div>
+
+    <div className="elevate-bridge-stage">
+     <div className="elevate-bridge-rail" aria-hidden="true">
+      <div className="elevate-bridge-rail-fill" style={{width:`${(bridgeStep+1)*33.34}%`}}/>
+      <span className="elevate-bridge-rail-shimmer"/>
+     </div>
+
+     <div className="elevate-bridge-steps">
+      {ELEVATE_BRIDGE_STEPS.map((item,idx)=>{
+       const Icon=BridgeIcons[idx];
+       const active=bridgeStep===idx;
+       const cardInner=<>
+        <div className="elevate-step-top">
+         <span className="elevate-step-badge">{item.step}</span>
+         <span className="elevate-step-icon"><Icon size={18} aria-hidden="true"/></span>
+        </div>
+        <h4>{item.title}</h4>
+        <p>{item.text}</p>
+        <span className="elevate-step-cta"><span>{item.cta}</span><ArrowUpRight size={14} aria-hidden="true"/></span>
+        <span className="elevate-step-bar" aria-hidden="true"/>
+       </>;
+       return <motion.div
+        key={item.step}
+        initial={reduce?false:{opacity:0,y:20}}
+        whileInView={reduce?undefined:{opacity:1,y:0}}
+        viewport={{once:true,amount:.2}}
+        transition={{duration:.5,delay:idx*.11,ease:[0.22,1,0.36,1]}}
+       >
+        {item.external?(
+         <a
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`elevate-bridge-step${active?' is-active':''}`}
+          onMouseEnter={()=>setBridgeStep(idx)}
+          onFocus={()=>{setBridgePaused(true);setBridgeStep(idx)}}
+          onBlur={()=>setBridgePaused(false)}
+         >
+          {cardInner}
+         </a>
+        ):(
+         <Link
+          href={item.href}
+          className={`elevate-bridge-step${active?' is-active':''}`}
+          onMouseEnter={()=>setBridgeStep(idx)}
+          onFocus={()=>{setBridgePaused(true);setBridgeStep(idx)}}
+          onBlur={()=>setBridgePaused(false)}
+         >
+          {cardInner}
+         </Link>
+        )}
+       </motion.div>;
+      })}
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <FinalCTA/>
+ </main>;
+}
+
 function Catalogue({section,campusEvents=studentCampusEvents}:{section:string;campusEvents?:typeof studentCampusEvents}){
+ if(section==='academy') return <AcademyPartnerPage/>;
  const m=modules.find(m=>m.slug===section)!;
  const [q,setQ]=useState(''),[category,setCategory]=useState('All');
  const {user}=useWoc();
@@ -466,26 +872,8 @@ function Catalogue({section,campusEvents=studentCampusEvents}:{section:string;ca
  const filtered=data.filter(p=>(category==='All'||p.category===category)&&(p.title+' '+p.description).toLowerCase().includes(q.toLowerCase()));
  const campusFiltered=section==='events'?campusEvents.filter(ev=>(category==='All'||ev.category===category)&&(ev.title+' '+ev.description+' '+ev.institution+' '+ev.venue).toLowerCase().includes(q.toLowerCase())):[];
  const cats=section==='events'?['All',...new Set([...campusEvents.map(e=>e.category),...data.map(p=>p.category)])]:['All',...new Set(data.map(p=>p.category))];
- const academyAside=section==='academy'?(
-  <div className="academy-elevate-aside">
-   <span className="academy-elevate-label">PARTNER COURSES</span>
-   <a
-    href="https://elevate.courses/courses"
-    target="_blank"
-    rel="noopener noreferrer"
-    className="academy-elevate-pill"
-   >
-    <span className="academy-elevate-dot" aria-hidden="true"/>
-    <span className="academy-elevate-text">
-     <strong>All Courses — Elevate</strong>
-     <small>elevate.courses/courses</small>
-    </span>
-    <ArrowUpRight size={17} aria-hidden="true"/>
-   </a>
-  </div>
- ):undefined;
  return <main id="main" className="feature-catalogue">
-  {section==='events'?<CompetitionShowcase/>:<PageHero label={m.name} title={m.line} text={m.description} aside={academyAside}/>}
+  {section==='events'?<CompetitionShowcase/>:<PageHero label={m.name} title={m.line} text={m.description}/>}
  <section className={section==='events'?'section container competition-events-list':'section container'}>
   <div className="catalogue-toolbar"><label className="search-input"><Search size={18}/><input aria-label={`Search ${m.name}`} placeholder={`Search ${m.name.toLowerCase()}…`} value={q} onChange={e=>setQ(e.target.value)}/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{cats.map(c=><option key={c}>{c}</option>)}</select></label></div>{section==='events'?(
   <>

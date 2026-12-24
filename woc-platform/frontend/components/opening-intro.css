@@ -11,7 +11,7 @@
 .is-leaving .woc-opening-portal-glow{opacity:1}
 .woc-opening-header{position:absolute;top:max(5%,env(safe-area-inset-top));left:6%;right:6%;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .woc-opening-brand{display:flex;align-items:center;gap:11px;font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1}
-.woc-opening-brand small{display:block;font-size:8px;letter-spacing:3px;line-height:1.4;margin-top:8px}
+.woc-opening-brand small{display:block;font-size:8px;letter-spacing:1.8px;line-height:1.4;margin-top:8px;white-space:nowrap}
 .woc-opening-header{transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1)}
 .is-leaving .woc-opening-header{opacity:0;transform:translateY(-8px)}
 /* Synchronized website entry reveal behind the opening portal */

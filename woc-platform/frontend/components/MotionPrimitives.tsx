@@ -240,7 +240,7 @@ export function AnimatedCounter({
 }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.4 });
+  const inView = useInView(ref, { once: true, amount: 0.2 });
   const [val, setVal] = useState(reduce ? to : 0);
 
   useEffect(() => {
@@ -250,7 +250,7 @@ export function AnimatedCounter({
     }
     if (!inView) return;
     const ctrl = animate(0, to, {
-      duration: 1.35,
+      duration: 1.75,
       ease: [0.22, 1, 0.36, 1],
       onUpdate: (latest) => setVal(Math.round(latest)),
     });

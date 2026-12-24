@@ -113,7 +113,7 @@ export default function OpeningIntro({
   <div className="woc-opening-flare" aria-hidden="true"/>
   <div className="woc-opening-portal-glow" aria-hidden="true"/>
   <div className="woc-opening-header">
-   <div className="woc-opening-brand" aria-hidden="true"><BrandWind size={34}/><span>WOC<small>WIND OF CHANGE</small></span></div>
+   <div className="woc-opening-brand" aria-hidden="true"><BrandWind size={34}/><span>WOC<small>STUDENT COMMUNITY</small></span></div>
   </div>
  </dialog>;
 }

@@ -1,7 +1,7 @@
 'use client';
-import {useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent} from 'react';
+import {useRef,useState,type CSSProperties} from 'react';
 import Link from 'next/link';
-import {motion,useMotionValue,useScroll,useSpring,useTransform} from 'motion/react';
+import {motion,useScroll,useTransform} from 'motion/react';
 import {ArrowUpRight,Quote} from 'lucide-react';
 import BrandWind from './BrandWind';
 import {useReducedMotion} from '@/lib/useReducedMotion';
@@ -98,38 +98,10 @@ function CommitteeWindBackdrop({mirrored}:{mirrored:boolean}){
  function LeaderSection({leader,index}:{leader:typeof leaders[number];index:number}){
  const reduce=useReducedMotion();
  const sectionRef=useRef<HTMLElement>(null);
- const stageRef=useRef<HTMLDivElement>(null);
  const [captionFocused,setCaptionFocused]=useState(false);
 
  const {scrollYProgress}=useScroll({target:sectionRef,offset:['start end','end start']});
- const photoY=useTransform(scrollYProgress,[0,1],[16,-16]);
-
- const rawRx=useMotionValue(0);
- const rawRy=useMotionValue(0);
- const rotateX=useSpring(rawRx,{stiffness:180,damping:24,mass:.6});
- const rotateY=useSpring(rawRy,{stiffness:180,damping:24,mass:.6});
-
- const handlePointerMove=(e:ReactPointerEvent<HTMLDivElement>)=>{
-  if(reduce||!stageRef.current)return;
-  if(!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
-  const r=e.currentTarget.getBoundingClientRect();
-  if(!r.width||!r.height)return;
-  const nx=(e.clientX-r.left)/r.width;
-  const ny=(e.clientY-r.top)/r.height;
-  rawRx.set((.5-ny)*6.5);
-  rawRy.set((nx-.5)*8);
-  stageRef.current.style.setProperty('--sheen-x',`${(nx*100).toFixed(1)}%`);
-  stageRef.current.style.setProperty('--sheen-y',`${(ny*100).toFixed(1)}%`);
- };
-
- const handlePointerLeave=()=>{
-  rawRx.set(0);
-  rawRy.set(0);
-  if(stageRef.current){
-   stageRef.current.style.setProperty('--sheen-x','50%');
-   stageRef.current.style.setProperty('--sheen-y','28%');
-  }
- };
+ const photoY=useTransform(scrollYProgress,[0,1],[14,-14]);
 
  const mountOrScroll=index===0
   ?{initial:reduce?false:'waiting',animate:'shown'}
@@ -222,43 +194,38 @@ function CommitteeWindBackdrop({mirrored}:{mirrored:boolean}){
      className="committee-full-profile"
      {...mountOrScroll}
     >
-     <div
-      className="committee-full-photo"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-     >
+     <div className="committee-full-photo">
       <CommitteeWindBackdrop mirrored={index%2===1}/>
       <motion.div
-       ref={stageRef}
-       className="committee-photo-stage"
-       style={reduce?undefined:{y:photoY,rotateX,rotateY}}
+       style={reduce?undefined:{y:photoY}}
        variants={{
         waiting:{opacity:0,y:28,clipPath:'inset(100% 0 0 0)'},
         shown:{opacity:1,y:0,clipPath:'inset(0% 0 0 0)'}
        }}
        transition={{duration:reduce?0:1.05,delay:reduce?0:.12,ease:EASE}}
       >
-       <span className="committee-photo-sheen" aria-hidden="true"/>
-       <motion.img
-        className={index === 0 ? 'committee-founder-portrait' : undefined}
-        src={leader.image}
-        alt={`${leader.name}, ${leader.role}`}
-        width={leader.width}
-        height={leader.height}
-        loading={index?'lazy':'eager'}
-        fetchPriority={index?'auto':'high'}
-        style={{objectPosition:leader.objectPosition} as CSSProperties}
-        variants={{waiting:{scale:1.08},shown:{scale:1}}}
-        transition={{duration:reduce?0:1.35,delay:reduce?0:.12,ease:EASE}}
-       />
-       <motion.span
-        className="committee-photo-badge"
-        aria-hidden="true"
-        variants={{waiting:{opacity:0,y:8},shown:{opacity:1,y:0}}}
-        transition={{duration:reduce?0:.6,delay:reduce?0:.62,ease:EASE}}
-       >
-        {leader.badge}
-       </motion.span>
+       <div className="committee-photo-stage">
+        <motion.img
+         className={index === 0 ? 'committee-founder-portrait' : undefined}
+         src={leader.image}
+         alt={`${leader.name}, ${leader.role}`}
+         width={leader.width}
+         height={leader.height}
+         loading={index?'lazy':'eager'}
+         fetchPriority={index?'auto':'high'}
+         style={{objectPosition:leader.objectPosition} as CSSProperties}
+         variants={{waiting:{scale:1.08},shown:{scale:1}}}
+         transition={{duration:reduce?0:1.35,delay:reduce?0:.12,ease:EASE}}
+        />
+        <motion.span
+         className="committee-photo-badge"
+         aria-hidden="true"
+         variants={{waiting:{opacity:0,y:8},shown:{opacity:1,y:0}}}
+         transition={{duration:reduce?0:.6,delay:reduce?0:.62,ease:EASE}}
+        >
+         {leader.badge}
+        </motion.span>
+       </div>
       </motion.div>
      </div>
 
