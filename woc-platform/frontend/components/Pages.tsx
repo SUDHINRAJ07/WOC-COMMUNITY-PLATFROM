@@ -163,11 +163,18 @@ function getHeroVideoFocusX(time:number){
 
 export function Home(){
  const [activePathway,setActivePathway]=useState(0);
+ const [elevateSpotlight,setElevateSpotlight]=useState(0);
  const reduce=useReducedMotion();
  const heroSectionRef=useRef<HTMLElement>(null);
  const heroVideoRef=useRef<HTMLVideoElement>(null);
  const marqueeItems=['WOC Academy','Campus Chapters','Verified Employers','Student Leaders','Skill Projects','Incubation Lab','Campus Events','Sports & Culturals'];
  const campusMarqueeItems=['PSG Tech · Rhythm Fest','CIT · AI Bootcamp','Kumaraguru · CodeSprint','SSN · UI/UX Design Jam','Thiagarajar · Security Lab','Verified Pilot Mentors','Project Guilds','Demo Day 2026'];
+ const activeElevate=ELEVATE_SPOTLIGHTS[elevateSpotlight];
+ useEffect(()=>{
+  if(reduce)return;
+  const timer=setInterval(()=>setElevateSpotlight(s=>(s+1)%ELEVATE_SPOTLIGHTS.length),4200);
+  return()=>clearInterval(timer);
+ },[reduce]);
  useEffect(()=>{
   const v=heroVideoRef.current;
   if(!v)return;
@@ -370,13 +377,44 @@ export function Home(){
      </div>
     </div>
     <div className="elevate-home-bento">
+     <div className="elevate-bento-tabs" role="tablist" aria-label="Featured Elevate learning areas">
+      {ELEVATE_SPOTLIGHTS.map((item,idx)=>(
+       <button
+        key={item.label}
+        type="button"
+        role="tab"
+        aria-selected={elevateSpotlight===idx}
+        className={`elevate-bento-tab${elevateSpotlight===idx?' is-active':''}`}
+        onClick={()=>setElevateSpotlight(idx)}
+       >
+        {item.label}
+       </button>
+      ))}
+     </div>
      <div className="elevate-home-visual">
-      <img src="/images/course-ai.webp" alt="Students building AI and technical skills on Elevate" loading="lazy"/>
-      <span className="elevate-home-pill"><span className="elevate-live-dot" aria-hidden="true"/><span>elevate.courses/courses</span></span>
+      <AnimatePresence initial={false}>
+       <motion.div
+        key={activeElevate.image}
+        className="elevate-spotlight-media"
+        initial={reduce?false:{opacity:0,scale:1.03}}
+        animate={{opacity:1,scale:1}}
+        exit={reduce?{opacity:0}:{opacity:0}}
+        transition={{duration:reduce?0:.5,ease:[0.22,1,0.36,1]}}
+       >
+        <img src={activeElevate.image} alt={`${activeElevate.label} — ${activeElevate.caption}`}/>
+       </motion.div>
+      </AnimatePresence>
+      <div className="elevate-spotlight-caption">
+       <div>
+        <span className="elevate-spotlight-tag"><span className="elevate-live-dot" aria-hidden="true"/>{activeElevate.label}</span>
+        <strong>{activeElevate.caption}</strong>
+       </div>
+      </div>
      </div>
      <div className="elevate-home-subgrid">
       <div className="elevate-portal-dark-tile elevate-home-dark">
-       <ElevateBrandMark size={24} tone="light"/>
+       <ElevateBrandMark size={24} tone="dark"/>
+       <p>Courses, live sessions &amp; guided career paths</p>
        <span className="elevate-portal-dark-link"><span>Official Partner Hub</span></span>
       </div>
       <div className="elevate-home-thumb">
@@ -748,14 +786,14 @@ function AcademyPartnerPage(){
       </div>
 
       <div className="elevate-spotlight-card">
-       <AnimatePresence mode="wait">
+       <AnimatePresence initial={false}>
         <motion.div
          key={activeSpot.image}
          className="elevate-spotlight-media"
          initial={reduce?false:{opacity:0,scale:1.03}}
          animate={{opacity:1,scale:1}}
          exit={reduce?{opacity:0}:{opacity:0}}
-         transition={{duration:reduce?0:.45,ease:[0.22,1,0.36,1]}}
+         transition={{duration:reduce?0:.5,ease:[0.22,1,0.36,1]}}
         >
          <img src={activeSpot.image} alt={`${activeSpot.label} learning track on Elevate`}/>
         </motion.div>
@@ -770,7 +808,7 @@ function AcademyPartnerPage(){
 
       <div className="elevate-bento-bottom">
        <div className="elevate-portal-dark-tile">
-        <ElevateBrandMark size={28} tone="light"/>
+        <ElevateBrandMark size={28} tone="dark"/>
         <p>Official learning portal for AI, tech, business &amp; career paths</p>
         <span className="elevate-portal-dark-link"><span>elevate.courses/courses</span></span>
        </div>
