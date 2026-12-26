@@ -161,6 +161,8 @@ function getHeroVideoFocusX(time:number){
  return 0.5;
 }
 
+const HOME_ELEVATE_SPOTLIGHTS=ELEVATE_SPOTLIGHTS.filter(item=>item.image!=='/images/course-data.webp');
+
 export function Home(){
  const [activePathway,setActivePathway]=useState(0);
  const [elevateSpotlight,setElevateSpotlight]=useState(0);
@@ -169,10 +171,10 @@ export function Home(){
  const heroVideoRef=useRef<HTMLVideoElement>(null);
  const marqueeItems=['WOC Academy','Campus Chapters','Verified Employers','Student Leaders','Skill Projects','Incubation Lab','Campus Events','Sports & Culturals'];
  const campusMarqueeItems=['PSG Tech · Rhythm Fest','CIT · AI Bootcamp','Kumaraguru · CodeSprint','SSN · UI/UX Design Jam','Thiagarajar · Security Lab','Verified Pilot Mentors','Project Guilds','Demo Day 2026'];
- const activeElevate=ELEVATE_SPOTLIGHTS[elevateSpotlight];
+ const activeElevate=HOME_ELEVATE_SPOTLIGHTS[elevateSpotlight%HOME_ELEVATE_SPOTLIGHTS.length];
  useEffect(()=>{
   if(reduce)return;
-  const timer=setInterval(()=>setElevateSpotlight(s=>(s+1)%ELEVATE_SPOTLIGHTS.length),4200);
+  const timer=setInterval(()=>setElevateSpotlight(s=>(s+1)%HOME_ELEVATE_SPOTLIGHTS.length),4200);
   return()=>clearInterval(timer);
  },[reduce]);
  useEffect(()=>{
@@ -378,7 +380,7 @@ export function Home(){
     </div>
     <div className="elevate-home-bento">
      <div className="elevate-bento-tabs" role="tablist" aria-label="Featured Elevate learning areas">
-      {ELEVATE_SPOTLIGHTS.map((item,idx)=>(
+      {HOME_ELEVATE_SPOTLIGHTS.map((item,idx)=>(
        <button
         key={item.label}
         type="button"
@@ -560,7 +562,7 @@ export function Home(){
       <MotionCardHover key={s} delay={i*0.08}>
        <Link className="journal-card" href={`/news/?story=${i}`}>
         <div className="journal-media">
-         <img className="journal-photo" src={`/images/${['course-design','campus-hero','innovation-lab'][i]}.webp`} alt="" loading="lazy"/>
+         <img className="journal-photo" src={`/images/${['course-design','campus-friends-hero-v3','innovation-lab'][i]}.webp`} style={i===1?{objectPosition:'100% 22%'}:undefined} alt="" loading="lazy"/>
         </div>
         <div className="journal-card-body">
          <span>{['LEARNING','COMMUNITY','INNOVATION'][i]}</span>
@@ -588,10 +590,12 @@ function EcosystemLogos(){
 
 function FinalCTA(){
  const reduce=useReducedMotion();
- const windCurrents=[
-  {d:'M8 58 C92 14, 178 -6, 266 10 C346 24, 398 50, 440 34 C462 26, 460 -2, 434 2 C414 5, 412 24, 428 28',grad:'wind-grad-gold',dur:'4.2s',delay:'0s',w:2.6,mote:'#FFE1A0'},
-  {d:'M0 176 C76 218, 168 250, 268 236 C352 224, 404 176, 448 144 C470 128, 468 96, 442 102 C422 106, 422 126, 436 128',grad:'wind-grad-blue',dur:'4.6s',delay:'-1.5s',w:2.8,mote:'#BDE0FF'},
-  {d:'M28 214 C122 252, 260 256, 376 226 C424 214, 456 214, 452 232 C448 246, 428 244, 428 232',grad:'wind-grad-white',dur:'4.0s',delay:'-2.7s',w:2.1,mote:'#FFFFFF'},
+ const windStreams=[
+  {d:'M-20 46 C96 34, 224 62, 344 42 C406 32, 452 34, 488 44',grad:'wind-grad-gold',dur:'5.4s',delay:'-0.9s',w:1.5,mote:'#FFE1A0',subtle:true},
+  {d:'M-20 96 C68 88, 126 105.8, 186 105.8 L228 105.8 C306 105.8, 386 84, 444 92 C464 95, 464 70, 440 74 C422 77, 422 94, 438 94',grad:'wind-grad-gold',dur:'3.9s',delay:'0s',w:2.7,mote:'#FFE1A0',subtle:false},
+  {d:'M-20 118 C82 110, 126 118, 186 118 L248 118 C326 118, 404 106, 458 116 C476 120, 476 94, 452 98 C434 101, 434 117, 450 118',grad:'wind-grad-blue',dur:'4.2s',delay:'-1.3s',w:3.0,mote:'#BDE0FF',subtle:false},
+  {d:'M-20 140 C78 148, 126 130.2, 186 130.2 L234 130.2 C312 130.2, 392 150, 444 140 C464 136, 462 162, 438 158 C422 155, 424 139, 438 140',grad:'wind-grad-white',dur:'4.0s',delay:'-2.4s',w:2.5,mote:'#FFFFFF',subtle:false},
+  {d:'M-20 188 C104 200, 236 174, 356 190 C414 198, 454 194, 488 184',grad:'wind-grad-blue',dur:'5.6s',delay:'-3.0s',w:1.5,mote:'#9AD0FF',subtle:true},
  ];
  return <section className="final-cta">
   <div className="container final-cta-layout">
@@ -607,47 +611,37 @@ function FinalCTA(){
     </div>
    </div>
    <div className="final-cta-wind-sculpture" aria-hidden="true">
-    <svg className="final-cta-wind-svg" viewBox="-12 -14 496 274" fill="none">
+    <svg className="final-cta-wind-svg" viewBox="-20 6 508 238" fill="none">
      <defs>
-      <radialGradient id="wind-aura"><stop stopColor="#ffe1a0" stopOpacity=".24"/><stop offset=".52" stopColor="#ff4d6d" stopOpacity=".16"/><stop offset="1" stopColor="#ab0c2f" stopOpacity="0"/></radialGradient>
-      <linearGradient id="wind-grad-gold" x1="0" y1="0" x2="476" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFE1A0" stopOpacity="0"/><stop offset=".16" stopColor="#FFE1A0" stopOpacity=".95"/><stop offset=".88" stopColor="#E9B52B" stopOpacity=".95"/><stop offset="1" stopColor="#E9B52B" stopOpacity="0"/></linearGradient>
-      <linearGradient id="wind-grad-blue" x1="0" y1="0" x2="476" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#8CC8FF" stopOpacity="0"/><stop offset=".16" stopColor="#8CC8FF" stopOpacity=".95"/><stop offset=".88" stopColor="#2684E8" stopOpacity=".95"/><stop offset="1" stopColor="#2684E8" stopOpacity="0"/></linearGradient>
-      <linearGradient id="wind-grad-white" x1="0" y1="0" x2="476" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFFFFF" stopOpacity="0"/><stop offset=".16" stopColor="#FFFFFF" stopOpacity=".92"/><stop offset=".88" stopColor="#FFE6EB" stopOpacity=".9"/><stop offset="1" stopColor="#FFFFFF" stopOpacity="0"/></linearGradient>
-      <filter id="wind-sculpt-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter>
-      <path id="wind-compass-ring" d="M222 32 A90 90 0 1 1 221.9 32"/>
+      <radialGradient id="wind-aura"><stop stopColor="#ffe1a0" stopOpacity=".14"/><stop offset=".65" stopColor="#ff4d6d" stopOpacity=".06"/><stop offset="1" stopColor="#ab0c2f" stopOpacity="0"/></radialGradient>
+      <linearGradient id="wind-grad-gold" x1="-20" y1="0" x2="488" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFE1A0" stopOpacity="0"/><stop offset=".14" stopColor="#FFE1A0" stopOpacity=".95"/><stop offset=".88" stopColor="#E9B52B" stopOpacity=".95"/><stop offset="1" stopColor="#E9B52B" stopOpacity="0"/></linearGradient>
+      <linearGradient id="wind-grad-blue" x1="-20" y1="0" x2="488" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#8CC8FF" stopOpacity="0"/><stop offset=".14" stopColor="#8CC8FF" stopOpacity=".95"/><stop offset=".88" stopColor="#2684E8" stopOpacity=".95"/><stop offset="1" stopColor="#2684E8" stopOpacity="0"/></linearGradient>
+      <linearGradient id="wind-grad-white" x1="-20" y1="0" x2="488" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFFFFF" stopOpacity="0"/><stop offset=".14" stopColor="#FFFFFF" stopOpacity=".92"/><stop offset=".88" stopColor="#FFE6EB" stopOpacity=".9"/><stop offset="1" stopColor="#FFFFFF" stopOpacity="0"/></linearGradient>
+      <filter id="wind-sculpt-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter>
      </defs>
-     <circle cx="222" cy="122" r="118" fill="url(#wind-aura)"/>
-     {windCurrents.map((s,i)=><g key={i} className={reduce?undefined:`final-cta-ribbon-float wave-${i%2}`}>
-      <path d={s.d} stroke={`url(#${s.grad})`} strokeOpacity=".18" strokeWidth={s.w-.6} strokeLinecap="round"/>
+     <rect x="60" y="54" width="324" height="128" rx="40" fill="url(#wind-aura)"/>
+     <g className={reduce?undefined:'final-cta-logo-float'}>
+      <rect x="172" y="66" width="100" height="104" rx="28" fill="rgba(56,5,16,0.42)" stroke="white" strokeOpacity=".26"/>
+     </g>
+     {windStreams.map((s,i)=><g key={i} className={reduce?undefined:`final-cta-ribbon-float wave-${i%2}`}>
+      <path d={s.d} stroke={`url(#${s.grad})`} strokeOpacity={s.subtle?.18:.24} strokeWidth={s.w-.5} strokeLinecap="round"/>
       <path d={s.d} pathLength={100} className={reduce?undefined:'final-cta-wind-ribbon'} style={{animationDuration:s.dur,animationDelay:s.delay}} stroke={`url(#${s.grad})`} strokeWidth={s.w} strokeLinecap="round" filter="url(#wind-sculpt-glow)"/>
-      {!reduce&&<circle cx="0" cy="0" r={i===1?3.3:2.8} fill={s.mote} filter="url(#wind-sculpt-glow)">
+      {!reduce&&!s.subtle&&<circle cx="0" cy="0" r={i===2?3.2:2.6} fill={s.mote} filter="url(#wind-sculpt-glow)">
        <animateMotion dur={s.dur} repeatCount="indefinite" begin={s.delay} path={s.d}/>
        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.14;.72;.86;1" dur={s.dur} repeatCount="indefinite" begin={s.delay}/>
       </circle>}
      </g>)}
-     <g className={reduce?undefined:'final-cta-compass-bob'}>
-      <g className={reduce?undefined:'final-cta-compass-outer'}>
-       <circle cx="222" cy="122" r="106" stroke="white" strokeOpacity=".16" strokeDasharray="3 9"/>
-       <text fill="rgba(255,244,214,0.88)" fontSize="10.8" fontWeight="600" letterSpacing="5.35">
-        <textPath href="#wind-compass-ring">LEARN • BUILD • CONNECT • GROW • WIND OF CHANGE •</textPath>
-       </text>
+     <g className={reduce?undefined:'final-cta-logo-float'}>
+      <g transform="translate(185.4 81.4) scale(3.05)" fill="none" strokeWidth="2.05" strokeLinecap="round" strokeLinejoin="round">
+       <path stroke="#E9B52B" strokeOpacity=".34" d="M9.8 4.4A2 2 0 1 1 11 8H2"/>
+       <path stroke="#5EAFFF" strokeOpacity=".34" d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/>
+       <path stroke="#FFFFFF" strokeOpacity=".34" d="M12.8 19.6A2 2 0 1 0 14 16H2"/>
+       <path stroke="#E9B52B" pathLength={100} className={reduce?undefined:'final-cta-wind-ribbon'} style={{animationDuration:'3.9s',animationDelay:'-0.9s'}} d="M9.8 4.4A2 2 0 1 1 11 8H2"/>
+       <path stroke="#5EAFFF" pathLength={100} className={reduce?undefined:'final-cta-wind-ribbon'} style={{animationDuration:'4.2s',animationDelay:'-2.2s'}} d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/>
+       <path stroke="#FFFFFF" pathLength={100} className={reduce?undefined:'final-cta-wind-ribbon'} style={{animationDuration:'4.0s',animationDelay:'-3.3s'}} d="M12.8 19.6A2 2 0 1 0 14 16H2"/>
       </g>
      </g>
-     <g className={reduce?undefined:'final-cta-compass-inner-bob'}>
-      <g className={reduce?undefined:'final-cta-compass-inner'}>
-       <circle cx="222" cy="122" r="68" stroke="#FFE1A0" strokeOpacity=".38" strokeDasharray="20 14 4 14"/>
-       <circle cx="290" cy="122" r="3.4" fill="#FFE1A0"/>
-      </g>
-     </g>
-     <g>
-      <circle cx="222" cy="122" r="48" fill="rgba(56,5,16,0.58)" stroke="white" strokeOpacity=".48"/>
-      <circle cx="222" cy="122" r="42" stroke="#FFE1A0" strokeOpacity=".24"/>
-      <g transform="translate(197 97) scale(2.08)" fill="none" strokeWidth="1.95" strokeLinecap="round" strokeLinejoin="round">
-       <path stroke="#E9B52B" d="M9.8 4.4A2 2 0 1 1 11 8H2"/>
-       <path stroke="#5EAFFF" d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/>
-       <path stroke="#FFFFFF" d="M12.8 19.6A2 2 0 1 0 14 16H2"/>
-      </g>
-     </g>
+     <text x="228" y="226" textAnchor="middle" fill="rgba(255,244,214,0.84)" fontSize="10.5" fontWeight="600" letterSpacing="4.6">LEARN • BUILD • CONNECT • GROW</text>
     </svg>
    </div>
   </div>
