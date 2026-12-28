@@ -122,27 +122,27 @@ const HERO_FIXED_COPY={
 type HeroPanSegment=readonly [start:number,end:number,u0:number,u1:number,ctrl?:number];
 
 const HERO_PAN_SEGMENTS:readonly HeroPanSegment[]=[
- [0,0.88,0.5,0.5],
- [0.88,1.45,0.5,0.26],
- [1.45,2.48,0.26,0.26],
- [2.48,2.95,0.26,0.48],
- [2.95,6.4,0.48,0.5],
+ [0,0.9,0.5,0.5],
+ [0.9,1.5,0.5,0.26],
+ [1.5,2.55,0.26,0.26],
+ [2.55,3.0,0.26,0.48],
+ [3.0,6.4,0.48,0.5],
  [6.4,6.85,0.5,0.45],
- [6.85,7.25,0.45,0.45],
- [7.25,7.65,0.45,0.5],
- [7.65,10.95,0.5,0.5],
- [10.95,11.62,0.5,0.27],
- // Continuous single-arc person-to-person glide: Sender (0.27) -> Document (0.47) -> Receiver (0.76)
- [11.62,13.18,0.27,0.76,0.44],
+ [6.85,7.35,0.45,0.45],
+ [7.35,7.8,0.45,0.5],
+ [7.8,12.9,0.5,0.5],
+ [12.9,13.45,0.5,0.27],
+ // Continuous single-arc person-to-person glide: Sender (0.27) -> Document (0.44) -> Receiver (0.76)
+ [13.45,14.8,0.27,0.76,0.44],
  // Gentle crossfade sweep back across hallway to Handshake initiator
- [13.18,13.8,0.76,0.29],
- // Continuous single-arc glide: Left person (0.29) -> Handshake clasp (0.47) -> Receiver (0.74)
- [13.8,15.18,0.29,0.74,0.44],
+ [14.8,15.25,0.76,0.29],
+ // Continuous single-arc glide: Left person (0.29) -> Handshake clasp (0.44) -> Receiver (0.74)
+ [15.25,16.35,0.29,0.74,0.44],
  // Calm settle onto programmer centered at monitor & keyboard
- [15.18,15.72,0.74,0.67],
- [15.72,16.84,0.67,0.67],
+ [16.35,16.75,0.74,0.67],
+ [16.75,17.75,0.67,0.67],
  // Smooth return to 0.50 for seamless loop back into walking trio
- [16.84,17.28,0.67,0.5],
+ [17.75,18.22,0.67,0.5],
 ];
 
 function getHeroVideoFocusX(time:number){
@@ -257,15 +257,15 @@ export function Home(){
   return()=>{stopLoop();ro?.disconnect();io?.disconnect();mo.disconnect();document.removeEventListener('visibilitychange',onVis);};
  },[reduce]);
  return <main id="main" className="woc-motion-home">
-  <link rel="preload" as="image" href="/videos/woc-hero-poster.jpg?v=20261228a" fetchPriority="high"/>
+  <link rel="preload" as="image" href="/videos/woc-hero-poster.jpg?v=20261228b" fetchPriority="high"/>
   <section ref={heroSectionRef} className="hero">
    <ParallaxHero className="home-hero-media">
     <div className="hero-image hero-video-frame">
      <video
       ref={heroVideoRef}
       className="hero-video"
-      src="/videos/woc-hero-loop.mp4?v=20261228a"
-      poster="/videos/woc-hero-poster.jpg?v=20261228a"
+      src="/videos/woc-hero-loop.mp4?v=20261228b"
+      poster="/videos/woc-hero-poster.jpg?v=20261228b"
       width={1920}
       height={1080}
       autoPlay={!reduce}

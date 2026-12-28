@@ -1110,7 +1110,7 @@ main.section:not(.woc-motion-home):not(.auth-page):not(.dashboard):not(.organiza
 /* Scale the full desktop/tablet Hero text block cleanly with balanced spacing and clear legibility. */
 /* Full-bleed looping Homepage Hero video and crisp readable overlay */
 .woc-motion-home .hero-video-frame{background:#1d1917;overflow:hidden}
-.woc-motion-home .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.woc-motion-home .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}
 .woc-motion-home>.hero>.hero-overlay{background:linear-gradient(96deg,rgb(10 8 7 / 56%) 0%,rgb(10 8 7 / 24%) 48%,transparent 84%)}
 @media(max-width:600px){
  .woc-motion-home .hero-video-frame{background:#14100f}
