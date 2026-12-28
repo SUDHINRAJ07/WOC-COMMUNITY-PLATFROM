@@ -119,53 +119,14 @@ const HERO_FIXED_COPY={
  otherLink:'/join/',
 };
 
-type HeroPanSegment=readonly [start:number,end:number,u0:number,u1:number,ctrl?:number];
-
-const HERO_PAN_SEGMENTS:readonly HeroPanSegment[]=[
- [0,0.9,0.5,0.5],
- [0.9,1.5,0.5,0.26],
- [1.5,2.55,0.26,0.26],
- [2.55,3.0,0.26,0.48],
- [3.0,6.4,0.48,0.5],
- [6.4,6.85,0.5,0.45],
- [6.85,7.35,0.45,0.45],
- [7.35,7.8,0.45,0.5],
- [7.8,12.9,0.5,0.5],
- [12.9,13.45,0.5,0.27],
- // Continuous single-arc person-to-person glide: Sender (0.27) -> Document (0.44) -> Receiver (0.76)
- [13.45,14.8,0.27,0.76,0.44],
- // Gentle crossfade sweep back across hallway to Handshake initiator
- [14.8,15.25,0.76,0.29],
- // Continuous single-arc glide: Left person (0.29) -> Handshake clasp (0.44) -> Receiver (0.74)
- [15.25,16.35,0.29,0.74,0.44],
- // Calm settle onto programmer centered at monitor & keyboard
- [16.35,16.75,0.74,0.67],
- [16.75,17.75,0.67,0.67],
- // Smooth return to 0.50 for seamless loop back into walking trio
- [17.75,18.22,0.67,0.5],
-];
-
-function getHeroVideoFocusX(time:number){
- for(const [t0,t1,u0,u1,ctrl] of HERO_PAN_SEGMENTS){
-  if(time<=t1){
-   if(t1<=t0||(u0===u1&&ctrl===undefined))return u1;
-   const p=Math.max(0,Math.min(1,(time-t0)/(t1-t0)));
-   const s=p*p*(3-2*p);
-   if(ctrl!==undefined){
-    const inv=1-s;
-    return inv*inv*u0+2*inv*s*ctrl+s*s*u1;
-   }
-   return u0+(u1-u0)*s;
-  }
- }
- return 0.5;
-}
+const HERO_MOBILE_MEDIA_QUERY='(max-width: 767px), (max-width: 900px) and (orientation: portrait)';
 
 const HOME_ELEVATE_SPOTLIGHTS=ELEVATE_SPOTLIGHTS.filter(item=>item.image!=='/images/course-data.webp');
 
 export function Home(){
  const [activePathway,setActivePathway]=useState(0);
  const [elevateSpotlight,setElevateSpotlight]=useState(0);
+ const [heroMode,setHeroMode]=useState<'mobile'|'desktop'|null>(null);
  const reduce=useReducedMotion();
  const heroSectionRef=useRef<HTMLElement>(null);
  const heroVideoRef=useRef<HTMLVideoElement>(null);
@@ -178,71 +139,35 @@ export function Home(){
   return()=>clearInterval(timer);
  },[reduce]);
  useEffect(()=>{
+  if(typeof window==='undefined'||typeof window.matchMedia!=='function'){
+   setHeroMode('desktop');
+   return;
+  }
+  const mq=window.matchMedia(HERO_MOBILE_MEDIA_QUERY);
+  const updateMode=()=>setHeroMode(mq.matches?'mobile':'desktop');
+  updateMode();
+  if(typeof mq.addEventListener==='function'){
+   mq.addEventListener('change',updateMode);
+   return()=>mq.removeEventListener('change',updateMode);
+  }
+  mq.addListener(updateMode);
+  return()=>mq.removeListener(updateMode);
+ },[]);
+ useEffect(()=>{
   const v=heroVideoRef.current;
-  if(!v)return;
+  if(!v||!heroMode)return;
   v.muted=true;
   v.defaultMuted=true;
-  let raf=0;
-  let vfc=0;
-  let lastPos='';
-  let vw=v.clientWidth;
-  let vh=v.clientHeight;
   let inView=true;
   let introBlocking=document.documentElement.dataset.wocIntro==='playing';
-  const vWithCb=v as HTMLVideoElement&{
-   requestVideoFrameCallback?:(cb:()=>void)=>number;
-   cancelVideoFrameCallback?:(id:number)=>void;
-  };
-  const stopLoop=()=>{
-   if(raf){window.cancelAnimationFrame(raf);raf=0;}
-   if(vfc&&vWithCb.cancelVideoFrameCallback){vWithCb.cancelVideoFrameCallback(vfc);vfc=0;}
-  };
-  const applyFocus=()=>{
-   if(vw>0&&vh>0){
-    const srcAspect=(v.videoWidth||1920)/(v.videoHeight||1080);
-    const boxAspect=vw/vh;
-    if(boxAspect<srcAspect-0.02){
-     const visibleFrac=boxAspect/srcAspect;
-     const u=getHeroVideoFocusX(v.currentTime||0);
-     const pct=Math.max(0,Math.min(1,(u-visibleFrac*0.5)/(1-visibleFrac)))*100;
-     const nextPos=`${pct.toFixed(2)}% 50%`;
-     if(nextPos!==lastPos){v.style.objectPosition=nextPos;lastPos=nextPos;}
-     return true;
-    }else if(lastPos!==''){
-     v.style.objectPosition='';
-     lastPos='';
-    }
-   }
-   return false;
-  };
-  const scheduleNext=()=>{
-   stopLoop();
-   if(reduce||!inView||introBlocking||document.hidden||v.paused)return;
-   if(vw>0&&vh>0&&vw/vh>=(v.videoWidth||1920)/(v.videoHeight||1080)-0.02)return;
-   if(typeof vWithCb.requestVideoFrameCallback==='function'){
-    const onFrame=()=>{applyFocus();if(!reduce&&inView&&!introBlocking&&!document.hidden&&!v.paused)vfc=vWithCb.requestVideoFrameCallback!(onFrame);};
-    vfc=vWithCb.requestVideoFrameCallback(onFrame);
-   }else{
-    const tick=()=>{applyFocus();if(!reduce&&inView&&!introBlocking&&!document.hidden&&!v.paused)raf=window.requestAnimationFrame(tick);};
-    raf=window.requestAnimationFrame(tick);
-   }
-  };
   const syncPlayback=()=>{
    introBlocking=document.documentElement.dataset.wocIntro==='playing';
    if(reduce||!inView||introBlocking||document.hidden){
-    stopLoop();
     v.pause();
     return;
    }
-   v.play().then(()=>{applyFocus();scheduleNext();}).catch(()=>{});
+   v.play().catch(()=>{});
   };
-  const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(entries=>{
-   const rect=entries[0]?.contentRect;
-   if(rect){vw=rect.width;vh=rect.height;}
-   applyFocus();
-   scheduleNext();
-  }):null;
-  ro?.observe(v);
   const target=heroSectionRef.current||v;
   const io=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(entries=>{
    inView=entries.some(e=>e.isIntersecting);
@@ -253,21 +178,29 @@ export function Home(){
   mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-woc-intro']});
   const onVis=()=>syncPlayback();
   document.addEventListener('visibilitychange',onVis);
-  if(reduce){v.pause();v.style.objectPosition='';}else{syncPlayback();}
-  return()=>{stopLoop();ro?.disconnect();io?.disconnect();mo.disconnect();document.removeEventListener('visibilitychange',onVis);};
- },[reduce]);
+  if(reduce){v.pause();}else{syncPlayback();}
+  return()=>{io?.disconnect();mo.disconnect();document.removeEventListener('visibilitychange',onVis);};
+ },[reduce,heroMode]);
+ const isMobileHero=heroMode==='mobile';
  return <main id="main" className="woc-motion-home">
-  <link rel="preload" as="image" href="/videos/woc-hero-poster.jpg?v=20261228b" fetchPriority="high"/>
+  <link rel="preload" as="image" media={HERO_MOBILE_MEDIA_QUERY} href="/videos/woc-hero-mobile-poster.jpg?v=20261228c" fetchPriority="high"/>
+  <link rel="preload" as="image" media="(min-width: 768px) and (orientation: landscape), (min-width: 901px)" href="/videos/woc-hero-desktop-poster.jpg?v=20261228c" fetchPriority="high"/>
   <section ref={heroSectionRef} className="hero">
    <ParallaxHero className="home-hero-media">
     <div className="hero-image hero-video-frame">
-     <video
+     <picture className="hero-poster-picture" aria-hidden="true">
+      <source media={HERO_MOBILE_MEDIA_QUERY} srcSet="/videos/woc-hero-mobile-poster.jpg?v=20261228c"/>
+      <img className="hero-video hero-video-poster" src="/videos/woc-hero-desktop-poster.jpg?v=20261228c" alt="" fetchPriority="high"/>
+     </picture>
+     {heroMode&&<video
+      key={heroMode}
       ref={heroVideoRef}
       className="hero-video"
-      src="/videos/woc-hero-loop.mp4?v=20261228b"
-      poster="/videos/woc-hero-poster.jpg?v=20261228b"
-      width={1920}
-      height={1080}
+      data-hero-mode={heroMode}
+      src={isMobileHero?'/videos/woc-hero-mobile.mp4?v=20261228c':'/videos/woc-hero-desktop.mp4?v=20261228c'}
+      poster={isMobileHero?'/videos/woc-hero-mobile-poster.jpg?v=20261228c':'/videos/woc-hero-desktop-poster.jpg?v=20261228c'}
+      width={isMobileHero?1080:1920}
+      height={isMobileHero?1920:1080}
       autoPlay={!reduce}
       muted
       loop
@@ -276,7 +209,7 @@ export function Home(){
       disablePictureInPicture
       tabIndex={-1}
       aria-hidden="true"
-     />
+     />}
     </div>
    </ParallaxHero>
    <div className="hero-overlay"/>
