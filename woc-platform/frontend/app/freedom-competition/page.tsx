@@ -6,8 +6,9 @@ import '@/components/competition.css';
 
 export const metadata = pageMetadata(
   competitionPath,
-  competitionTitle,
-  "Register your college team for THE WOC's International Women's Day group dance competition in March 2027.",
+  `${competitionTitle} – WOC`,
+  "Register your college team for WOC (THE WOC)'s International Women's Day group dance competition in March 2027.",
+  { keywords: ['WOC dance competition', 'THE WOC competition', 'Freedom group dance competition'] },
 );
 
 export default function FreedomCompetitionPage() {

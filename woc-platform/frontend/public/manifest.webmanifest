@@ -1,7 +1,7 @@
 {
-  "name": "THE WOC – Wind of Change",
-  "short_name": "THE WOC",
-  "description": "Student community platform connecting skills, internships, mentorship and campus life.",
+  "name": "WOC – THE WOC (Wind of Change)",
+  "short_name": "WOC",
+  "description": "WOC (THE WOC – Wind of Change) student community platform connecting skills, internships, mentorship and campus life.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
