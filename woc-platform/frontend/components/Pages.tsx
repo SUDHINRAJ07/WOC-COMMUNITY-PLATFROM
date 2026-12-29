@@ -401,7 +401,7 @@ export function Home(){
      <article key={ev.id} className="event-slide-card">
       <Link href={`/events/?event=${ev.id}`} className="event-slide-media event-slide-media--poster">
        <img src={ev.image} alt={ev.title} loading="lazy"/>
-       <span className="event-slide-fee">{ev.day} {ev.month}</span>
+       <span className="event-slide-fee">{ev.day} {ev.month}{ev.year?` ${ev.year}`:''}</span>
        <span className="event-slide-num">{String(i+1).padStart(2,'0')}</span>
       </Link>
       <div className="event-slide-body">
@@ -899,7 +899,7 @@ function Catalogue({section,campusEvents=studentCampusEvents}:{section:string;ca
        <article key={ev.id} className="event-slide-card">
         <Link href={campusEventPath(ev)} className="event-slide-media">
          <img src={ev.image} alt={ev.title} loading="lazy"/>
-         <span className="event-slide-fee">{ev.day} {ev.month}</span>
+         <span className="event-slide-fee">{ev.day} {ev.month}{ev.year?` ${ev.year}`:''}</span>
          <span className="event-slide-num">{String(i+1).padStart(2,'0')}</span>
         </Link>
         <div className="event-slide-body">

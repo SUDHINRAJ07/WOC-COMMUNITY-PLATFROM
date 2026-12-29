@@ -6,7 +6,7 @@ export const hackathon = {
   path: '/hackathon-competition/',
   poster: '/images/competition/inter-college-hackathon.jpg',
   title: 'Inter-College Hackathon Competition',
-  date: 'February 11–12',
+  date: 'February 11–12, 2027',
   action: 'Register now',
 };
 

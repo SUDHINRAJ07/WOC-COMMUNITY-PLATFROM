@@ -8,7 +8,7 @@ import '@/components/competition.css';
 export const metadata = pageMetadata(
   hackathon.path,
   `${hackathon.title} – WOC`,
-  'Register with WOC (THE WOC) for the February 11–12 Inter-College Hackathon and choose one of five innovation themes.',
+  'Register with WOC (THE WOC) for the February 11–12, 2027 Inter-College Hackathon and choose one of five innovation themes.',
   { keywords: ['WOC hackathon', 'THE WOC hackathon', 'inter-college hackathon'] },
 );
 
