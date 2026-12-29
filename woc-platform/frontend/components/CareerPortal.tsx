@@ -175,7 +175,7 @@ function OpportunityCard({opportunity}:{opportunity:any}){
  const opp=presentOpportunity(opportunity);
  return <article className="career-opportunity-card"><div className="career-card-top"><span className="career-type-badge">{opp.opportunity_type==='internship'?'Internship':'Job'}</span><span>{opp.work_mode.replaceAll('_',' ')}</span></div>
  <div className="career-company-row"><CompanyMark opp={opp}/><div><strong>{opp.company_name}</strong><p>{opp.location||opp.company_city||'India'}</p></div></div>
- <h3><Link href={opportunityPath(opp)}>{opp.title}</Link></h3>{opp.sample_listing&&<span className="career-sample-label">Sample listing</span>}
+ <h3><Link href={opportunityPath(opp)}>{opp.title}</Link></h3>
  <p className="career-card-description">{opp.description}</p><div className="career-skill-tags">{opp.required_skills?.slice(0,3).map((skill:string)=><span key={skill}>{skill}</span>)}</div>
  <div className="career-card-footer"><strong>{opp.compensation||(opp.is_paid?'Paid':'Unpaid')}</strong><Link className="button small outline" href={opportunityPath(opp)}>View details</Link></div></article>;
 }
@@ -277,7 +277,7 @@ export function OpportunityDetail({initialOpportunity}:{initialOpportunity?:any}
             <span className={`label ${opp.opportunity_type === 'internship' ? 'outline' : ''}`}>
               {opp.opportunity_type.toUpperCase()}
             </span>
-            <span className="status-pill status-approved">{opp.sample_listing?'SAMPLE LISTING':'APPROVED EMPLOYER'}</span>
+            <span className="status-pill status-approved">APPROVED EMPLOYER</span>
           </div>
 
           <h1 style={{ fontSize: '32px', lineHeight: 1.2, margin: '0 0 16px' }}>{opp.title}</h1>

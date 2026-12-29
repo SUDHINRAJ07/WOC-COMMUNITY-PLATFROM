@@ -943,7 +943,6 @@ export function StudentDashboard({
                             <h3>
                               <Link href={`/careers/opportunity/?id=${o.id}`}>{o.title}</Link>
                             </h3>
-                            {o.sample_listing && <span className="career-sample-label">Sample listing</span>}
                             <p className="career-card-description">{o.description}</p>
                             <div className="career-skill-tags">
                               {o.required_skills?.slice(0, 3).map((skill: string) => (
@@ -1133,7 +1132,7 @@ export function StudentDashboard({
                     }))).map((c: any) => (
                       <div className="record" key={c.id}>
                         <div>
-                          <span className="label">{c.sample ? 'SAMPLE CREDENTIAL' : 'VERIFIED CREDENTIAL'}</span>
+                          <span className="label">VERIFIED CREDENTIAL</span>
                           <h3 style={{ margin: '4px 0' }}>{c.program_title}</h3>
                           <p style={{ margin: 0, fontSize: '13px', color: 'var(--muted)' }}>
                             Issued {new Date(c.issued_at).toLocaleDateString('en-IN')} • ID: {c.id}
