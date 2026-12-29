@@ -7,15 +7,23 @@ The Django process must load the backend environment file or equivalent service 
 Set these entries in the existing `backend/.env` on EC2 (not in Git):
 
 ```dotenv
+DEBUG=false
+ALLOWED_HOSTS=thewoc.org,www.thewoc.org,localhost,127.0.0.1
+FRONTEND_URL=https://thewoc.org
+PUBLIC_WEBSITE_URL=https://thewoc.org
+CORS_ALLOWED_ORIGINS=https://thewoc.org,https://www.thewoc.org
+CSRF_TRUSTED_ORIGINS=https://thewoc.org,https://www.thewoc.org
+WOC_LOCAL_ADMIN_PASSWORD_LOGIN=false
+
 EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
 EMAIL_HOST=smtp.gmail.com
 EMAIL_PORT=587
 EMAIL_USE_TLS=true
 EMAIL_USE_SSL=false
 EMAIL_TIMEOUT=20
-EMAIL_HOST_USER=your-sender@gmail.com
-EMAIL_HOST_PASSWORD=your-private-google-app-password
-DEFAULT_FROM_EMAIL="WOC - Wind of Change <your-sender@gmail.com>"
+EMAIL_HOST_USER=thewoccommunity@gmail.com
+EMAIL_HOST_PASSWORD=your-private-16-char-google-app-password
+DEFAULT_FROM_EMAIL="THE WOC - Wind of Change <thewoccommunity@gmail.com>"
 EMAIL_SIGNUP_OTP_REQUIRED=true
 EMAIL_VERIFICATION_REQUIRED=false
 
@@ -28,15 +36,16 @@ NINZASMS_SENDER_ID=your-numeric-ninzasms-account-user-id
 NINZASMS_API_URL=https://ninzasms.in.net/auth/send_sms.php
 ```
 
-Use the sender email and corresponding App Password already configured privately; do not use the regular Gmail account password. NinzaSMS documents `sender_id` as its numeric account user ID; confirm this in your account. It is not an arbitrary brand name. Ensure the account's SMS route and credit balance are active.
+Use the sender email and 16-character App Password (without spaces) configured privately; do not use the regular Gmail account password. NinzaSMS documents `sender_id` as its numeric account user ID; confirm this in your account. It is not an arbitrary brand name. Ensure the account's SMS route and credit balance are active.
 
-Keep `DEBUG=false` and existing secure production settings. `EMAIL_VERIFICATION_REQUIRED=false` preserves existing account access; new signups individually require email verification when `EMAIL_SIGNUP_OTP_REQUIRED=true`. Do not re-enable screen-visible or simulated OTPs to work around live delivery failures.
+Keep `DEBUG=false`, `DJANGO_SECRET_KEY`, `POSTGRES_*`, and existing secure production settings unchanged. `EMAIL_VERIFICATION_REQUIRED=false` preserves existing account access; new signups individually require email verification when `EMAIL_SIGNUP_OTP_REQUIRED=true`. Always keep `WOC_LOCAL_ADMIN_PASSWORD_LOGIN=false` in production so admin logins require authenticator MFA. Do not re-enable screen-visible or simulated OTPs to work around live delivery failures.
 
 ## Check without sending messages
 
 From the EC2 backend directory with the existing virtual environment activated:
 
 ```bash
+python manage.py cleanup_sample_copy
 python manage.py check_otp_config
 python manage.py check_otp_config --probe-smtp
 ```

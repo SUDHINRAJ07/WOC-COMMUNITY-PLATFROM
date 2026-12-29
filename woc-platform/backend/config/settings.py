@@ -29,7 +29,8 @@ USE_TZ=True
 STATIC_URL='/static/'
 DEFAULT_AUTO_FIELD='django.db.models.BigAutoField'
 
-FRONTEND_URL=os.getenv('FRONTEND_URL','http://localhost:4317')
+PUBLIC_WEBSITE_URL=os.getenv('PUBLIC_WEBSITE_URL','https://thewoc.org').rstrip('/')
+FRONTEND_URL=os.getenv('FRONTEND_URL','http://localhost:4317' if DEBUG else PUBLIC_WEBSITE_URL).rstrip('/')
 raw_cors=os.getenv('CORS_ALLOWED_ORIGINS','')
 if raw_cors:
     CORS_ALLOWED_ORIGINS=[o.strip() for o in raw_cors.split(',') if o.strip()]
@@ -75,13 +76,12 @@ EMAIL_BACKEND=os.getenv('EMAIL_BACKEND','django.core.mail.backends.console.Email
 EMAIL_HOST=os.getenv('EMAIL_HOST','localhost')
 EMAIL_PORT=int(os.getenv('EMAIL_PORT',587))
 EMAIL_HOST_USER=os.getenv('EMAIL_HOST_USER','')
-EMAIL_HOST_PASSWORD=os.getenv('EMAIL_HOST_PASSWORD','')
+_raw_email_password=os.getenv('EMAIL_HOST_PASSWORD','')
+EMAIL_HOST_PASSWORD=_raw_email_password.replace(' ','') if EMAIL_HOST=='smtp.gmail.com' else _raw_email_password
 EMAIL_USE_TLS=os.getenv('EMAIL_USE_TLS','true').lower()=='true'
 EMAIL_USE_SSL=os.getenv('EMAIL_USE_SSL','false').lower()=='true'
 EMAIL_TIMEOUT=int(os.getenv('EMAIL_TIMEOUT',10))
 DEFAULT_FROM_EMAIL=os.getenv('DEFAULT_FROM_EMAIL','THE WOC <thewoccommunity@gmail.com>')
-FRONTEND_URL=os.getenv('FRONTEND_URL','http://localhost:4317')
-PUBLIC_WEBSITE_URL=os.getenv('PUBLIC_WEBSITE_URL','https://thewoc.org').rstrip('/')
 SMS_PROVIDER=os.getenv('SMS_PROVIDER','ninzasms')
 WOC_LOCAL_SCREEN_OTP=os.getenv('WOC_LOCAL_SCREEN_OTP','false').lower()=='true'
 EMAIL_VERIFICATION_REQUIRED=os.getenv('EMAIL_VERIFICATION_REQUIRED','false').lower()=='true'
