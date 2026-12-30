@@ -62,10 +62,23 @@ def _action_base_url():
     return str(getattr(settings, 'FRONTEND_URL', 'https://thewoc.org') or 'https://thewoc.org').rstrip('/')
 
 
-def _build_email_html(body_html, header_subtitle='WIND OF CHANGE', footer_note='BE THE CHANGE. BUILD YOUR FUTURE. — THE WOC Team'):
-    """Wraps transactional email bodies with the branded clickable WOC logo header and footer."""
+def _build_email_html(body_html, header_subtitle='WIND OF CHANGE', footer_note='BE THE CHANGE. BUILD YOUR FUTURE. — THE WOC Team', include_logo_img=True, include_footer_links=True):
+    """Wraps transactional email bodies with the branded clickable WOC header and footer."""
     website_url = _brand_website_url()
     logo_img_url = f"{website_url}/icon-192.png" if website_url.startswith('https://') else 'https://thewoc.org/icon-192.png'
+    logo_cell = (
+        f'<td style="vertical-align: middle; padding-right: 14px;">'
+        f'<div style="background-color: #FFFFFF; border-radius: 10px; padding: 7px; width: 44px; height: 44px; box-sizing: border-box; text-align: center;">'
+        f'<img src="{logo_img_url}" width="30" height="30" alt="WOC" style="display: block; border: 0; width: 30px; height: 30px;" />'
+        f'</div></td>'
+        if include_logo_img else ''
+    )
+    footer_links_html = (
+        f'<p style="font-size: 12px; color: #8C887E; margin: 0;">'
+        f'Visit <a href="{website_url}/" target="_blank" rel="noopener noreferrer" style="color: #AB0C2F; text-decoration: underline;">THE WOC Website</a>'
+        f' · Questions? <a href="mailto:thewoccommunity@gmail.com" style="color: #AB0C2F; text-decoration: underline;">thewoccommunity@gmail.com</a></p>'
+        if include_footer_links else ''
+    )
     return f"""
     <!DOCTYPE html>
     <html>
@@ -76,11 +89,7 @@ def _build_email_html(body_html, header_subtitle='WIND OF CHANGE', footer_note='
           <a href="{website_url}/" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: #FFFFFF; display: inline-block;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
               <tr>
-                <td style="vertical-align: middle; padding-right: 14px;">
-                  <div style="background-color: #FFFFFF; border-radius: 10px; padding: 7px; width: 44px; height: 44px; box-sizing: border-box; text-align: center;">
-                    <img src="{logo_img_url}" width="30" height="30" alt="WOC" style="display: block; border: 0; width: 30px; height: 30px;" />
-                  </div>
-                </td>
+                {logo_cell}
                 <td style="vertical-align: middle;">
                   <span style="display: block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 25px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; color: #FFFFFF;">WOC</span>
                   <span style="display: block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; line-height: 1.3; margin-top: 4px; color: rgba(255,255,255,0.92);">{header_subtitle}</span>
@@ -93,9 +102,7 @@ def _build_email_html(body_html, header_subtitle='WIND OF CHANGE', footer_note='
           {body_html}
           <hr style="border: none; border-top: 1px solid #EAE7E1; margin: 26px 0 18px;" />
           <p style="font-size: 12px; color: #8C887E; margin: 0 0 6px;">{footer_note}</p>
-          <p style="font-size: 12px; color: #8C887E; margin: 0;">
-            Visit <a href="{website_url}/" target="_blank" rel="noopener noreferrer" style="color: #AB0C2F; text-decoration: underline;">THE WOC Website</a> · Questions? <a href="mailto:thewoccommunity@gmail.com" style="color: #AB0C2F; text-decoration: underline;">thewoccommunity@gmail.com</a>
-          </p>
+          {footer_links_html}
         </div>
       </div>
     </body>
@@ -114,7 +121,6 @@ def safe_send_mail(subject, plain_text, recipient_email, html_message, template_
     status = 'sent'
     error_msg = ''
     attempt = 0
-    reply_to = [settings.DEFAULT_FROM_EMAIL] if '@' in str(settings.DEFAULT_FROM_EMAIL or '') else None
     while attempt <= max_retries:
         try:
             msg = EmailMultiAlternatives(
@@ -122,7 +128,6 @@ def safe_send_mail(subject, plain_text, recipient_email, html_message, template_
                 body=plain_text,
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 to=[recipient_email],
-                reply_to=reply_to,
             )
             msg.attach_alternative(html_message, "text/html")
             accepted = msg.send(fail_silently=False)
@@ -211,6 +216,8 @@ def send_email_otp(email, otp, user=None, recipient_name=None):
           <p style="font-size: 13px; color: #6D695F;">This code expires in <strong>5 minutes</strong> and can only be used once. Do not share this code with anyone.</p>
         """,
         footer_note="If you did not request this code on THE WOC, you can safely ignore this email.",
+        include_logo_img=False,
+        include_footer_links=False,
     )
 
     plain_text = f"""Hello {name},
