@@ -199,11 +199,15 @@
 
 /* Event catalogue is a complete grid; only the homepage uses a swipe rail. */
 .catalogue-events-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.catalogue-competitions-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.catalogue-competitions-grid .event-slide-media--poster{aspect-ratio:1199 / 1312;background:#101524}
+.catalogue-competitions-grid .event-slide-media--poster img{object-fit:contain;background:#101524}
 .catalogue-events-grid .event-slide-card{min-width:0;width:100%}
 .catalogue-events-grid .event-slide-tags,.catalogue-events-grid .event-slide-meta{flex-wrap:wrap;white-space:normal}
 .catalogue-events-grid .event-slide-college{white-space:normal}
 .woc-motion-home .events-rail-sticky .section-heading{position:relative;top:-19px}
-@media(max-width:1000px){.catalogue-events-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.catalogue-competitions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.catalogue-events-grid:not(.catalogue-competitions-grid){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.catalogue-events-grid{grid-template-columns:minmax(0,1fr)}
 .woc-motion-home .events-hscroll{display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory;gap:16px;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;padding-bottom:16px}
 .woc-motion-home .events-hscroll>.event-slide-card{flex:0 0 min(84vw,340px)!important;min-width:0;scroll-snap-align:start}
@@ -383,8 +387,8 @@
 .program-card .program-meta{margin-top:auto}
 .swiper:has(.program-card) .swiper-slide{height:auto;display:flex}
 .swiper-slide>.program-card{width:100%}
-:is(.program-card,.module-card,.event-slide-card){transition:background-color .5s ease,color .5s ease,border-color .5s ease,box-shadow .5s ease,transform .5s ease}
-.event-slide-card :is(.event-slide-tags,.event-slide-tags span,.sample-pill,.event-slide-college,.event-slide-body h3,.event-slide-body>p,.event-slide-meta,.event-slide-meta span,.event-slide-body>.button){transition:color .4s ease,background-color .4s ease,border-color .4s ease}
+:is(.program-card,.module-card,.event-slide-card){transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .22s ease,transform .22s ease}
+.event-slide-card :is(.event-slide-tags,.event-slide-tags span,.sample-pill,.event-slide-college,.event-slide-body h3,.event-slide-body>p,.event-slide-meta,.event-slide-meta span,.event-slide-body>.button){transition:color .16s ease,background-color .16s ease,border-color .16s ease}
 @media(hover:hover) and (pointer:fine){
  :is(.program-card,.module-card,.event-slide-card):hover{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 18px 36px rgb(171 12 47 / 18%)}
  .program-card:hover .program-body :is(h3,h3 a,p,.label,.program-meta,.program-meta strong),
