@@ -36,7 +36,7 @@ export default function CompetitionShowcase() {
             return (
               <article key={competition.path} className="competition-showcase"
                 data-active={active} inert={!active} aria-hidden={!active}>
-                <img src={competition.poster} width={1199} height={1312}
+                <img src={competition.poster} width={competition.width ?? 1199} height={competition.height ?? 1312}
                   alt="" fetchPriority={index === 0 ? 'high' : 'auto'} />
                 <div className="competition-showcase-content">
                   <p>{competition.date}</p>

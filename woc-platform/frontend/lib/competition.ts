@@ -18,13 +18,30 @@ export const hackathonThemes = [
   'Open Innovation',
 ];
 
+export const volleyball = {
+  path: '/volleyball-tournament/',
+  poster: '/images/competition/volleyball-tournament.jpg?v=20261230',
+  width: 1199,
+  height: 1312,
+  title: 'Inter-College Volleyball Tournament',
+  date: 'An Inter-College Sports Championship · Coming Soon',
+  action: 'Coming Soon · View Details',
+};
+
 export const featuredCompetitions = [
   {
     path: competitionPath,
     poster: competitionPoster,
+    width: 1199,
+    height: 1312,
     title: competitionTitle,
     date: 'International Women’s Day · March 2027',
     action: 'Register now',
   },
-  hackathon,
+  {
+    ...hackathon,
+    width: 1199,
+    height: 1312,
+  },
+  volleyball,
 ];

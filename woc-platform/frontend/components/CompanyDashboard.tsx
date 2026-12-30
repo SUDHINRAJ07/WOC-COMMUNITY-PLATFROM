@@ -335,7 +335,7 @@ export function CompanyDashboard() {
 
             loading={loadingOpps}
 
-            onEdit={(opp: any) => { setEditingOpp(opp); setActiveTab('post'); }}
+            onEdit={(opp: any) => { setEditingOpp(opp); setPostType(opp.opportunity_type || 'job'); setActiveTab('post'); }}
 
             onUpdated={() => { refetchDashboard(); refetchOpps(); }}
 
@@ -519,7 +519,7 @@ function CompanyProfileTab({ company, onSaved }: { company: any; onSaved: () => 
 
           <label>Company Logo URL (HTTPS)
 
-            <input name="logo_url" type="url" defaultValue={company?.logo_url || ''} placeholder="https://example.com/logo.png" />
+            <input name="logo_url" type="url" defaultValue={company?.logo_url || ''} placeholder="https://company.com/logo.png" />
 
           </label>
 
@@ -600,7 +600,7 @@ function OpportunityFormTab({ editingOpp, defaultType, onSaved, onCancel }: any)
 
     else data.openings = Number(data.openings);
 
-    if (!data.deadline) delete data.deadline;
+    data.deadline = data.deadline || null;
 
 
 
@@ -699,23 +699,11 @@ function OpportunityFormTab({ editingOpp, defaultType, onSaved, onCancel }: any)
 
 
         <label>Department<input name="department" defaultValue={editingOpp?.department || ''} placeholder="Engineering / Analytics"/></label>
-
-        <label>Department<input name="department" defaultValue={editingOpp?.department || ''} placeholder="Engineering / Analytics"/></label>
         <label>Detailed Description
 
           <textarea name="description" rows={6} defaultValue={editingOpp?.description || ''} required minLength={30} placeholder="Describe responsibilities, team structure, tech stack, and what the candidate will work on..." />
 
         </label>
-
-
-
-        <label>Responsibilities<textarea name="responsibilities" defaultValue={editingOpp?.responsibilities || ''} rows={3}/></label>
-
-        <label>Eligible graduation years<input name="eligible_graduation_years" defaultValue={editingOpp?.eligible_graduation_years || ''} placeholder="2026, 2027, 2028"/></label>
-
-        <label>Selection process<textarea name="selection_process" defaultValue={editingOpp?.selection_process || ''} rows={2}/></label>
-
-        <label>Benefits<textarea name="benefits" defaultValue={editingOpp?.benefits || ''} rows={2}/></label>
 
         <label>Responsibilities<textarea name="responsibilities" defaultValue={editingOpp?.responsibilities || ''} rows={3}/></label>
         <label>Eligible graduation years<input name="eligible_graduation_years" defaultValue={editingOpp?.eligible_graduation_years || ''} placeholder="2026, 2027, 2028"/></label>
@@ -833,7 +821,7 @@ function OpportunityFormTab({ editingOpp, defaultType, onSaved, onCancel }: any)
 
           </label>
 
-          <label>Application Deadline (Optional)
+          <label>Application Deadline (Recommended)
 
             <input name="deadline" type="date" defaultValue={editingOpp?.deadline || ''} />
 

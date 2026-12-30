@@ -276,7 +276,7 @@
  .woc-motion-home>.hero{display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(450px,58svh,510px)!important;height:auto!important;background:#14100f;color:#fff;overflow:hidden}
  .woc-motion-home .home-hero-media{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;display:block;overflow:hidden;transform:none!important;scale:1!important}
  .woc-motion-home .hero-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0;background-image:none!important;transform:none!important;scale:1!important}
- .home-header~main>.hero .hero-content,.woc-motion-home .hero-content{position:relative;inset:auto;z-index:2;width:calc(100% - 36px);max-width:none;margin-top:auto;margin-inline:auto;padding:195px 0 24px!important;min-height:0;display:flex;flex-direction:column;transform:none!important;color:#fff}
+ .home-header~main>.hero .hero-content,.woc-motion-home .hero-content{position:relative;inset:auto;z-index:2;width:calc(100% - 36px);max-width:none;margin-top:auto;margin-inline:auto;padding:calc(195px + 5mm) 0 18px!important;min-height:0;display:flex;flex-direction:column;transform:none!important;color:#fff}
  .woc-motion-home .hero-content h1{font-size:clamp(26px,7.6vw,35px);line-height:1.09;letter-spacing:-.035em;min-height:0;color:#fff;margin:0 0 10px;text-shadow:0 2px 18px rgb(0 0 0 / 42%)}
  .woc-motion-home .hero-content .eyebrow{color:rgba(255,255,255,.94);min-height:0;font-size:12px;line-height:1.4;margin-bottom:6px;max-width:100%;text-shadow:0 1px 10px rgb(0 0 0 / 42%)}
  .woc-motion-home .hero-content p:not(.eyebrow){font-size:14px;line-height:1.55;min-height:0;color:rgba(255,255,255,.9);max-width:none;margin:0}
@@ -292,8 +292,8 @@
 
 /* Equal mobile banner frames and uninterrupted logo belts after touch/focus. */
 @media(min-width:1025px){.home-header~main>.hero{min-height:760px}}
-@media(min-width:861px){.home-header~main.woc-motion-home>.hero .hero-content{padding-top:calc(155px + 10mm);padding-bottom:110px}}
-@media(min-width:601px) and (max-width:860px){.home-header~main.woc-motion-home>.hero .hero-content{padding-top:calc(150px + 10mm);padding-bottom:110px}}
+@media(min-width:861px){.home-header~main.woc-motion-home>.hero .hero-content{padding-top:calc(155px + 15mm);padding-bottom:110px}}
+@media(min-width:601px) and (max-width:860px){.home-header~main.woc-motion-home>.hero .hero-content{padding-top:calc(150px + 15mm);padding-bottom:110px}}
 @media(min-width:761px){.ecosystem-logo-tile{width:194px;flex-basis:194px;height:108px}.ecosystem-logo-tile img{width:152px!important;height:72px!important}}
 
 /* Full-container-width footer "WIND OF CHANGE" architectural outline with hover-only theme wind reveal. */

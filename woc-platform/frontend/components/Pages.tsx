@@ -112,7 +112,7 @@ function HeroHeadline({entryDelay=0}:{entryDelay?:number}){const reduce=useReduc
 
 const HERO_FIXED_COPY={
  sub:'FROM STUDENT PASSION TO REAL-WORLD IMPACT.',
- text:'One student community to build practical skills, connect with industry mentors, shine across campus stages and launch meaningful careers.',
+ text:'Discover new skills, showcase your talents, celebrate culture, compete in sports, experience exciting events, bring your ideas to life and explore opportunities that shape your future.',
  cta:'Explore WOC',
  link:'/about/',
  other:'Join Our Community',

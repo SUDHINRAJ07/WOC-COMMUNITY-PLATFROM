@@ -24,6 +24,7 @@ export function CareerPortal({initialData}:{initialData?:any}) {
   const [search, setSearch] = useState('');
   const [workMode, setWorkMode] = useState('');
   const [empType, setEmpType] = useState('');
+  const [isPaid, setIsPaid] = useState('');
   const [page, setPage] = useState(1);
 
   // Fetch opportunities from Django API
@@ -31,12 +32,13 @@ export function CareerPortal({initialData}:{initialData?:any}) {
   if (tab !== 'all') queryParams.set('type', tab);
   if (workMode) queryParams.set('work_mode', workMode);
   if (empType) queryParams.set('employment_type', empType);
+  if (isPaid) queryParams.set('is_paid', isPaid);
   if (search) queryParams.set('q', search);
   queryParams.set('page', String(page));
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['public-opportunities', tab, workMode, empType, search, page],
-    initialData:tab==='all'&&!workMode&&!empType&&!search&&page===1?initialData:undefined,
+    queryKey: ['public-opportunities', tab, workMode, empType, isPaid, search, page],
+    initialData:tab==='all'&&!workMode&&!empType&&!isPaid&&!search&&page===1?initialData:undefined,
     queryFn: () => api(`/opportunities/?${queryParams.toString()}`),
   });
 
@@ -54,11 +56,14 @@ export function CareerPortal({initialData}:{initialData?:any}) {
           <p className="eyebrow">CAREERS & OPPORTUNITIES</p>
           <h1>Find your next step. Connect with real industry.</h1>
           <p style={{ maxWidth: '640px' }}>
-            Discover verified internships, fresher opportunities, and roles from approved company partners. Apply directly via official recruitment channels.
+            Discover internships, fresher roles, and career openings from approved company partners. Apply directly via official recruitment channels.
           </p>
-          <div style={{ marginTop: '20px' }}>
-            <Link href="/onboarding/" className="button small outline" style={{ background: 'rgba(255,255,255,0.1)' }}>
-              Are you an employer? Register your company
+          <div className="actions" style={{ marginTop: '20px' }}>
+            <Link href="/register-company/" className="button small">
+              Employer? Register &amp; Post Free
+            </Link>
+            <Link href="/company/" className="button small outline">
+              Employer Portal
             </Link>
           </div>
         </div>
@@ -112,26 +117,39 @@ export function CareerPortal({initialData}:{initialData?:any}) {
               <option value="contract">Contract</option>
             </select>
           </label>
+
+          <label>Compensation
+            <select value={isPaid} onChange={(e) => { setIsPaid(e.target.value); setPage(1); }}>
+              <option value="">All Compensation</option>
+              <option value="true">Paid / Stipend</option>
+              <option value="false">Unpaid</option>
+            </select>
+          </label>
         </div>
 
         {/* Content Stream */}
         {isLoading ? (
           <div className="panel" style={{ textAlign: 'center', padding: '40px' }}>
             <Clock size={32} style={{ color: 'var(--crimson)', margin: '0 auto 12px' }} />
-            <p>Loading published opportunities from verified employers…</p>
+            <p>Loading published opportunities from approved employers…</p>
           </div>
         ) : error ? (
           <div className="panel" style={{ textAlign: 'center', padding: '40px', borderColor: 'var(--crimson)' }}>
-            <p style={{ color: 'var(--crimson)' }}>Unable to load live opportunities. Please verify backend connection.</p>
+            <p style={{ color: 'var(--crimson)' }}>Unable to load live opportunities right now. Try again shortly.</p>
           </div>
         ) : opportunities.length === 0 ? (
           <div className="empty-state" style={{ padding: '60px 20px' }}>
             <Briefcase size={40} />
             <h2>No active opportunities match your criteria.</h2>
-            <p>Try adjusting your search terms or filters to explore more openings.</p>
-            <button className="button outline small" onClick={() => { setSearch(''); setWorkMode(''); setEmpType(''); setTab('all'); }}>
-              Reset Filters
-            </button>
+            <p>Try adjusting your filters, or register your organization to publish a real student role.</p>
+            <div className="actions" style={{ justifyContent: 'center' }}>
+              <button className="button outline small" onClick={() => { setSearch(''); setWorkMode(''); setEmpType(''); setIsPaid(''); setTab('all'); setPage(1); }}>
+                Reset Filters
+              </button>
+              <Link href="/register-company/" className="button small">
+                Post an Internship
+              </Link>
+            </div>
           </div>
         ) : (
           <>
@@ -166,6 +184,25 @@ export function CareerPortal({initialData}:{initialData?:any}) {
             )}
           </>
         )}
+
+        <section className="careers-employer-cta" aria-labelledby="employer-hiring-title">
+          <div className="careers-employer-cta-head">
+            <div>
+              <p className="eyebrow" style={{ marginBottom: '8px' }}>FOR HIRING PARTNERS</p>
+              <h2 id="employer-hiring-title">Hire student interns &amp; freshers directly on WOC.</h2>
+              <p>Zero placement fees. Every employer goes through WOC verification before listings go live and appear in student dashboards and search feeds.</p>
+            </div>
+            <div className="actions" style={{ marginTop: 0 }}>
+              <Link href="/register-company/" className="button small">Register Company →</Link>
+              <Link href="/company/" className="button small outline">Employer Login</Link>
+            </div>
+          </div>
+          <div className="career-employer-steps">
+            <div><strong>01 · Register Organization</strong><span>Submit your official website, work email and organization profile.</span></div>
+            <div><strong>02 · Quick Verification</strong><span>WOC reviews your company details before enabling live hiring access.</span></div>
+            <div><strong>03 · Receive Applications</strong><span>Post internships or jobs and get direct student resumes via email or your careers link.</span></div>
+          </div>
+        </section>
       </section>
     </main>
   );
@@ -173,7 +210,8 @@ export function CareerPortal({initialData}:{initialData?:any}) {
 
 function OpportunityCard({opportunity}:{opportunity:any}){
  const opp=presentOpportunity(opportunity);
- return <article className="career-opportunity-card"><div className="career-card-top"><span className="career-type-badge">{opp.opportunity_type==='internship'?'Internship':'Job'}</span><span>{opp.work_mode.replaceAll('_',' ')}</span></div>
+ const isVerifiedEmployer=!opp.sample_listing;
+ return <article className="career-opportunity-card"><div className="career-card-top"><div className="career-card-badges"><span className="career-type-badge">{opp.opportunity_type==='internship'?'Internship':'Job'}</span>{isVerifiedEmployer&&<span className="career-verified-badge"><ShieldCheck size={12}/>Verified</span>}</div><span className="career-card-meta-right">{opp.work_mode.replaceAll('_',' ')}{opp.duration?` · ${opp.duration}`:''}</span></div>
  <div className="career-company-row"><CompanyMark opp={opp}/><div><strong>{opp.company_name}</strong><p>{opp.location||opp.company_city||'India'}</p></div></div>
  <h3><Link href={opportunityPath(opp)}>{opp.title}</Link></h3>
  <p className="career-card-description">{opp.description}</p><div className="career-skill-tags">{opp.required_skills?.slice(0,3).map((skill:string)=><span key={skill}>{skill}</span>)}</div>
@@ -277,7 +315,13 @@ export function OpportunityDetail({initialOpportunity}:{initialOpportunity?:any}
             <span className={`label ${opp.opportunity_type === 'internship' ? 'outline' : ''}`}>
               {opp.opportunity_type.toUpperCase()}
             </span>
-            <span className="status-pill status-approved">APPROVED EMPLOYER</span>
+            {!opp.sample_listing ? (
+              <span className="status-pill status-approved" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <ShieldCheck size={13} /> VERIFIED EMPLOYER
+              </span>
+            ) : (
+              <span className="status-pill status-approved">APPROVED EMPLOYER</span>
+            )}
           </div>
 
           <h1 style={{ fontSize: '32px', lineHeight: 1.2, margin: '0 0 16px' }}>{opp.title}</h1>

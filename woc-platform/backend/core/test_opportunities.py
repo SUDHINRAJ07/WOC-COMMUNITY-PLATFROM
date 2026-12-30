@@ -496,3 +496,46 @@ class OpportunityPhase2Tests(TestCase):
         res = self.client.patch(f'/api/company/opportunities/{opp.id}/', {'title': 'New Closed Title'}, content_type='application/json')
         self.assertEqual(res.status_code, 400)
         self.assertIn('Cannot edit a closed opportunity', res.json()['error'])
+
+    def test_real_employers_prioritized_and_is_paid_verified_filters(self):
+        demo_company = Company.objects.create(
+            name='Demo Org',
+            website='https://demo.example',
+            contact_email='owner@woc-demo.test',
+            approval_status=OrganizationStatus.APPROVED,
+            created_by=self.other_company_user,
+        )
+        real_paid = Opportunity.objects.create(
+            company=self.company1,
+            opportunity_type=OpportunityType.INTERNSHIP,
+            title='Real Paid Software Intern',
+            description='Work directly with senior engineers on production web APIs and React.',
+            is_paid=True,
+            recruitment_email='jobs@techcorp.com',
+            status=OpportunityStatus.APPROVED,
+        )
+        demo_opp = Opportunity.objects.create(
+            company=demo_company,
+            opportunity_type=OpportunityType.INTERNSHIP,
+            title='Demo Unpaid Intern',
+            description='Placeholder learning listing used to preview the opportunity workflow.',
+            is_paid=False,
+            recruitment_email='owner@woc-demo.test',
+            status=OpportunityStatus.APPROVED,
+        )
+
+        all_res = self.client.get('/api/opportunities/')
+        self.assertEqual(all_res.status_code, 200)
+        titles = [item['title'] for item in all_res.json()['results']]
+        self.assertEqual(titles[0], real_paid.title)
+        self.assertIn(demo_opp.title, titles)
+
+        paid_res = self.client.get('/api/opportunities/?is_paid=true')
+        self.assertEqual(paid_res.status_code, 200)
+        paid_titles = [item['title'] for item in paid_res.json()['results']]
+        self.assertEqual(paid_titles, [real_paid.title])
+
+        verified_res = self.client.get('/api/opportunities/?verified_only=true')
+        self.assertEqual(verified_res.status_code, 200)
+        verified_titles = [item['title'] for item in verified_res.json()['results']]
+        self.assertEqual(verified_titles, [real_paid.title])

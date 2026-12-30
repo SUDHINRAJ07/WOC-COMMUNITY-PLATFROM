@@ -67,8 +67,8 @@ export default function CompetitionAd() {
       <div key={announcement.path} className={hasSwapped ? 'competition-ad-follow-up' : undefined}>
         <Link className="competition-ad-poster" href={announcement.path}
           onClick={() => dialog.current?.close()}>
-          <img src={announcement.poster} width={1199} height={1312}
-            alt={`Register for the ${announcement.title}. ${announcement.date}.`} />
+          <img src={announcement.poster} width={announcement.width ?? 1199} height={announcement.height ?? 1312}
+            alt={`${announcement.title}. ${announcement.date}.`} />
         </Link>
         <Link className="competition-button" href={announcement.path}
           onClick={() => dialog.current?.close()}>{announcement.action}</Link>

@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Case, IntegerField, Q, Value, When
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
@@ -304,7 +304,13 @@ def public_opportunities(request):
         company__approval_status=OrganizationStatus.APPROVED
     ).filter(
         Q(deadline__isnull=True) | Q(deadline__gte=today)
-    ).order_by('-created_at')
+    ).annotate(
+        is_real_employer=Case(
+            When(~Q(company__contact_email__iendswith='@woc-demo.test'), then=Value(1)),
+            default=Value(0),
+            output_field=IntegerField(),
+        )
+    ).order_by('-is_real_employer', '-created_at')
 
     # Filters
     opp_type = request.GET.get('type')
@@ -318,6 +324,13 @@ def public_opportunities(request):
     emp_type = request.GET.get('employment_type')
     if emp_type:
         qs = qs.filter(employment_type=emp_type)
+
+    is_paid = request.GET.get('is_paid')
+    if is_paid in ('true', 'false'):
+        qs = qs.filter(is_paid=(is_paid == 'true'))
+
+    if request.GET.get('verified_only') == 'true':
+        qs = qs.exclude(company__contact_email__iendswith='@woc-demo.test')
 
     loc = request.GET.get('location')
     if loc:
