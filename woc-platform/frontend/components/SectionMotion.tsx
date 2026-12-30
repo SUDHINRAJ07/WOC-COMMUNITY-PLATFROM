@@ -80,7 +80,7 @@ export default function SectionMotion(){
   let scanFrame=0;
   let cachedHeight=window.innerHeight;
   let cachedMobile=window.matchMedia('(max-width:767px)').matches;
-  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)active.add(entry.target as HTMLElement);else active.delete(entry.target as HTMLElement)});schedule()},{rootMargin:'80px 0px'});
+  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{const sec=entry.target as HTMLElement;const rec=records.get(sec);if(entry.isIntersecting){active.add(sec);rec?.elements.forEach(el=>{el.style.willChange='transform, opacity'});}else{active.delete(sec);rec?.elements.forEach(el=>{el.style.willChange='auto'});}});schedule()},{rootMargin:'120px 0px'});
   function draw(){
    raf=0;
    if(active.size===0)return;
@@ -105,7 +105,6 @@ export default function SectionMotion(){
    document.querySelectorAll<HTMLElement>('.woc-motion-home>section').forEach(section=>{
     if(records.has(section)||section.matches('.hero,.events-rail-track,.home-careers-fit,.campus-section')||section.querySelector('.events-hscroll,[class*="sticky"]'))return;
     const elements=Array.from(section.children).filter((el):el is HTMLElement=>el instanceof HTMLElement&&!el.matches('svg,script,style'));
-    elements.forEach(el=>{el.style.willChange='transform, opacity'});
     records.set(section,{elements,saved:elements.map(el=>el.getAttribute('style')||'')});
     section.dataset.sectionFlow='scroll';observer.observe(section);
    });schedule();

@@ -197,6 +197,7 @@ export function ParallaxHero({
   className?: string;
 }) {
   const reduce = useReducedMotion();
+  const [compact, setCompact] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -205,11 +206,20 @@ export function ParallaxHero({
   const y = useTransform(scrollYProgress, [0, 1], [0, 85]);
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.09]);
 
+  useEffect(() => {
+    const check = () => setCompact(window.innerWidth <= 600);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
+
+  const staticHero = reduce || compact;
+
   return (
     <motion.div
       ref={ref}
       className={className}
-      style={{ y:reduce?0:y, scale:reduce?1:scale, willChange: reduce ? undefined : 'transform', position: 'absolute', inset: 0, zIndex: -2 }}
+      style={{ y: staticHero ? 0 : y, scale: staticHero ? 1 : scale, willChange: staticHero ? undefined : 'transform', position: 'absolute', inset: 0, zIndex: -2 }}
     >
       {children}
     </motion.div>
@@ -639,7 +649,7 @@ function FeatureDeckCard({
         onFocus={() => onFocusCard(index)}
         onBlur={() => onBlurCard(index)}
       >
-        <img className="module-photo" src={item.image} alt="" loading="lazy" />
+        <img className="module-photo" src={item.image} alt="" loading="lazy" decoding="async" />
         <h3>{item.name}</h3>
         <p>{item.description}</p>
         <span>Explore {item.name}</span>

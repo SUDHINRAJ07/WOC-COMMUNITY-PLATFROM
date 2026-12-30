@@ -1112,6 +1112,9 @@ main.section:not(.woc-motion-home):not(.auth-page):not(.dashboard):not(.organiza
 .woc-motion-home .hero-video-frame{background:#1d1917;overflow:hidden}
 .woc-motion-home .hero-poster-picture{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .woc-motion-home .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}
+.woc-motion-home video.hero-video{opacity:0;transition:opacity .35s ease}
+.woc-motion-home video.hero-video.is-video-ready{opacity:1}
+@media(prefers-reduced-motion:reduce){.woc-motion-home video.hero-video{transition:none}}
 .woc-motion-home .hero-video[data-hero-mode="mobile"]{object-position:center 22%}
 @media(max-width:767px),(max-width:900px) and (orientation:portrait){.woc-motion-home .hero-video-poster{object-position:center 22%}}
 .woc-motion-home>.hero>.hero-overlay{background:linear-gradient(96deg,rgb(10 8 7 / 56%) 0%,rgb(10 8 7 / 24%) 48%,transparent 84%)}

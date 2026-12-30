@@ -68,7 +68,7 @@ export default function CompetitionAd() {
         <Link className="competition-ad-poster" href={announcement.path}
           onClick={() => dialog.current?.close()}>
           <img src={announcement.poster} width={announcement.width ?? 1199} height={announcement.height ?? 1312}
-            alt={`${announcement.title}. ${announcement.date}.`} />
+            decoding="async" alt={`${announcement.title}. ${announcement.date}.`} />
         </Link>
         <Link className="competition-button" href={announcement.path}
           onClick={() => dialog.current?.close()}>{announcement.action}</Link>

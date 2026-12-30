@@ -10,7 +10,7 @@ const OrganizationRegistration=dynamic(()=>import('./PortalRegistration').then(m
 
 import {redirectAfterAuthentication} from '@/lib/api';
 
-import {useCallback,useEffect,useId,useState,useRef,ReactNode} from 'react';
+import {useCallback,useEffect,useId,useLayoutEffect,useState,useRef,ReactNode} from 'react';
 
 import Link from 'next/link';
 import CompetitionShowcase from './CompetitionShowcase';
@@ -71,10 +71,10 @@ const ELEVATE_TRACKS=[
  {title:'Live Learning & Career Paths',description:'Guided role roadmaps and interactive live sessions led by industry practitioners.'},
 ];
 const ELEVATE_SPOTLIGHTS=[
- {label:'AI & Engineering',caption:'Hands-on AI workflows & robotics',image:'/images/course-ai.webp'},
- {label:'Code & Systems',caption:'Python, APIs & software craft',image:'/images/course-python.webp'},
- {label:'Data & Strategy',caption:'Analytics, insights & decision-making',image:'/images/course-data.webp'},
- {label:'Product & MVP',caption:'Design prototypes & launch faster',image:'/images/course-mvp.webp'},
+ {label:'AI & Engineering',caption:'Hands-on AI workflows & robotics',image:'/images/course-ai.webp?v=20261230c'},
+ {label:'Code & Systems',caption:'Python, APIs & software craft',image:'/images/course-python.webp?v=20261230c'},
+ {label:'Data & Strategy',caption:'Analytics, insights & decision-making',image:'/images/course-data.webp?v=20261230c'},
+ {label:'Product & MVP',caption:'Design prototypes & launch faster',image:'/images/course-mvp.webp?v=20261230c'},
 ];
 const ELEVATE_BRIDGE_STEPS=[
  {step:'01',title:'Explore on Elevate',text:'Open Elevate’s official catalog to discover AI, technology, and business courses.',cta:'Browse Elevate Catalog',href:ELEVATE_COURSES_URL,external:true},
@@ -121,15 +121,18 @@ const HERO_FIXED_COPY={
 
 const HERO_MOBILE_MEDIA_QUERY='(max-width: 767px), (max-width: 900px) and (orientation: portrait)';
 
-const HOME_ELEVATE_SPOTLIGHTS=ELEVATE_SPOTLIGHTS.filter(item=>item.image!=='/images/course-data.webp');
+const HOME_ELEVATE_SPOTLIGHTS=ELEVATE_SPOTLIGHTS.filter(item=>!item.image.startsWith('/images/course-data.webp'));
 
 export function Home(){
  const [activePathway,setActivePathway]=useState(0);
+ const [pathwaysNearView,setPathwaysNearView]=useState(false);
  const [elevateSpotlight,setElevateSpotlight]=useState(0);
  const [heroMode,setHeroMode]=useState<'mobile'|'desktop'|null>(null);
+ const [videoReady,setVideoReady]=useState(false);
  const reduce=useReducedMotion();
  const heroSectionRef=useRef<HTMLElement>(null);
  const heroVideoRef=useRef<HTMLVideoElement>(null);
+ const pathwaysRef=useRef<HTMLElement>(null);
  const marqueeItems=['WOC Academy','Campus Chapters','Verified Employers','Student Leaders','Skill Projects','Incubation Lab','Campus Events','Sports & Culturals'];
  const campusMarqueeItems=['PSG Tech · Rhythm Fest','CIT · AI Bootcamp','Kumaraguru · CodeSprint','SSN · UI/UX Design Jam','Thiagarajar · Security Lab','Verified Pilot Mentors','Project Guilds','Demo Day 2026'];
  const activeElevate=HOME_ELEVATE_SPOTLIGHTS[elevateSpotlight%HOME_ELEVATE_SPOTLIGHTS.length];
@@ -138,13 +141,13 @@ export function Home(){
   const timer=setInterval(()=>setElevateSpotlight(s=>(s+1)%HOME_ELEVATE_SPOTLIGHTS.length),4200);
   return()=>clearInterval(timer);
  },[reduce]);
- useEffect(()=>{
+ useLayoutEffect(()=>{
   if(typeof window==='undefined'||typeof window.matchMedia!=='function'){
    setHeroMode('desktop');
    return;
   }
   const mq=window.matchMedia(HERO_MOBILE_MEDIA_QUERY);
-  const updateMode=()=>setHeroMode(mq.matches?'mobile':'desktop');
+  const updateMode=()=>setHeroMode(prev=>{const next=mq.matches?'mobile':'desktop';if(prev!==next)setVideoReady(false);return next});
   updateMode();
   if(typeof mq.addEventListener==='function'){
    mq.addEventListener('change',updateMode);
@@ -154,18 +157,30 @@ export function Home(){
   return()=>mq.removeListener(updateMode);
  },[]);
  useEffect(()=>{
+  const el=pathwaysRef.current;
+  if(!el||typeof IntersectionObserver==='undefined'){setPathwaysNearView(true);return;}
+  const io=new IntersectionObserver(entries=>{
+   if(entries.some(e=>e.isIntersecting)){setPathwaysNearView(true);io.disconnect();}
+  },{rootMargin:'420px 0px'});
+  io.observe(el);
+  return()=>io.disconnect();
+ },[]);
+ useEffect(()=>{
   const v=heroVideoRef.current;
   if(!v||!heroMode)return;
   v.muted=true;
   v.defaultMuted=true;
+  if(v.readyState>=3)setVideoReady(true);
   let inView=true;
   let introBlocking=document.documentElement.dataset.wocIntro==='playing';
+  const markReady=()=>setVideoReady(true);
   const syncPlayback=()=>{
    introBlocking=document.documentElement.dataset.wocIntro==='playing';
    if(reduce||!inView||introBlocking||document.hidden){
     v.pause();
     return;
    }
+   if(v.readyState>=3)setVideoReady(true);
    v.play().catch(()=>{});
   };
   const target=heroSectionRef.current||v;
@@ -178,30 +193,35 @@ export function Home(){
   mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-woc-intro']});
   const onVis=()=>syncPlayback();
   document.addEventListener('visibilitychange',onVis);
+  v.addEventListener('canplay',markReady);
+  v.addEventListener('playing',markReady);
+  const safetyTimer=window.setTimeout(()=>{if(v.readyState>=2)setVideoReady(true)},1800);
   if(reduce){v.pause();}else{syncPlayback();}
-  return()=>{io?.disconnect();mo.disconnect();document.removeEventListener('visibilitychange',onVis);};
+  return()=>{window.clearTimeout(safetyTimer);io?.disconnect();mo.disconnect();document.removeEventListener('visibilitychange',onVis);v.removeEventListener('canplay',markReady);v.removeEventListener('playing',markReady);};
  },[reduce,heroMode]);
  const isMobileHero=heroMode==='mobile';
+ const heroBase=isMobileHero?'/videos/woc-hero-mobile':'/videos/woc-hero-desktop';
  return <main id="main" className="woc-motion-home">
-  <link rel="preload" as="image" media={HERO_MOBILE_MEDIA_QUERY} href="/videos/woc-hero-mobile-poster.jpg?v=20261228c" fetchPriority="high"/>
-  <link rel="preload" as="image" media="(min-width: 768px) and (orientation: landscape), (min-width: 901px)" href="/videos/woc-hero-desktop-poster.jpg?v=20261228c" fetchPriority="high"/>
+  <link rel="preload" as="image" media={HERO_MOBILE_MEDIA_QUERY} href="/videos/woc-hero-mobile-poster.webp?v=20261230c" fetchPriority="high"/>
+  <link rel="preload" as="image" media="(min-width: 768px) and (orientation: landscape), (min-width: 901px)" href="/videos/woc-hero-desktop-poster.webp?v=20261230c" fetchPriority="high"/>
   <section ref={heroSectionRef} className="hero">
    <ParallaxHero className="home-hero-media">
     <div className="hero-image hero-video-frame">
      <picture className="hero-poster-picture" aria-hidden="true">
-      <source media={HERO_MOBILE_MEDIA_QUERY} srcSet="/videos/woc-hero-mobile-poster.jpg?v=20261228c"/>
-      <img className="hero-video hero-video-poster" src="/videos/woc-hero-desktop-poster.jpg?v=20261228c" alt="" fetchPriority="high"/>
+      <source media={HERO_MOBILE_MEDIA_QUERY} srcSet="/videos/woc-hero-mobile-poster.webp?v=20261230c" type="image/webp"/>
+      <source media={HERO_MOBILE_MEDIA_QUERY} srcSet="/videos/woc-hero-mobile-poster.jpg?v=20261230c"/>
+      <source srcSet="/videos/woc-hero-desktop-poster.webp?v=20261230c" type="image/webp"/>
+      <img className="hero-video hero-video-poster" src="/videos/woc-hero-desktop-poster.jpg?v=20261230c" alt="" fetchPriority="high" decoding="sync"/>
      </picture>
-     {heroMode&&<video
+     {heroMode&&!reduce&&<video
       key={heroMode}
       ref={heroVideoRef}
-      className="hero-video"
+      className={`hero-video${videoReady?' is-video-ready':''}`}
       data-hero-mode={heroMode}
-      src={isMobileHero?'/videos/woc-hero-mobile.mp4?v=20261228c':'/videos/woc-hero-desktop.mp4?v=20261228c'}
-      poster={isMobileHero?'/videos/woc-hero-mobile-poster.jpg?v=20261228c':'/videos/woc-hero-desktop-poster.jpg?v=20261228c'}
-      width={isMobileHero?1080:1920}
-      height={isMobileHero?1920:1080}
-      autoPlay={!reduce}
+      poster={`${heroBase}-poster.webp?v=20261230c`}
+      width={isMobileHero?720:1280}
+      height={isMobileHero?1280:720}
+      autoPlay
       muted
       loop
       playsInline
@@ -209,7 +229,10 @@ export function Home(){
       disablePictureInPicture
       tabIndex={-1}
       aria-hidden="true"
-     />}
+     >
+      <source src={`${heroBase}.webm?v=20261230c`} type="video/webm"/>
+      <source src={`${heroBase}.mp4?v=20261230c`} type="video/mp4"/>
+     </video>}
     </div>
    </ParallaxHero>
    <div className="hero-overlay"/>
@@ -227,11 +250,11 @@ export function Home(){
    </div>
   </section>
 
-  <section className="home-pathways" aria-label="Explore WOC">
+  <section ref={pathwaysRef} className="home-pathways" aria-label="Explore WOC">
    <div className="container home-pathways-hub">
     <div className="home-pathways-story">
      <div className="home-pathway-photos">
-      {[{image:'pathway-connect-hcl-v2.webp',alt:'Industry mentor guiding students through a prototype'},{image:'pathway-learn-four-v2.webp',alt:'Four students building a robotics project'},{image:'pathway-career-v1.webp',alt:'Graduate discussing career opportunities with a recruiter'},{image:'pathway-community-v1.webp',alt:'Students creating a campus art installation together'}].map((photo,i)=><img key={photo.image} src={`/images/${photo.image}`} alt={photo.alt} width={1448} height={1086} loading={i===0?'eager':'lazy'} className={activePathway===i?'is-active':''} aria-hidden={activePathway!==i} decoding="async"/>)}
+      {[{image:'pathway-connect-hcl-v2.webp',alt:'Industry mentor guiding students through a prototype'},{image:'pathway-learn-four-v2.webp',alt:'Four students building a robotics project'},{image:'pathway-career-v1.webp',alt:'Graduate discussing career opportunities with a recruiter'},{image:'pathway-community-v1.webp',alt:'Students creating a campus art installation together'}].map((photo,i)=><img key={photo.image} src={`/images/${photo.image}?v=20261230c`} alt={photo.alt} width={1448} height={1086} loading={i===0||pathwaysNearView||activePathway===i?'eager':'lazy'} className={activePathway===i?'is-active':''} aria-hidden={activePathway!==i} decoding="async"/>)}
      </div>
      <div key={activePathway} className="home-pathway-caption"><p className="home-pathways-kicker">{['INDUSTRY CONNECTIONS','PRACTICAL LEARNING','YOUR NEXT OPPORTUNITY','CAMPUS COMMUNITY'][activePathway]}</p><h2>{[['Meet professionals.','Discover new ideas.'],['Learn by doing.','Build real skills.'],['Find opportunities.','Start your career.'],['Meet your people.','Grow together.']][activePathway].map(line=><span key={line}>{line}</span>)}</h2></div>
     </div>
@@ -246,7 +269,7 @@ export function Home(){
   <section className="section container about-layout">
    <div className="about-collage">
     <MaskReveal variant="circle">
-     <img src="/images/innovation-lab.webp" alt="Illustrative students collaborating on a prototype" loading="lazy" style={{height:'480px',width:'100%',borderRadius:'8px',objectPosition:'35% center'}}/>
+     <img src="/images/innovation-lab.webp?v=20261230c" alt="Illustrative students collaborating on a prototype" loading="lazy" decoding="async" style={{height:'480px',width:'100%',borderRadius:'8px',objectPosition:'35% center'}}/>
     </MaskReveal>
     <ParallaxBox offset={28}>
      <div className="image-note">Ideas grow<br/><em>when we connect.</em></div>
@@ -274,7 +297,7 @@ export function Home(){
      {modules.map((m,i)=>(
       <motion.div key={m.slug} initial={reduce?false:{opacity:0,y:22}} whileInView={reduce?undefined:{opacity:1,y:0}} viewport={{once:true,amount:.12}} transition={{duration:.48,delay:(i%4)*0.07,ease:[0.22,1,0.36,1]}}>
        <Link href={`/${m.slug}/`} className="module-card">
-        <img className="module-photo" src={moduleImage(m.slug)} alt="" loading="lazy"/>
+        <img className="module-photo" src={moduleImage(m.slug)} alt="" loading="lazy" decoding="async"/>
         <h3>{m.name}</h3>
         <p>{m.description}</p>
         <span>Explore {m.name}</span>
@@ -336,7 +359,7 @@ export function Home(){
         exit={reduce?{opacity:0}:{opacity:0}}
         transition={{duration:reduce?0:.5,ease:[0.22,1,0.36,1]}}
        >
-        <img src={activeElevate.image} alt={`${activeElevate.label} — ${activeElevate.caption}`}/>
+        <img src={activeElevate.image} alt={`${activeElevate.label} — ${activeElevate.caption}`} decoding="async"/>
        </motion.div>
       </AnimatePresence>
       <div className="elevate-spotlight-caption">
@@ -353,7 +376,7 @@ export function Home(){
        <span className="elevate-portal-dark-link"><span>Official Partner Hub</span></span>
       </div>
       <div className="elevate-home-thumb">
-       <img src="/images/course-data.webp" alt="Student studying analytics and business on Elevate" loading="lazy"/>
+       <img src="/images/course-data.webp?v=20261230c" alt="Student studying analytics and business on Elevate" loading="lazy" decoding="async"/>
       </div>
      </div>
     </div>
@@ -373,7 +396,7 @@ export function Home(){
      </ul>
     </Reveal>
     <ParallaxBox offset={24} className="why-visual-wrap">
-     <img src="/images/campus-hero.webp" alt="Illustrative campus community of students" loading="lazy"/>
+     <img src="/images/campus-hero.webp?v=20261230c" alt="Illustrative campus community of students" loading="lazy" decoding="async"/>
     </ParallaxBox>
    </div>
   </section>
@@ -382,14 +405,14 @@ export function Home(){
 
   <section className="campus-section">
    <ParallaxBox offset={28} className="campus-bg-parallax">
-    <img src="/images/campus-festival.webp" alt="AI-created illustration of a student cultural festival" loading="lazy" style={{position:'absolute',inset:0,top:'-7.5%',width:'100%',height:'115%',opacity:.5,objectFit:'cover'}}/>
+    <img src="/images/campus-festival.webp?v=20261230c" alt="AI-created illustration of a student cultural festival" loading="lazy" decoding="async" style={{position:'absolute',inset:0,top:'-7.5%',width:'100%',height:'115%',opacity:.5,objectFit:'cover'}}/>
    </ParallaxBox>
    <div className="container campus-content">
     <Eyebrow>CAMPUS LIFE</Eyebrow>
     <KineticText text="Bring your energy. Find your stage." as="h2"/>
     <div className="campus-links">
-     <Link href="/sports/"><img className="campus-card-photo" src="/images/sports-cricket.webp" alt="Student cricket" loading="lazy"/><Trophy/><h3>Play with purpose.</h3><p>Cricket, football, badminton and your campus team.</p><span>Explore Sports</span></Link>
-     <Link href="/culturals/"><img className="campus-card-photo" src="/images/dance-performance.webp" alt="Student cultural stage" loading="lazy"/><Music/><h3>Make it your moment.</h3><p>Music, dance, theatre and creative expression.</p><span>Explore Culturals</span></Link>
+     <Link href="/sports/"><img className="campus-card-photo" src="/images/sports-cricket.webp?v=20261230c" alt="Student cricket" loading="lazy" decoding="async"/><Trophy/><h3>Play with purpose.</h3><p>Cricket, football, badminton and your campus team.</p><span>Explore Sports</span></Link>
+     <Link href="/culturals/"><img className="campus-card-photo" src="/images/dance-performance.webp?v=20261230c" alt="Student cultural stage" loading="lazy" decoding="async"/><Music/><h3>Make it your moment.</h3><p>Music, dance, theatre and creative expression.</p><span>Explore Culturals</span></Link>
     </div>
    </div>
   </section>
@@ -400,7 +423,7 @@ export function Home(){
     {studentCampusEvents.map((ev,i)=>(
      <article key={ev.id} className="event-slide-card">
       <Link href={`/events/?event=${ev.id}`} className="event-slide-media event-slide-media--poster">
-       <img src={ev.image} alt={ev.title} loading="lazy"/>
+       <img src={ev.image} alt={ev.title} loading="lazy" decoding="async"/>
        <span className="event-slide-fee">{ev.day} {ev.month}{ev.year?` ${ev.year}`:''}</span>
        <span className="event-slide-num">{String(i+1).padStart(2,'0')}</span>
       </Link>
@@ -417,7 +440,7 @@ export function Home(){
     {programs.filter(p=>p.module==='events').map((p,i)=>(
      <article key={p.slug} className="event-slide-card">
       <Link href={`/events/${p.slug}/`} className="event-slide-media">
-       <img src={programImage(p)} alt={p.title} loading="lazy"/>
+       <img src={programImage(p)} alt={p.title} loading="lazy" decoding="async"/>
        <span className="event-slide-fee">{money(p.fee)}</span>
        <span className="event-slide-num">{String(studentCampusEvents.length+i+1).padStart(2,'0')}</span>
       </Link>
@@ -495,7 +518,7 @@ export function Home(){
       <MotionCardHover key={s} delay={i*0.08}>
        <Link className="journal-card" href={`/news/?story=${i}`}>
         <div className="journal-media">
-         <img className="journal-photo" src={`/images/${['course-design','campus-friends-hero-v3','innovation-lab'][i]}.webp`} style={i===1?{objectPosition:'100% 22%'}:undefined} alt="" loading="lazy"/>
+         <img className="journal-photo" src={`/images/${['course-design','campus-friends-hero-v3','innovation-lab'][i]}.webp?v=20261230c`} style={i===1?{objectPosition:'100% 22%'}:undefined} alt="" loading="lazy" decoding="async"/>
         </div>
         <div className="journal-card-body">
          <span>{['LEARNING','COMMUNITY','INNOVATION'][i]}</span>
@@ -513,12 +536,12 @@ export function Home(){
  </main>;
 }
 
-export function ProgramCard({program:p,compact=false}:{program:Program;compact?:boolean}){return <article className={`program-card ${compact?'compact':''}`}><Link className={`program-visual visual-${p.module}`} href={`/${p.module}/${p.slug}/`} tabIndex={-1} aria-hidden="true"><img src={programImage(p)} alt="" loading="lazy"/><span>{p.category}</span></Link><div className="program-body"><div className="label">{p.category}</div><h3><Link href={`/${p.module}/${p.slug}/`}>{p.title}</Link></h3><p>{p.description}</p><div className="program-meta"><span><Clock size={14}/>{p.duration}</span>{p.module!=='academy'&&<span><MapPin size={14}/>Chennai / Online</span>}</div><Link href={`/${p.module}/${p.slug}/`} className="card-link">View details</Link></div></article>}
+export function ProgramCard({program:p,compact=false}:{program:Program;compact?:boolean}){return <article className={`program-card ${compact?'compact':''}`}><Link className={`program-visual visual-${p.module}`} href={`/${p.module}/${p.slug}/`} tabIndex={-1} aria-hidden="true"><img src={programImage(p)} alt="" loading="lazy" decoding="async"/><span>{p.category}</span></Link><div className="program-body"><div className="label">{p.category}</div><h3><Link href={`/${p.module}/${p.slug}/`}>{p.title}</Link></h3><p>{p.description}</p><div className="program-meta"><span><Clock size={14}/>{p.duration}</span>{p.module!=='academy'&&<span><MapPin size={14}/>Chennai / Online</span>}</div><Link href={`/${p.module}/${p.slug}/`} className="card-link">View details</Link></div></article>}
 
 function EcosystemLogos(){
- const companies=[{name:'Gentize Innovations',image:'gentize.png',url:'https://www.gentizeinnovations.com/'},{name:'IBM',image:'ibm.png',url:'https://www.ibm.com/'},{name:'Accenture',image:'accenture.svg',url:'https://www.accenture.com/'},{name:'Infosys',image:'infosys.svg',url:'https://www.infosys.com/'},{name:'Google',image:'google.svg',url:'https://www.google.com/'},{name:'Cognizant',image:'cognizant.svg',url:'https://www.cognizant.com/'}];
- const colleges=[{name:'Anna University',image:'anna-university.png',url:'https://www.annauniv.edu/'},{name:'Loyola College Chennai',image:'loyola.png',url:'https://www.loyolacollege.edu/',dark:true},{name:'Hindustan Institute of Technology and Science',image:'hindustan.svg',url:'https://hindustanuniv.ac.in/'},{name:'Sathyabama Institute of Science and Technology',image:'sathyabama.svg',url:'https://www.sathyabama.ac.in/',dark:true},{name:'Vel Tech Chennai',image:'veltech.png',url:'https://www.veltech.edu.in/'},{name:'Saveetha Institute',image:'saveetha.png',url:'https://www.saveetha.com/'}];
- return <div className="ecosystem-belts"><p className="ecosystem-reference-note">Industry &amp; Chennai institution references · Logos do not imply a confirmed WOC partnership.</p>{[companies,colleges].map((logos,row)=><div className={`ecosystem-belt${row?' reverse':''}`} key={row} aria-label={row?'Chennai institutions':'Companies'}><div className="ecosystem-moving-track">{[0,1].map(copy=><div className="ecosystem-logo-group" key={copy} aria-hidden={copy===1?true:undefined}>{logos.map(item=><a className={`ecosystem-logo-tile${'dark' in item&&item.dark?' dark':''}`} key={item.name} href={item.url} target="_blank" rel="noopener noreferrer" aria-label={item.name} tabIndex={copy===1?-1:undefined}><img src={`/images/ecosystem/${item.image}`} alt={item.name} loading="lazy"/></a>)}</div>)}</div></div>)}</div>
+ const companies=[{name:'Gentize Innovations',image:'gentize.webp?v=20261230c',url:'https://www.gentizeinnovations.com/'},{name:'IBM',image:'ibm.png',url:'https://www.ibm.com/'},{name:'Accenture',image:'accenture.svg',url:'https://www.accenture.com/'},{name:'Infosys',image:'infosys.svg',url:'https://www.infosys.com/'},{name:'Google',image:'google.svg',url:'https://www.google.com/'},{name:'Cognizant',image:'cognizant.svg',url:'https://www.cognizant.com/'}];
+ const colleges=[{name:'Anna University',image:'anna-university.webp?v=20261230c',url:'https://www.annauniv.edu/'},{name:'Loyola College Chennai',image:'loyola.webp?v=20261230c',url:'https://www.loyolacollege.edu/',dark:true},{name:'Hindustan Institute of Technology and Science',image:'hindustan.webp?v=20261230c',url:'https://hindustanuniv.ac.in/'},{name:'Sathyabama Institute of Science and Technology',image:'sathyabama.svg',url:'https://www.sathyabama.ac.in/',dark:true},{name:'Vel Tech Chennai',image:'veltech.webp?v=20261230c',url:'https://www.veltech.edu.in/'},{name:'Saveetha Institute',image:'saveetha.webp?v=20261230c',url:'https://www.saveetha.com/'}];
+ return <div className="ecosystem-belts"><p className="ecosystem-reference-note">Industry &amp; Chennai institution references · Logos do not imply a confirmed WOC partnership.</p>{[companies,colleges].map((logos,row)=><div className={`ecosystem-belt${row?' reverse':''}`} key={row} aria-label={row?'Chennai institutions':'Companies'}><div className="ecosystem-moving-track">{[0,1].map(copy=><div className="ecosystem-logo-group" key={copy} aria-hidden={copy===1?true:undefined}>{logos.map(item=><a className={`ecosystem-logo-tile${'dark' in item&&item.dark?' dark':''}`} key={item.name} href={item.url} target="_blank" rel="noopener noreferrer" aria-label={item.name} tabIndex={copy===1?-1:undefined}><img src={`/images/ecosystem/${item.image}`} alt={item.name} loading="lazy" decoding="async"/></a>)}</div>)}</div></div>)}</div>
 }
 
 function FinalCTA(){
@@ -898,7 +921,7 @@ function Catalogue({section,campusEvents=studentCampusEvents}:{section:string;ca
       {campusFiltered.map((ev,i)=>(
        <article key={ev.id} className="event-slide-card">
         <Link href={campusEventPath(ev)} className="event-slide-media">
-         <img src={ev.image} alt={ev.title} loading="lazy"/>
+         <img src={ev.image} alt={ev.title} loading="lazy" decoding="async"/>
          <span className="event-slide-fee">{ev.day} {ev.month}{ev.year?` ${ev.year}`:''}</span>
          <span className="event-slide-num">{String(i+1).padStart(2,'0')}</span>
         </Link>
@@ -923,7 +946,7 @@ function Catalogue({section,campusEvents=studentCampusEvents}:{section:string;ca
       {filtered.map((p,i)=>(
        <article key={p.slug} className="event-slide-card">
         <Link href={`/${p.module}/${p.slug}/`} className="event-slide-media">
-         <img src={programImage(p)} alt={p.title} loading="lazy"/>
+         <img src={programImage(p)} alt={p.title} loading="lazy" decoding="async"/>
          <span className="event-slide-fee">{money(p.fee)}</span>
          <span className="event-slide-num">{String(i+1).padStart(2,'0')}</span>
         </Link>
@@ -1343,7 +1366,7 @@ export function Auth({mode,registrationRole}:{mode:string;registrationRole?:'col
 
   <div className="auth-image">
 
-   {registrationRole?<><img className="organization-auth-photo" src={registrationRole==='college'?'/images/college-chapter.webp':'/images/company-office-team-v2.png'} alt={registrationRole==='college'?'College students collaborating on campus':'Professionals collaborating in a modern office'}/><div className="portal-auth-story"><Eyebrow>{registrationRole==='college'?'EMPOWER YOUR CAMPUS':'CONNECT WITH EMERGING TALENT'}</Eyebrow><h2>{registrationRole==='college'?<>Your campus.<br/>New possibilities.</>:<>Build your<br/>next team.</>}</h2><p>{registrationRole==='college'?'Bring students, training and industry together.':'Create opportunities for the next generation.'}</p><ol><li>Create your administrator account</li><li>Submit official organization details</li><li>Get verified by WOC Super Admin</li></ol><Link className="text-link" href="/join/">Explore other portals →</Link></div></>:<img src="/images/campus-hero.webp" alt="Illustrative WOC student community"/>}
+   {registrationRole?<><img className="organization-auth-photo" src={registrationRole==='college'?'/images/college-chapter.webp?v=20261230c':'/images/company-office-team-v2.webp?v=20261230c'} decoding="async" alt={registrationRole==='college'?'College students collaborating on campus':'Professionals collaborating in a modern office'}/><div className="portal-auth-story"><Eyebrow>{registrationRole==='college'?'EMPOWER YOUR CAMPUS':'CONNECT WITH EMERGING TALENT'}</Eyebrow><h2>{registrationRole==='college'?<>Your campus.<br/>New possibilities.</>:<>Build your<br/>next team.</>}</h2><p>{registrationRole==='college'?'Bring students, training and industry together.':'Create opportunities for the next generation.'}</p><ol><li>Create your administrator account</li><li>Submit official organization details</li><li>Get verified by WOC Super Admin</li></ol><Link className="text-link" href="/join/">Explore other portals →</Link></div></>:<img src="/images/campus-hero.webp?v=20261230c" alt="Illustrative WOC student community" decoding="async"/>}
 
    {!registrationRole&&<div><Eyebrow>BE THE CHANGE.</Eyebrow><h2>Your next chapter<br/>starts with you.</h2></div>}
 

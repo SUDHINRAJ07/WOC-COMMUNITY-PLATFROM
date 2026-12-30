@@ -13,33 +13,33 @@ import { AccessibleModal } from './AccessibleModal';
 function eventBannerSrc(ev:any){
  if(ev.poster_url)return getApiBase().replace(/\/api$/,'')+ev.poster_url;
  const title=String(ev.title||'').toLowerCase();
- if(title.includes('innovation')&&title.includes('workshop'))return '/images/campus-events/innovation-skills-workshop-2026.jpg?v=2';
- if(title.includes('prompt')||title.includes('bootcamp'))return '/images/campus-events/ai-prompt-bootcamp-2026.jpg?v=2';
- if(title.includes('startup')||title.includes('pitch'))return '/images/campus-events/startup-pitch-arena-2026.jpg?v=2';
- if(title.includes('ui/ux')||title.includes('design jam'))return '/images/campus-events/uiux-design-jam-2026.jpg?v=2';
- if(title.includes('cybersecurity')||title.includes('defense lab'))return '/images/campus-events/cybersecurity-lab-2026.jpg?v=2';
- if(title.includes('design challenge'))return '/images/campus-events/campus-design-challenge-2026.jpg';
- if(title.includes('cultural showcase'))return '/images/campus-events/annual-cultural-showcase-2026.jpg';
- if(title.includes('sports')&&title.includes('teamwork'))return '/images/campus-events/sports-teamwork-day-2026.jpg';
- if(/\b(marathon|run)\b/.test(title))return '/images/campus-events/marathon-2026.png';
+ if(title.includes('innovation')&&title.includes('workshop'))return '/images/campus-events/innovation-skills-workshop-2026.webp?v=20261230c';
+ if(title.includes('prompt')||title.includes('bootcamp'))return '/images/campus-events/ai-prompt-bootcamp-2026.webp?v=20261230c';
+ if(title.includes('startup')||title.includes('pitch'))return '/images/campus-events/startup-pitch-arena-2026.webp?v=20261230c';
+ if(title.includes('ui/ux')||title.includes('design jam'))return '/images/campus-events/uiux-design-jam-2026.webp?v=20261230c';
+ if(title.includes('cybersecurity')||title.includes('defense lab'))return '/images/campus-events/cybersecurity-lab-2026.webp?v=20261230c';
+ if(title.includes('design challenge'))return '/images/campus-events/campus-design-challenge-2026.webp?v=20261230c';
+ if(title.includes('cultural showcase'))return '/images/campus-events/annual-cultural-showcase-2026.webp?v=20261230c';
+ if(title.includes('sports')&&title.includes('teamwork'))return '/images/campus-events/sports-teamwork-day-2026.webp?v=20261230c';
+ if(/\b(marathon|run)\b/.test(title))return '/images/campus-events/marathon-2026.webp?v=20261230c';
  if(/\bcricket\b/.test(title))return '/images/sports-cricket.webp';
  if(/\bfootball\b/.test(title))return '/images/sports-football.webp';
  if(/\bbadminton\b/.test(title))return '/images/sports-badminton.webp';
- if(/\bdance\b/.test(title))return '/images/campus-events/dance-fest-2026.png';
+ if(/\bdance\b/.test(title))return '/images/campus-events/dance-fest-2026.webp?v=20261230c';
  if(/\bmusic\b/.test(title))return '/images/music-performance.webp';
- if(/\btally/.test(title))return '/images/campus-events/tallyprime-workshop-2026.png';
- if(/\bhackathon\b/.test(title))return '/images/campus-events/hackathon-2026.png';
- if(/\b(energy|expo)\b/.test(title))return '/images/campus-events/renewable-energy-expo-2026.png';
+ if(/\btally/.test(title))return '/images/campus-events/tallyprime-workshop-2026.webp?v=20261230c';
+ if(/\bhackathon\b/.test(title))return '/images/campus-events/hackathon-2026.webp?v=20261230c';
+ if(/\b(energy|expo)\b/.test(title))return '/images/campus-events/renewable-energy-expo-2026.webp?v=20261230c';
  if(title.includes('artificial intelligence')||/\bai\b/.test(title))return '/images/artificial-intelligence-v2.webp';
  const byType:Record<string,string>={
-  workshop:'/images/campus-events/innovation-skills-workshop-2026.jpg',
-  technical:'/images/campus-events/hackathon-2026.png',
-  competition:'/images/campus-events/campus-design-challenge-2026.jpg',
+  workshop:'/images/campus-events/innovation-skills-workshop-2026.webp?v=20261230c',
+  technical:'/images/campus-events/hackathon-2026.webp?v=20261230c',
+  competition:'/images/campus-events/campus-design-challenge-2026.webp?v=20261230c',
   webinar:'/images/learning-access.webp',
   seminar:'/images/careers-conversation.webp',
-  symposium:'/images/campus-events/renewable-energy-expo-2026.png',
-  sports:'/images/campus-events/sports-teamwork-day-2026.jpg',
-  cultural:'/images/campus-events/annual-cultural-showcase-2026.jpg',
+  symposium:'/images/campus-events/renewable-energy-expo-2026.webp?v=20261230c',
+  sports:'/images/campus-events/sports-teamwork-day-2026.webp?v=20261230c',
+  cultural:'/images/campus-events/annual-cultural-showcase-2026.webp?v=20261230c',
  };
  return byType[ev.event_type]||'/images/campus-hero.webp';
 }
