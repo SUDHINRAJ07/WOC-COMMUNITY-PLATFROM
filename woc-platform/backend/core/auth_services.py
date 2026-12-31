@@ -235,110 +235,45 @@ If you did not request this code, please ignore this email.
 
 
 def send_welcome_email(user):
-    """Sends an engaging, branded welcome email once account creation and email verification complete."""
-    subject = "Welcome to THE WOC — Your Account Is Ready!"
+    """Sends a clean, lightweight transactional welcome email once verification completes."""
+    subject = "Your THE WOC account is active"
     raw_name = (user.first_name or "Student").strip() or "Student"
     safe_name = html.escape(raw_name)
     website_url = _brand_website_url()
 
-    pathways = [
-        ("01", "#AB0C2F", "WOC Academy", "Master practical skills, real projects, and mentor-guided learning tracks.", f"{website_url}/academy/", "Explore Academy"),
-        ("02", "#1D4ED8", "Careers &amp; Internships", "Discover curated internships, fresher opportunities, and industry connections.", f"{website_url}/careers/", "Browse Careers"),
-        ("03", "#B45309", "Events, Sports &amp; Culturals", "Step onto campus stages, hackathons, fests, and student-led clubs.", f"{website_url}/events/", "See Events"),
-        ("04", "#15803D", "Incubation &amp; Leadership", "Pitch original ideas, collaborate with peers, and grow student initiatives.", f"{website_url}/incubation/", "Discover More"),
-    ]
-    pathway_rows = "".join(
-        f"""
-        <tr>
-          <td style="padding: 0 0 12px 0;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; background-color: #FAF9F6; border: 1px solid #EAE7E1; border-left: 4px solid {accent}; border-radius: 8px;">
-              <tr>
-                <td style="padding: 14px 16px;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
-                    <tr>
-                      <td style="vertical-align: top; width: 34px; padding-right: 12px;">
-                        <span style="display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 7px; background-color: #FFFFFF; border: 1px solid #E5E1D8; color: {accent}; font-size: 11px; font-weight: 700; font-style: normal;">{num}</span>
-                      </td>
-                      <td style="vertical-align: top;">
-                        <p style="margin: 0 0 3px 0; font-size: 15px; font-weight: 700; color: #1D1C1A; font-style: normal;">{title}</p>
-                        <p style="margin: 0 0 8px 0; font-size: 13px; line-height: 1.5; color: #5C584F; font-style: normal;">{desc}</p>
-                        <a href="{href}" target="_blank" rel="noopener noreferrer" style="font-size: 12.5px; font-weight: 600; color: {accent}; text-decoration: none; font-style: normal;">{cta} &rarr;</a>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        """
-        for num, accent, title, desc, href, cta in pathways
-    )
-
     html_content = _build_email_html(
         body_html=f"""
-          <div style="margin: 0 0 14px 0;">
-            <span style="display: inline-block; padding: 5px 12px; border-radius: 999px; background-color: #EEF7F0; border: 1px solid #C6E6CC; color: #166534; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-style: normal;">&#10003; Account Verified &amp; Active</span>
+          <h2 style="margin: 0 0 12px 0; font-size: 20px; line-height: 1.3; font-weight: 700; color: #1D1C1A;">Welcome aboard, {safe_name}!</h2>
+          <p style="margin: 0 0 14px 0; font-size: 14.5px; line-height: 1.6; color: #2B2A27;">Your email address has been verified and your account on <strong>THE WOC</strong> is now active.</p>
+          <p style="margin: 0 0 10px 0; font-size: 14px; font-weight: 600; color: #1D1C1A;">What you can access from your account:</p>
+          <ul style="margin: 0 0 22px 0; padding-left: 18px; font-size: 14px; line-height: 1.7; color: #4A473F;">
+            <li><a href="{website_url}/academy/" target="_blank" rel="noopener noreferrer" style="color: #AB0C2F; font-weight: 600; text-decoration: underline;">WOC Academy</a> — skill-building courses and practical learning paths</li>
+            <li><strong>Careers &amp; Internships</strong> — verified openings, internships, and fresher roles</li>
+            <li><strong>Events, Sports &amp; Culturals</strong> — campus workshops, tournaments, and student clubs</li>
+            <li><strong>Incubation &amp; Leadership</strong> — project showcases and campus initiatives</li>
+          </ul>
+          <div style="margin: 24px 0;">
+            <a href="{website_url}/dashboard/" target="_blank" rel="noopener noreferrer" style="background-color: #AB0C2F; color: #FFFFFF; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14.5px; display: inline-block;">Open My Dashboard</a>
           </div>
-          <h2 style="margin: 0 0 10px 0; font-size: 24px; line-height: 1.25; font-weight: 700; color: #1D1C1A; letter-spacing: -0.02em; font-style: normal;">Welcome aboard, {safe_name}!</h2>
-          <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #4A473F; font-style: normal;">Your account is ready. You are now part of <strong>THE WOC &mdash; Wind of Change</strong>, a student community built to turn curiosity into real skills, campus stage presence, and career momentum.</p>
-
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 0 0 22px 0; border-radius: 10px; overflow: hidden; background-color: #7D0722; background: linear-gradient(135deg, #AB0C2F 0%, #6D061D 100%);">
-            <tr>
-              <td style="padding: 18px 20px;">
-                <p style="margin: 0 0 4px 0; font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #FFE1A0; font-style: normal;">BE THE CHANGE. BUILD YOUR FUTURE.</p>
-                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #FFFFFF; font-weight: 500; font-style: normal;">Learn with mentors, showcase your talent at campus fests, and unlock internships &mdash; all from one dashboard.</p>
-              </td>
-            </tr>
-          </table>
-
-          <p style="margin: 0 0 12px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #AB0C2F; font-style: normal;">Where would you like to start?</p>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
-            {pathway_rows}
-          </table>
-
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 8px 0 24px 0; background-color: #F6F4EE; border-radius: 8px;">
-            <tr>
-              <td style="padding: 13px 16px; font-size: 12.5px; line-height: 1.55; color: #4A473F; font-style: normal;">
-                <strong style="color: #1D1C1A;">Quick next steps:</strong> Complete your student profile &rarr; Save your favourite courses or opportunities &rarr; Join an upcoming event.
-              </td>
-            </tr>
-          </table>
-
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 0 0 22px 0;">
-            <tr>
-              <td style="padding: 0 10px 10px 0;">
-                <a href="{website_url}/dashboard/" target="_blank" rel="noopener noreferrer" style="background-color: #AB0C2F; color: #FFFFFF; padding: 13px 24px; text-decoration: none; border-radius: 7px; font-weight: 600; font-size: 14.5px; display: inline-block; font-style: normal;">Open My Dashboard &rarr;</a>
-              </td>
-              <td style="padding: 0 0 10px 0;">
-                <a href="{website_url}/" target="_blank" rel="noopener noreferrer" style="background-color: #FAF9F6; color: #AB0C2F; border: 1px solid #D9C4C9; padding: 12px 20px; text-decoration: none; border-radius: 7px; font-weight: 600; font-size: 14px; display: inline-block; font-style: normal;">Explore THE WOC</a>
-              </td>
-            </tr>
-          </table>
-
-          <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4A473F; font-style: normal;">We are excited to see what you learn, build, and lead next.<br/><strong style="color: #1D1C1A;">&mdash; Team THE WOC</strong></p>
+          <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4A473F;">— Team THE WOC</p>
         """,
+        footer_note="You received this confirmation because you verified your email address on THE WOC.",
+        include_logo_img=False,
+        include_footer_links=False,
     )
 
     plain_text = f"""Hello {raw_name},
 
-Welcome aboard THE WOC — Wind of Change! Your account has been verified and is now active.
+Welcome aboard THE WOC! Your email address has been verified and your account is now active.
 
-BE THE CHANGE. BUILD YOUR FUTURE.
-One student community built to turn curiosity into real skills, campus stage presence, and career momentum.
+What you can access from your account:
+- WOC Academy: skill-building courses and practical learning paths ({website_url}/academy/)
+- Careers & Internships: verified openings, internships, and fresher roles
+- Events, Sports & Culturals: campus workshops, tournaments, and student clubs
+- Incubation & Leadership: project showcases and campus initiatives
 
-Where you can start:
-01. WOC Academy — Skill-building courses, projects & mentors ({website_url}/academy/)
-02. Careers & Internships — Internships & fresher roles ({website_url}/careers/)
-03. Events, Sports & Culturals — Campus stages, hackathons & clubs ({website_url}/events/)
-04. Incubation & Leadership — Pitch ideas & build initiatives ({website_url}/incubation/)
+Open your dashboard: {website_url}/dashboard/
 
-Quick next steps: Complete your student profile -> Save courses or opportunities -> Join an upcoming event.
-
-Open My Dashboard: {website_url}/dashboard/
-Explore THE WOC: {website_url}/
-
-We are excited to see what you learn, build, and lead next.
 — Team THE WOC
 """
 

@@ -66,7 +66,8 @@ class SignupEmailOTPTests(TestCase):
 
         welcome_html = mail.outbox[-1].alternatives[0][0]
         self.assertIn('Welcome aboard, Signup Student!', welcome_html)
-        self.assertIn('https://thewoc.org/icon-192.png', welcome_html)
+        self.assertNotIn('icon-192.png', welcome_html)
+        self.assertEqual(mail.outbox[-1].reply_to, [])
         self.assertIn('https://thewoc.org/academy/', welcome_html)
         self.assertIn('https://thewoc.org/dashboard/', welcome_html)
         self.assertNotIn('localhost', welcome_html)
