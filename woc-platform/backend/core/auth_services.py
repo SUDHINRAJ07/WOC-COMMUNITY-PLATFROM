@@ -70,8 +70,8 @@ def _action_base_url():
     return configured
 
 
-def _build_email_html(body_html, header_subtitle='WIND OF CHANGE', footer_note='BE THE CHANGE. BUILD YOUR FUTURE. — THE WOC Team', include_logo_img=True, include_footer_links=True):
-    """Wraps transactional email bodies with the branded clickable WOC header and footer."""
+def _build_email_html(body_html, header_subtitle='WIND OF CHANGE', footer_note='BE THE CHANGE. BUILD YOUR FUTURE. — THE WOC Team', include_logo_img=True, include_footer_links=True, include_header_link=True):
+    """Wraps transactional email bodies with the branded WOC header and footer."""
     website_url = _brand_website_url()
     logo_img_url = f"{website_url}/icon-192.png" if website_url.startswith('https://') else 'https://thewoc.org/icon-192.png'
     logo_cell = (
@@ -80,6 +80,18 @@ def _build_email_html(body_html, header_subtitle='WIND OF CHANGE', footer_note='
         f'<img src="{logo_img_url}" width="30" height="30" alt="WOC" style="display: block; border: 0; width: 30px; height: 30px;" />'
         f'</div></td>'
         if include_logo_img else ''
+    )
+    brand_table = (
+        f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">'
+        f'<tr>{logo_cell}'
+        f'<td style="vertical-align: middle;">'
+        f'<span style="display: block; font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif; font-size: 25px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; color: #FFFFFF;">WOC</span>'
+        f'<span style="display: block; font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; line-height: 1.3; margin-top: 4px; color: rgba(255,255,255,0.92);">{header_subtitle}</span>'
+        f'</td></tr></table>'
+    )
+    header_html = (
+        f'<a href="{website_url}/" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: #FFFFFF; display: inline-block;">{brand_table}</a>'
+        if include_header_link else brand_table
     )
     footer_links_html = (
         f'<p style="font-size: 12px; color: #8C887E; margin: 0;">'
@@ -94,17 +106,7 @@ def _build_email_html(body_html, header_subtitle='WIND OF CHANGE', footer_note='
     <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F6F4EE; margin: 0; padding: 36px 16px;">
       <div style="max-width: 580px; margin: 0 auto; background: #FFFFFF; border-radius: 10px; border: 1px solid #E8E5DF; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
         <div style="background-color: #AB0C2F; padding: 24px 28px; color: #FFFFFF;">
-          <a href="{website_url}/" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: #FFFFFF; display: inline-block;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
-              <tr>
-                {logo_cell}
-                <td style="vertical-align: middle;">
-                  <span style="display: block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 25px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; color: #FFFFFF;">WOC</span>
-                  <span style="display: block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; line-height: 1.3; margin-top: 4px; color: rgba(255,255,255,0.92);">{header_subtitle}</span>
-                </td>
-              </tr>
-            </table>
-          </a>
+          {header_html}
         </div>
         <div style="padding: 32px 28px; color: #2B2A27; line-height: 1.65; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
           {body_html}
@@ -307,25 +309,25 @@ def send_password_reset_email(user, request=None):
     )
 
     reset_url = f"{_action_base_url()}/reset-password/?token={raw_token}"
-    subject = "Reset your WOC password"
+    subject = "Reset your THE WOC password"
     raw_name = (user.first_name or "Student").strip() or "Student"
     safe_name = html.escape(raw_name)
+    safe_reset_url = html.escape(reset_url, quote=True)
 
     html_content = _build_email_html(
         body_html=f"""
-          <h2 style="margin: 0 0 12px 0; font-size: 20px; line-height: 1.3; font-weight: 700; color: #1D1C1A;">Password Reset Request</h2>
+          <h2 style="margin: 0 0 12px 0; font-size: 20px; line-height: 1.3; font-weight: 700; color: #1D1C1A;">Reset your password</h2>
           <p style="margin: 0 0 12px 0; font-size: 14.5px; line-height: 1.6; color: #2B2A27;">Hello {safe_name},</p>
-          <p style="margin: 0 0 18px 0; font-size: 14.5px; line-height: 1.6; color: #2B2A27;">We received a request to reset the password for your <strong>THE WOC</strong> account. Click the button below to choose a new password:</p>
+          <p style="margin: 0 0 18px 0; font-size: 14.5px; line-height: 1.6; color: #2B2A27;">Use the button below to choose a new password for your <strong>THE WOC</strong> account:</p>
           <div style="margin: 24px 0;">
-            <a href="{reset_url}" target="_blank" rel="noopener noreferrer" style="background-color: #AB0C2F; color: #FFFFFF; padding: 13px 26px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block;">Reset Password</a>
+            <a href="{safe_reset_url}" target="_blank" rel="noopener noreferrer" style="background-color: #AB0C2F; color: #FFFFFF; padding: 13px 26px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block;">Reset Password</a>
           </div>
-          <p style="margin: 0 0 10px 0; font-size: 13px; color: #6D695F;">This password reset link will expire in <strong>15 minutes</strong> and can only be used once.</p>
-          <p style="margin: 0 0 6px 0; font-size: 13px; color: #6D695F;">If the button above does not open, copy and paste this link into your browser:</p>
-          <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #4A473F; word-break: break-all;">{html.escape(reset_url)}</p>
+          <p style="margin: 0; font-size: 13px; color: #6D695F;">This link expires in <strong>15 minutes</strong> and can only be used once.</p>
         """,
-        footer_note="If you did not request a password reset, you can safely ignore this email. Your current password remains unchanged.",
+        footer_note="If you did not ask to reset your password on THE WOC, you can ignore this email.",
         include_logo_img=False,
         include_footer_links=False,
+        include_header_link=False,
     )
 
     plain_text = f"""Hello {raw_name},

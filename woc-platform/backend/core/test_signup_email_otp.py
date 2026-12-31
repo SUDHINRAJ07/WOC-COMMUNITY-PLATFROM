@@ -233,9 +233,11 @@ class SignupEmailOTPTests(TestCase):
         self.assertEqual(msg.reply_to, [])
         reset_html = msg.alternatives[0][0]
         self.assertIn('https://thewoc.org/reset-password/?token=', reset_html)
+        self.assertEqual(reset_html.count('<a '), 1)
         self.assertIn('Hello Aarav &lt;WOC&gt;,', reset_html)
         self.assertNotIn('icon-192.png', reset_html)
         self.assertNotIn('THE WOC Website', reset_html)
+        self.assertNotIn('If the button above', reset_html)
         self.assertNotIn('localhost', reset_html)
         self.assertNotIn('127.0.0.1', reset_html)
 

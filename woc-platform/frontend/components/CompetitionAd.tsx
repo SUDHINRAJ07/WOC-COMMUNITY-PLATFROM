@@ -14,20 +14,26 @@ let shownInDocument = false;
 export default function CompetitionAd() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
-  const [activeAd, setActiveAd] = useState(0);
+  const [remainingAds, setRemainingAds] = useState(() => featuredCompetitions);
+  const [activeSlot, setActiveSlot] = useState(0);
+  const [swapCycle, setSwapCycle] = useState(0);
   const [hasSwapped, setHasSwapped] = useState(false);
   const [manualAdvance, setManualAdvance] = useState(false);
   const reduceMotion = useReducedMotion();
-  const announcement = featuredCompetitions[activeAd];
+  const safeSlot = remainingAds.length > 0 ? activeSlot % remainingAds.length : 0;
+  const announcement = remainingAds[safeSlot] ?? featuredCompetitions[0];
 
   function dismissAnnouncement() {
-    if (activeAd < featuredCompetitions.length - 1) {
-      setHasSwapped(true);
-      setManualAdvance(true);
-      setActiveAd(activeAd + 1);
+    if (remainingAds.length <= 1) {
+      dialog.current?.close();
       return;
     }
-    dialog.current?.close();
+    const nextAds = remainingAds.filter((_, index) => index !== safeSlot);
+    setRemainingAds(nextAds);
+    setActiveSlot(safeSlot % nextAds.length);
+    setSwapCycle(c => c + 1);
+    setHasSwapped(true);
+    setManualAdvance(true);
   }
 
   useEffect(() => {
@@ -44,15 +50,18 @@ export default function CompetitionAd() {
   }, []);
 
   useEffect(() => {
-    if (!open || reduceMotion || featuredCompetitions.length < 2) return;
+    if (!open || reduceMotion || remainingAds.length === 0) return;
 
     const swapTimer = window.setTimeout(() => {
       setHasSwapped(true);
       setManualAdvance(false);
-      setActiveAd(index => (index + 1) % featuredCompetitions.length);
+      setSwapCycle(c => c + 1);
+      if (remainingAds.length > 1) {
+        setActiveSlot(index => (index + 1) % remainingAds.length);
+      }
     }, adSwapIntervalMs);
     return () => window.clearTimeout(swapTimer);
-  }, [open, activeAd, reduceMotion]);
+  }, [open, activeSlot, swapCycle, remainingAds.length, reduceMotion]);
 
   return (
     <dialog ref={dialog} className="competition-ad" aria-label={announcement.title}
@@ -64,7 +73,7 @@ export default function CompetitionAd() {
       <button className="competition-ad-close" type="button" aria-label="Close competition announcement"
         onClick={dismissAnnouncement} autoFocus><X size={21} /></button>
       <div className="sr-only" aria-live="polite">{manualAdvance ? announcement.title : ''}</div>
-      <div key={announcement.path} className={hasSwapped ? 'competition-ad-follow-up' : undefined}>
+      <div key={`${announcement.path}-${swapCycle}`} className={hasSwapped ? 'competition-ad-follow-up' : undefined}>
         <Link className="competition-ad-poster" href={announcement.path}
           onClick={() => dialog.current?.close()}>
           <img src={announcement.poster} width={announcement.width ?? 1199} height={announcement.height ?? 1312}

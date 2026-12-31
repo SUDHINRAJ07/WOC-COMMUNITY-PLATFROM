@@ -30,7 +30,7 @@ export const volleyball = {
   height: 1312,
   title: 'Inter-College Volleyball Tournament',
   date: 'An Inter-College Sports Championship · Coming Soon',
-  action: 'Coming Soon · View Details',
+  action: 'Coming Soon',
   category: 'Sports',
   badgeLabel: 'Coming Soon',
   institutionLabel: 'THE WOC Sports Championship',
@@ -40,12 +40,12 @@ export const volleyball = {
 
 export const kabaddi = {
   path: '/kabaddi-tournament/',
-  poster: '/images/competition/kabaddi-tournament.webp?v=20261230c',
+  poster: '/images/competition/kabaddi-tournament.webp?v=20261231',
   width: 1199,
   height: 1312,
   title: 'Inter-College Kabaddi Tournament',
   date: 'An Inter-College Sports Championship · Coming Soon',
-  action: 'Coming Soon · View Details',
+  action: 'Coming Soon',
   category: 'Sports',
   badgeLabel: 'Coming Soon',
   institutionLabel: 'THE WOC Sports Championship',
