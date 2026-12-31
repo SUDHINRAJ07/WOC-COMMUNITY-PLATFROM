@@ -628,15 +628,26 @@ def request_password_reset(request):
  email=str(request.data.get('email','')).strip().lower()
  if not email or '@' not in email or len(email)>254:
   return Response({'error':'Enter a valid email address.'},status=400)
- user=User.objects.filter(email=email).first()
+ user=(
+  User.objects.filter(email__iexact=email)
+  .order_by('-is_active','-last_login','-id')
+  .first()
+ )
  if not user:
+  user=(
+   User.objects.filter(username__iexact=email)
+   .exclude(email='')
+   .order_by('-is_active','-last_login','-id')
+   .first()
+  )
+ if not user or not user.is_active or not user.email:
   return Response({'message':'If an account exists with this email address, a password reset link has been sent.'},status=200)
  recent=PasswordResetToken.objects.filter(user=user,created_at__gte=timezone.now()-timedelta(seconds=60)).first()
  if recent:
   return Response({'error':'Please wait 60 seconds before requesting another password reset.'},status=429)
  try: url=send_password_reset_email(user,request)
  except MessageDeliveryError as exc: return Response({'error':str(exc)},status=503)
- log_auth_event(user,'password_reset_requested',request,metadata={'email':email})
+ log_auth_event(user,'password_reset_requested',request,metadata={'email':user.email})
  result={'message':'If an account exists with this email address, a password reset link has been sent.'}
  if settings.DEBUG:
   result['development_reset_url']=url

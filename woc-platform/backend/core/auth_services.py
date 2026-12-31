@@ -59,7 +59,15 @@ def _brand_website_url():
 
 def _action_base_url():
     """Returns the configured frontend origin for verification and password-reset action links."""
-    return str(getattr(settings, 'FRONTEND_URL', 'https://thewoc.org') or 'https://thewoc.org').rstrip('/')
+    website_url = _brand_website_url()
+    configured = str(getattr(settings, 'FRONTEND_URL', '') or '').strip().rstrip('/')
+    if not configured:
+        return website_url
+    if not getattr(settings, 'DEBUG', False):
+        low = configured.lower()
+        if any(low.startswith(prefix) for prefix in ('http://localhost', 'https://localhost', 'http://127.0.0.1', 'https://127.0.0.1')):
+            return website_url
+    return configured
 
 
 def _build_email_html(body_html, header_subtitle='WIND OF CHANGE', footer_note='BE THE CHANGE. BUILD YOUR FUTURE. — THE WOC Team', include_logo_img=True, include_footer_links=True):
@@ -168,23 +176,27 @@ def send_verification_email(user, request=None):
     token = signing.dumps({'user': user.id, 'email': user.email, 'ts': timezone.now().isoformat()}, salt='verify-email')
     verify_url = f"{_action_base_url()}/verify/?token={token}"
     subject = "Verify your WOC email address"
-    name = user.first_name or "Student"
+    raw_name = (user.first_name or "Student").strip() or "Student"
+    name = html.escape(raw_name)
     
     html_content = _build_email_html(
         body_html=f"""
-          <h2 style="margin-top: 0; font-size: 20px; color: #1D1C1A;">Verify your student account</h2>
-          <p>Hello {name},</p>
-          <p>Thank you for joining <strong>THE WOC</strong> community. Please verify your email address to complete your registration and activate your student account.</p>
-          <div style="margin: 32px 0;">
-            <a href="{verify_url}" style="background-color: #AB0C2F; color: #FFFFFF; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block;">Verify Email Address</a>
+          <h2 style="margin: 0 0 12px 0; font-size: 20px; line-height: 1.3; font-weight: 700; color: #1D1C1A;">Verify your student account</h2>
+          <p style="margin: 0 0 12px 0; font-size: 14.5px; line-height: 1.6; color: #2B2A27;">Hello {name},</p>
+          <p style="margin: 0 0 18px 0; font-size: 14.5px; line-height: 1.6; color: #2B2A27;">Thank you for joining <strong>THE WOC</strong> community. Please verify your email address to complete your registration and activate your student account.</p>
+          <div style="margin: 24px 0;">
+            <a href="{verify_url}" target="_blank" rel="noopener noreferrer" style="background-color: #AB0C2F; color: #FFFFFF; padding: 13px 26px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block;">Verify Email Address</a>
           </div>
-          <p style="font-size: 13px; color: #6D695F;">This verification link will expire in 24 hours. For your security, this link can only be used once.</p>
-          <p style="font-size: 13px; color: #6D695F; word-break: break-all;">If the button above does not work, copy and paste this link into your browser:<br><a href="{verify_url}" style="color: #AB0C2F;">{verify_url}</a></p>
+          <p style="margin: 0 0 10px 0; font-size: 13px; color: #6D695F;">This verification link will expire in 24 hours and can only be used once.</p>
+          <p style="margin: 0 0 6px 0; font-size: 13px; color: #6D695F;">If the button above does not open, copy and paste this link into your browser:</p>
+          <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #4A473F; word-break: break-all;">{html.escape(verify_url)}</p>
         """,
         footer_note="If you did not create an account on THE WOC platform, you can safely ignore this email.",
+        include_logo_img=False,
+        include_footer_links=False,
     )
     
-    plain_text = f"""Hello {name},
+    plain_text = f"""Hello {raw_name},
 
 Thank you for joining THE WOC community. Please verify your email address to complete your registration and activate your student account.
 
@@ -195,7 +207,7 @@ This link expires in 24 hours and can only be used once.
 If you did not create an account on THE WOC, please ignore this email.
 """
 
-    if not safe_send_mail("Verify your WOC email address", plain_text, user.email, html_content, 'email_verification'):
+    if not safe_send_mail(subject, plain_text, user.email, html_content, 'email_verification'):
         raise MessageDeliveryError('Your verification email could not be sent. Please try resending it shortly.')
     return verify_url
 
@@ -280,39 +292,43 @@ Open your dashboard: {website_url}/dashboard/
     return safe_send_mail(subject, plain_text, user.email, html_content, 'welcome')
 
 def send_password_reset_email(user, request=None):
-    """Generates a secure single-use 1-hour password reset token and dispatches branded email."""
+    """Generates a secure single-use 15-minute password reset token and dispatches lightweight transactional email."""
     raw_token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(raw_token.encode('utf-8')).hexdigest()
-    
+
     # Invalidate any existing unused tokens for this user
     PasswordResetToken.objects.filter(user=user, used=False).update(used=True)
-    
+
     # Create new 15-minute token
-    PasswordResetToken.objects.create(
+    token_obj = PasswordResetToken.objects.create(
         user=user,
         token_hash=token_hash,
         expires_at=timezone.now() + timedelta(minutes=15)
     )
-    
+
     reset_url = f"{_action_base_url()}/reset-password/?token={raw_token}"
     subject = "Reset your WOC password"
-    name = user.first_name or "Student"
-    
+    raw_name = (user.first_name or "Student").strip() or "Student"
+    safe_name = html.escape(raw_name)
+
     html_content = _build_email_html(
         body_html=f"""
-          <h2 style="margin-top: 0; font-size: 20px; color: #1D1C1A;">Password Reset Request</h2>
-          <p>Hello {name},</p>
-          <p>We received a request to reset the password for your <strong>THE WOC</strong> account. Click the button below to choose a new password:</p>
-          <div style="margin: 32px 0;">
-            <a href="{reset_url}" style="background-color: #AB0C2F; color: #FFFFFF; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block;">Reset Password</a>
+          <h2 style="margin: 0 0 12px 0; font-size: 20px; line-height: 1.3; font-weight: 700; color: #1D1C1A;">Password Reset Request</h2>
+          <p style="margin: 0 0 12px 0; font-size: 14.5px; line-height: 1.6; color: #2B2A27;">Hello {safe_name},</p>
+          <p style="margin: 0 0 18px 0; font-size: 14.5px; line-height: 1.6; color: #2B2A27;">We received a request to reset the password for your <strong>THE WOC</strong> account. Click the button below to choose a new password:</p>
+          <div style="margin: 24px 0;">
+            <a href="{reset_url}" target="_blank" rel="noopener noreferrer" style="background-color: #AB0C2F; color: #FFFFFF; padding: 13px 26px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block;">Reset Password</a>
           </div>
-          <p style="font-size: 13px; color: #6D695F;">For your security, this password reset link will expire in <strong>15 minutes</strong> and can only be used once.</p>
-          <p style="font-size: 13px; color: #6D695F; word-break: break-all;">If the button above does not work, copy and paste this link into your browser:<br><a href="{reset_url}" style="color: #AB0C2F;">{reset_url}</a></p>
+          <p style="margin: 0 0 10px 0; font-size: 13px; color: #6D695F;">This password reset link will expire in <strong>15 minutes</strong> and can only be used once.</p>
+          <p style="margin: 0 0 6px 0; font-size: 13px; color: #6D695F;">If the button above does not open, copy and paste this link into your browser:</p>
+          <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #4A473F; word-break: break-all;">{html.escape(reset_url)}</p>
         """,
         footer_note="If you did not request a password reset, you can safely ignore this email. Your current password remains unchanged.",
+        include_logo_img=False,
+        include_footer_links=False,
     )
-    
-    plain_text = f"""Hello {name},
+
+    plain_text = f"""Hello {raw_name},
 
 We received a request to reset the password for your THE WOC account.
 
@@ -324,6 +340,7 @@ If you did not request a password reset, you can safely ignore this email.
 """
 
     if not safe_send_mail(subject, plain_text, user.email, html_content, 'password_reset'):
+        token_obj.delete()
         raise MessageDeliveryError('The reset email could not be sent. Please try again shortly.')
     return reset_url
 

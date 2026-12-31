@@ -1256,7 +1256,9 @@ export function Auth({mode,registrationRole}:{mode:string;registrationRole?:'col
 
   e.preventDefault();
 
-  if(!forgotEmail||forgotCooldown>0)return;
+  const targetEmail=forgotEmail.trim();
+
+  if(!targetEmail||forgotCooldown>0)return;
 
   setBusy(true);setError('');setSuccess('');setVerification('');
 
@@ -1276,7 +1278,9 @@ export function Auth({mode,registrationRole}:{mode:string;registrationRole?:'col
 
    }
 
-   const d=await api('/password-reset/request/','POST',{email:forgotEmail});
+   const d=await api('/password-reset/request/','POST',{email:targetEmail});
+
+   setForgotEmail(targetEmail);
 
    setSuccess(d.message);
 
@@ -1518,11 +1522,19 @@ export function Auth({mode,registrationRole}:{mode:string;registrationRole?:'col
 
         <p style={{margin:'6px 0 0',fontSize:'13px'}}>{success}</p>
 
+        <p style={{margin:'6px 0 0',fontSize:'12px',color:'var(--muted)'}}>If you do not see the email within a minute, check your Spam or Junk folder and confirm you entered the verified email registered on your account.</p>
+
         {verification&&<p style={{marginTop:'8px'}}><a className="text-link" href={verification}>Local development: open reset link</a></p>}
 
-        <div style={{marginTop:'14px'}}>
+        <div style={{marginTop:'14px',display:'flex',gap:'10px',flexWrap:'wrap'}}>
 
          <Link href="/login/" className="button small">Back to sign in</Link>
+
+         <button type="button" className="button small outline" onClick={()=>{setSuccess('');setError('');setVerification('');}}>
+
+          {forgotCooldown>0?`Try another email (${forgotCooldown}s)`:'Resend / try another email'}
+
+         </button>
 
         </div>
 

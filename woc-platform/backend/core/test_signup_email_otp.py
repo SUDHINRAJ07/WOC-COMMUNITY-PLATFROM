@@ -6,7 +6,7 @@ from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from core.models import Profile, EmailOTPChallenge, PendingEmailSignup, Institution, CollegeMembership
+from core.models import Profile, EmailOTPChallenge, PendingEmailSignup, Institution, CollegeMembership, PasswordResetToken
 from core.auth_services import MessageDeliveryError
 
 
@@ -208,3 +208,44 @@ class SignupEmailOTPTests(TestCase):
             200,
         )
         self.assertTrue(User.objects.filter(email=self.payload['email']).exists())
+
+    def test_password_reset_case_insensitive_lightweight_production_email_and_retry(self):
+        user = User.objects.create_user(username='ResetCaseUser', email='Mixed.Student@Example.Test', password='OldPassword!2026', first_name='Aarav <WOC>')
+        Profile.objects.create(user=user, roles=['student'], email_verified=True)
+
+        # Failed SMTP delivery must return 503 and NOT create a phantom 60s cooldown token.
+        with patch('core.auth_services.safe_send_mail', return_value=False):
+            failed = self.client.post('/api/password-reset/request/', {'email': 'mixed.student@example.test'}, content_type='application/json')
+        self.assertEqual(failed.status_code, 503)
+        self.assertFalse(PasswordResetToken.objects.filter(user=user).exists())
+
+        # Immediate retry in production mode must succeed, match case-insensitively,
+        # avoid spam triggers (icon-192.png / footer promo links / reply_to / localhost links),
+        # and confirm reset with the delivered token.
+        mail.outbox.clear()
+        with self.settings(DEBUG=False, FRONTEND_URL='http://localhost:4317', PUBLIC_WEBSITE_URL='https://thewoc.org'):
+            res = self.client.post('/api/password-reset/request/', {'email': 'MIXED.STUDENT@EXAMPLE.TEST'}, content_type='application/json')
+        self.assertEqual(res.status_code, 200)
+        self.assertNotIn('development_reset_url', res.json())
+        self.assertEqual(len(mail.outbox), 1)
+        msg = mail.outbox[0]
+        self.assertEqual(msg.to, ['Mixed.Student@example.test'])
+        self.assertEqual(msg.reply_to, [])
+        reset_html = msg.alternatives[0][0]
+        self.assertIn('https://thewoc.org/reset-password/?token=', reset_html)
+        self.assertIn('Hello Aarav &lt;WOC&gt;,', reset_html)
+        self.assertNotIn('icon-192.png', reset_html)
+        self.assertNotIn('THE WOC Website', reset_html)
+        self.assertNotIn('localhost', reset_html)
+        self.assertNotIn('127.0.0.1', reset_html)
+
+        m = re.search(r'https://thewoc\.org/reset-password/\?token=([^\s<"]+)', msg.body)
+        self.assertIsNotNone(m)
+        confirm = self.client.post(
+            '/api/password-reset/confirm/',
+            {'token': m.group(1), 'password': 'BrandNewReset!2026', 'confirm_password': 'BrandNewReset!2026'},
+            content_type='application/json',
+        )
+        self.assertEqual(confirm.status_code, 200)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password('BrandNewReset!2026'))
